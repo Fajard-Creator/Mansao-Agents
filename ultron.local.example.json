@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "projects": {
+    "kleos": "/caminho/absoluto/clone-kleos",
+    "clareza": "/caminho/absoluto/clone-clareza"
+  },
+  "agents": {
+    "atlas": {"command": "codex", "args": ["exec", "{task}"]},
+    "nyx": {"command": "claude", "args": ["-p", "{task}"]},
+    "forge": {"command": "codex", "args": ["exec", "{task}"]},
+    "iris": {"command": "claude", "args": ["-p", "{task}"]}
+  }
+}
