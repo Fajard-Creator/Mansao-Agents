@@ -20,5 +20,5 @@ Escolha projeto e agente, escreva ou dite uma tarefa para ULTRON. Ele identifica
 ## Sessões externas (ChatGPT/Codex/Claude)
 GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar um agente em atividade, a própria sessão ou integração precisa escrever seu status no repositório da mansão seguindo AGENTS.md. A página consulta os arquivos a cada 15 segundos, assim como o status da ponte local quando disponível. Commits dos projetos são consultados separadamente e não são atribuídos a agentes. Nenhuma alteração foi feita no código dos projetos vinculados.
 
-## Limitações da v0.1
-Visual isométrico interativo; não é um jogo 3D nem uma reprodução da mansão de um filme. Agentes e nomes iniciais são editáveis no código. Dados não sincronizados entre navegadores sem os arquivos de status; GitHub Pages não executa processos Node. A ponte local depende de CLIs e autorizações já existentes.
+## Limitações da v0.2
+Cena 3D WebGL com Three.js 0.160.0 pelo jsDelivr. Arraste para girar, use pinça ou roda para aproximar e selecione uma sala para enquadrar. Agentes e nomes iniciais são editáveis no código. Dados não sincronizados entre navegadores sem os arquivos de status; GitHub Pages não executa processos Node. A ponte local depende de CLIs e autorizações já existentes.
