@@ -39,10 +39,10 @@ for key,y,h,d in [('Rglass',3.74,.98,.025),('Rblack',4.72,.04,.07),('Rblack',3.7
  loft(key,sec)
 # horizontal louvres with bronze frame, glazing behind
 for x in [-5.45,-1.05,3.34]:
- for j in range(17):
+ for j in range(14,17):
   y=-2.96+j*.141
   beam('Gwood' if j%4 else 'Gbronze',(x-1.92,y,7.99),(x+1.92,y,7.99),.1,.082)
- for q in [-1.89,0,1.89]:beam('Gblack',(x+q,-3.09,8),(x+q,-.57,8),.065,.12)
+ for q in [-1.89,1.89]:beam('Gblack',(x+q,-3.09,8),(x+q,-.57,8),.065,.12)
  beam('Glight',(x-1.86,-.61,8.1),(x+1.86,-.61,8.1),.048,.036)
 # stair and angular steel stringers
 for i in range(21):
@@ -87,6 +87,78 @@ for x in [-7.56,-3.32,1.21,5.5]:
 for i in range(52):
  x=-7.86+.31*i
  beam('Rwood',(x,3.07,4.18),(x,3.07,5.55),.105,.058)
+
+# Upholstery in local coordinates. Curved cushions with piping and a recessed plinth.
+def pad(key,x,y,z,w,h,d,r,lean=0):
+ rows=[]
+ for angle in [-90,-60,-30,0,1,30,60,90]:
+  a=angle*pi/180
+  yy=(1 if angle>0 else -1)*(h/2-r)+r*sin(a)
+  edge=r*max(.05,cos(a));ring=[]
+  for corner in range(4):
+   for q in range(5):
+    t=pi/2*(corner+q/4)
+    xx=(w/2-r)*(1 if corner in [0,3] else -1)+edge*cos(t)
+    zz=(d/2-r)*(1 if corner<2 else -1)+edge*sin(t)
+    ring.append((x+xx,y+yy*cos(lean)-zz*sin(lean),z+zz*cos(lean)+yy*sin(lean)))
+  rows.append(ring)
+ loft(key,rows)
+for side in [-1,1]:
+ for end in [-1,1]:
+  beam('Sbronze',(side*1.17,0,end*.38),(side*1.14,.21,end*.37),.045,.045)
+ pad('Slinen',side*1.28,.46,0,.22,.59,1.02,.09)
+pad('Swood',0,.18,0,2.71,.12,1.01,.05)
+for i in range(3):
+ x=(i-1)*.78
+ pad('Ssand',x,.355,.075,.775,.23,.84,.105)
+ pad('Slinen',x,.68,-.346,.776,.77,.245,.117,-.18)
+ if i!=1:pad('Swine' if i==0 else 'Snavy',x,.683,-.066,.48,.48,.213,.098,-.27)
+# Touring coupe. Cross sections from rear diffuser to front splitter.
+for key,sections in [
+ ('Cpaint',[(-1.85,.83,.18,.72),(-1.63,1,.16,.79),(-1.15,1.025,.13,.86),(-.55,.975,.13,.75),(.34,.955,.13,.71),(1.04,1,.14,.79),(1.58,.97,.16,.68),(1.87,.89,.18,.54),(1.94,.76,.22,.44)]),
+ ('Ctint',[(-1.42,.86,.68,.78),(-.82,.86,.68,1.12),(-.46,.846,.68,1.205),(.05,.825,.68,1.195),(.35,.83,.68,1.08),(.94,.8,.68,.72)])]:
+ rows=[]
+ for z,w,lo,hi in sections:
+  rows.append([(x*w,lo+(hi-lo)*v,z) for x,v in [(-.88,0),(-1,.22),(-1,.69),(-.94,.91),(-.7,1),(0,.96),(.7,1),(.94,.91),(1,.69),(1,.22),(.88,0)]])
+ loft(key,rows,.016)
+pad('Cpaint',0,1.191,-.21,1.23,.046,.66,.02)
+pad('Cblack',0,.157,1.73,1.87,.072,.51,.028)
+pad('Cblack',0,.32,1.943,1.02,.237,.045,.021)
+for sign in [-1,1]:
+ beam('Cpaint',(sign*.62,1.18,.03),(sign*.815,.69,.95),.054,.048)
+ beam('Cpaint',(sign*.68,1.14,-.59),(sign*.915,.72,-1.31),.089,.09)
+ beam('Cblack',(sign*.8,.83,.51),(sign*1.14,.86,.47),.042,.041)
+ pad('Cpaint',sign*1.105,.89,.46,.225,.105,.18,.049)
+ pad('Cblack',sign*.698,.331,1.898,.29,.18,.086,.036)
+ beam('Cwhite',(sign*.46,.486,1.906),(sign*.851,.563,1.801),.049,.034)
+ beam('Cwhite',(sign*.846,.562,1.801),(sign*.938,.616,1.622),.037,.034)
+ for z in [-1.14,1.17]:
+  for key,r,offset,w in [('Crubber',.336,.912,.216),('Calloy',.25,1.023,.018),('Cblack',.207,1.035,.012)]:
+   loft(key,[[(sign*(offset+j*w),.34+r*cos(i*pi/12),z+r*sin(i*pi/12)) for i in range(24)] for j in [-.5,.5]])
+  for j in range(10):
+   a=pi*j/5
+   beam('Calloy',(sign*1.044,.34,z),(sign*1.044,.34+.22*sin(a),z+.22*cos(a)),.026,.024)
+# Splitter, radiator, lower intake fins and registration surround
+for j in range(-8,9):
+ beam('Cgraphite',(j*.055,.234,1.971),(j*.055,.399,1.971),.013,.016)
+for side in (-1,1):
+ for j in range(3):
+  y=.264+j*.056
+  beam('Cgraphite',(side*.576,y,1.947),(side*.795,y,1.947),.018,.015)
+ beam('Cpaint',(side*.51,.211,1.96),(side*.56,.462,1.926),.036,.035)
+ # door sill
+ beam('Cgraphite',(side*.983,.142,-.79),(side*.983,.142,.8),.046,.053)
+# Feather palms with bowed leaflets
+for i in range(16):
+ a=i*2.39996;rad=1.48+random.random()*.6;slope=.44+i*.076
+ def point(u,l=0):
+  return Vector((cos(a)*rad*u-sin(a)*l,slope*u*2-2.11*u*u-abs(l)*.59,sin(a)*rad*u+cos(a)*l))
+ for j in range(5):beam('Polive',point(j/5),point((j+1)/5),.022,.018)
+ for j in range(16):
+  u=.14+j*.048
+  for sign in [-1,1]:
+   l=sign*(.095+.253*sin(pi*u))*random.uniform(.8,1.2)
+   mesh(random.choice(['Pleaf','Polive','Psage']),[point(u),point(u+.08,l*.65),point(u+.18,l)+Vector((0,-.22,0)),point(u+.035,l*.59)],[(0,1,2,3)])
 
 print([(k,len(v)//3) for k,(v,f) in parts.items()])
 open('villa.txt','w').write(base64.b64encode(gzip.compress(json.dumps(parts,separators=(',',':')).encode(),9)).decode())
