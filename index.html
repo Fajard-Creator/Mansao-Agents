@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ULTRON | Mansão de Agentes</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090e13;color:#e8edf2;font:14px system-ui,sans-serif;--accent:#70d9e4;--muted:#83939e}button,input,select{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}button{color:inherit;background:#19252f;border:1px solid #30414d;border-radius:8px;padding:10px 13px}button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}.shell{max-width:1600px;margin:auto;padding:23px 30px}.header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.emblem{width:44px;height:44px;border:1px solid #7dbec4;background:linear-gradient(145deg,#23434c,#0b1b22);border-radius:13px;display:grid;place-items:center;font-weight:900;color:#9ff8ff;font-size:24px;box-shadow:0 0 20px #4bcddd22}.brand b{letter-spacing:3px;font-size:20px}.sub{color:var(--muted);font-size:12px}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #33434c;padding:7px 10px;border-radius:20px;font-size:11px;color:#b9c9cf}.dot{width:7px;height:7px;border-radius:50%;background:#55d9a4;box-shadow:0 0 10px #55d9a4}.dot.off{background:#d7aa62;box-shadow:none}.layout{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:18px}.card{border:1px solid #25343d;border-radius:15px;overflow:hidden;background:#10191f}.scene-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:12px}.scene-head h1{font-size:24px;margin:0 0 4px;font-weight:650;letter-spacing:-.5px}.scene{position:relative;background:#10232c;overflow:hidden;min-height:350px;aspect-ratio:1.52}.scene canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}.scene-tools{position:absolute;left:15px;top:14px;display:flex;gap:6px}.scene-tools button{font-size:11px;background:#0a161dcc;backdrop-filter:blur(12px);padding:8px 10px}.scene-tools button.active{color:#a7f1f1;border-color:#7ab9bf}.scene-label{position:absolute;bottom:12px;left:14px;background:#06121cbf;border:1px solid #344a51;border-radius:8px;padding:8px 10px;font-size:11px;color:#bed4d8;pointer-events:none}.legend{display:flex;gap:17px;align-items:center;flex-wrap:wrap;padding:13px 20px;font-size:12px;color:#a6b7bf}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.projects{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.project{padding:17px;min-width:0}.project-top{display:flex;align-items:center;gap:10px}.badge-icon{font-size:21px;width:43px;height:43px;border-radius:10px;background:#253943;display:grid;place-items:center}.project h2{font-size:15px;margin:0}.project p{font-size:12px;color:#a1b0b8;line-height:1.55;margin:13px 0;overflow-wrap:anywhere}.project a{color:#9aebee;font-size:12px}.panel{display:flex;flex-direction:column;gap:14px}.ultron{padding:18px}.ultron .title{display:flex;align-items:center;gap:10px}.orb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#b9ffff 5%,#2c91a1 18%,#143b4d 42%,#11212c 65%);box-shadow:0 0 22px #71e9ef44;font-size:23px;color:white}.ultron h2,.agents h2,.events h2{margin:0;font-size:16px}.messages{height:184px;overflow:auto;margin:17px 0 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}.msg{font-size:12px;line-height:1.48;padding:10px 12px;background:#1b2a34;border:1px solid #2c404d;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{background:#203f43;align-self:flex-end}.command{display:grid;gap:8px}.inputrow{display:flex;gap:7px}input,select{min-width:0;background:#0b141a;border:1px solid #2e414d;border-radius:8px;padding:10px;color:#e9f4f5}input{flex:1;width:100%}select{width:100%;font-size:12px}.send{background:#85d9df;color:#092026;font-weight:700;border-color:#85d9df;padding:10px 13px}.agents,.events{padding:17px}.agent-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 0;border:0;border-bottom:1px solid #253540;background:none;border-radius:0}.agent-row:last-child{border-bottom:0}.avatar{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;color:#06141a;font-weight:800}.grow{flex:1;min-width:0}.agent-row b{font-size:13px}.agent-row .sub{font-size:11px}.state{font-size:10px;color:#a4bac2;white-space:nowrap}.state.work{color:#9cf9ce}.state.queue{color:#eac87d}.event{padding:11px 0;border-bottom:1px solid #253540;font-size:12px;line-height:1.5}.event:last-child{border:0}.bottom{display:flex;justify-content:space-between;gap:10px;color:#758b97;padding-top:20px;font-size:12px}.details{position:absolute;right:12px;bottom:12px;max-width:240px;background:#0b1720e8;border:1px solid #5a7b83;border-radius:10px;padding:12px;display:none}.details.show{display:block}.details button{margin-top:8px;font-size:11px}.small{color:#9bb0b8;font-size:11px;line-height:1.6}.tasklist{display:grid;gap:7px;margin-top:12px}.taskitem{background:#15242c;border:1px solid #2c414a;border-radius:8px;padding:9px;font-size:12px;overflow-wrap:anywhere}.taskitem a{color:#8ce8e8;display:block;margin-top:6px}.controls{display:flex;gap:6px;margin-top:8px}.controls button{font-size:11px;padding:6px 9px}.hidden{display:none!important}@media(max-width:950px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.ultron{grid-row:span 2}.scene{aspect-ratio:1.5}}@media(max-width:620px){.shell{padding:14px 12px}.header{margin-bottom:13px}.brand b{font-size:16px;letter-spacing:2px}.brand .sub{font-size:10px}.emblem{width:36px;height:36px}.header .pill{max-width:130px;font-size:9px}.scene-head{padding:13px}.scene-head h1{font-size:18px}.scene{aspect-ratio:1.12;min-height:320px}.panel,.projects{grid-template-columns:1fr}.scene-tools{left:8px;top:8px}.scene-tools button{padding:6px;font-size:10px}.scene-label{font-size:10px}.details{max-width:180px;font-size:11px}.legend{gap:10px;padding:12px}.bottom{flex-direction:column}}
+*{box-sizing:border-box}body{margin:0;background:#090e13;color:#e8edf2;font:14px system-ui,sans-serif;--accent:#70d9e4;--muted:#83939e}button,input,select{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}button{color:inherit;background:#19252f;border:1px solid #30414d;border-radius:8px;padding:10px 13px}button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}.shell{max-width:1600px;margin:auto;padding:23px 30px}.header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.emblem{width:44px;height:44px;border:1px solid #7dbec4;background:linear-gradient(145deg,#23434c,#0b1b22);border-radius:13px;display:grid;place-items:center;font-weight:900;color:#9ff8ff;font-size:24px;box-shadow:0 0 20px #4bcddd22}.brand b{letter-spacing:3px;font-size:20px}.sub{color:var(--muted);font-size:12px}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #33434c;padding:7px 10px;border-radius:20px;font-size:11px;color:#b9c9cf}.dot{width:7px;height:7px;border-radius:50%;background:#55d9a4;box-shadow:0 0 10px #55d9a4}.dot.off{background:#d7aa62;box-shadow:none}.layout{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:18px}.card{border:1px solid #25343d;border-radius:15px;overflow:hidden;background:#10191f}.scene-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:12px}.scene-head h1{font-size:24px;margin:0 0 4px;font-weight:650;letter-spacing:-.5px}.scene{position:relative;background:#10232c;overflow:hidden;min-height:350px;aspect-ratio:1.42}.scene canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}.scene-tools{position:absolute;left:15px;top:14px;display:flex;gap:6px}.scene-tools button{font-size:11px;background:#0a161dcc;backdrop-filter:blur(12px);padding:8px 10px}.scene-tools button.active{color:#a7f1f1;border-color:#7ab9bf}.scene-label{position:absolute;bottom:12px;left:14px;background:#06121cbf;border:1px solid #344a51;border-radius:8px;padding:8px 10px;font-size:11px;color:#bed4d8;pointer-events:none}.legend{display:flex;gap:17px;align-items:center;flex-wrap:wrap;padding:13px 20px;font-size:12px;color:#a6b7bf}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.projects{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.project{padding:17px;min-width:0}.project-top{display:flex;align-items:center;gap:10px}.badge-icon{font-size:21px;width:43px;height:43px;border-radius:10px;background:#253943;display:grid;place-items:center}.project h2{font-size:15px;margin:0}.project p{font-size:12px;color:#a1b0b8;line-height:1.55;margin:13px 0;overflow-wrap:anywhere}.project a{color:#9aebee;font-size:12px}.panel{display:flex;flex-direction:column;gap:14px}.ultron{padding:18px}.ultron .title{display:flex;align-items:center;gap:10px}.orb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#b9ffff 5%,#2c91a1 18%,#143b4d 42%,#11212c 65%);box-shadow:0 0 22px #71e9ef44;font-size:23px;color:white}.ultron h2,.agents h2,.events h2{margin:0;font-size:16px}.messages{height:184px;overflow:auto;margin:17px 0 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}.msg{font-size:12px;line-height:1.48;padding:10px 12px;background:#1b2a34;border:1px solid #2c404d;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{background:#203f43;align-self:flex-end}.command{display:grid;gap:8px}.inputrow{display:flex;gap:7px}input,select{min-width:0;background:#0b141a;border:1px solid #2e414d;border-radius:8px;padding:10px;color:#e9f4f5}input{flex:1;width:100%}select{width:100%;font-size:12px}.send{background:#85d9df;color:#092026;font-weight:700;border-color:#85d9df;padding:10px 13px}.agents,.events{padding:17px}.agent-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 0;border:0;border-bottom:1px solid #253540;background:none;border-radius:0}.agent-row:last-child{border-bottom:0}.avatar{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;color:#06141a;font-weight:800}.grow{flex:1;min-width:0}.agent-row b{font-size:13px}.agent-row .sub{font-size:11px}.state{font-size:10px;color:#a4bac2;white-space:nowrap}.state.work{color:#9cf9ce}.state.queue{color:#eac87d}.event{padding:11px 0;border-bottom:1px solid #253540;font-size:12px;line-height:1.5}.event:last-child{border:0}.bottom{display:flex;justify-content:space-between;gap:10px;color:#758b97;padding-top:20px;font-size:12px}.details{position:absolute;right:12px;bottom:12px;max-width:240px;background:#0b1720e8;border:1px solid #5a7b83;border-radius:10px;padding:12px;display:none}.details.show{display:block}.details button{margin-top:8px;font-size:11px}.small{color:#9bb0b8;font-size:11px;line-height:1.6}.tasklist{display:grid;gap:7px;margin-top:12px}.taskitem{background:#15242c;border:1px solid #2c414a;border-radius:8px;padding:9px;font-size:12px;overflow-wrap:anywhere}.taskitem a{color:#8ce8e8;display:block;margin-top:6px}.controls{display:flex;gap:6px;margin-top:8px}.controls button{font-size:11px;padding:6px 9px}.hidden{display:none!important}@media(max-width:950px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.ultron{grid-row:span 2}.scene{aspect-ratio:1.5}}@media(max-width:620px){.shell{padding:14px 12px}.header{margin-bottom:13px}.brand b{font-size:16px;letter-spacing:2px}.brand .sub{font-size:10px}.emblem{width:36px;height:36px}.header .pill{max-width:130px;font-size:9px}.scene-head{padding:13px}.scene-head h1{font-size:18px}.scene{aspect-ratio:1.12;min-height:320px}.panel,.projects{grid-template-columns:1fr}.scene-tools{left:8px;top:8px}.scene-tools button{padding:6px;font-size:10px}.scene-label{font-size:10px}.details{max-width:180px;font-size:11px}.legend{gap:10px;padding:12px}.bottom{flex-direction:column}}
 </style></head><body>
 <div class="shell"><header class="header"><div class="brand"><div class="emblem">U</div><div><b>ULTRON</b><div class="sub">Mansão de agentes · Fajard</div></div></div><div class="pill" id="sync"><span class="dot off"></span> Conectando ao GitHub</div></header>
 <main class="layout"><section><div class="card"><div class="scene-head"><div><h1>Central de operações</h1><div class="sub">Residência costeira · 3D</div></div><div class="pill"><span class="dot"></span><span id="count">0 trabalhando</span></div></div>
@@ -38,28 +38,107 @@ render();syncRemote();syncGithub();setInterval(syncRemote,15000);setInterval(syn
 <script>
 function mansion(T){
 const canvas=$('world'),world=new T.Scene(),cam=new T.PerspectiveCamera(43,1,.1,370),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;
-world.fog=new T.FogExp2(0xffceb0,.009);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+world.fog=new T.FogExp2(0xe5aa94,.008);
 const group=(parent=world)=>{let o=new T.Group;parent.add(o);return o},roof=group(),shell=group(),floor=group();
 function obj(g,c,x,y,z,parent=world,opacity=1){
 let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.55,transparent:opacity<1,opacity,depthWrite:opacity===1}));m.position.set(x,y,z);parent.add(m);m.castShadow=opacity===1;m.receiveShadow=true;return m}
 function box(x,y,z,w,h,d,c,p,o){return obj(new T.BoxGeometry(w,h,d),c,x,y,z,p,o)}
 function drum(x,y,z,r,h,c,p,depth=1,n=48){let m=obj(new T.CylinderGeometry(r,r,h,n),c,x,y,z,p);m.scale.z=depth;return m}
 function glow(m){m.material.emissive.copy(m.material.color);m.material.emissiveIntensity=.85;return m}
-const ivory=0xffedda,ink=0x192637,gold=0xffab55,aqua=0x30e2ed;
-world.add(new T.HemisphereLight(0xfff4e9,0x798ca5,1.65));let sun=new T.DirectionalLight(0xffd3a0,2.4);sun.position.set(-12,20,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17});sun.shadow.bias=-.0006;world.add(sun);
-let sea=box(0,-8,0,350,.1,350,0x136781);sea.castShadow=false;
+const ivory=0xf4e4d5,ink=0x192637,gold=0xffab55,aqua=0x30e2ed;
+world.add(new T.HemisphereLight(0xdceaff,0x657ca5,1.04));let sun=new T.DirectionalLight(0xffc899,1.78);sun.position.set(-12,20,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17});sun.shadow.bias=-.0006;world.add(sun);
+const clock={value:0};
+function atmosphere(geometry,water){
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:clock},vertexShader:`
+ varying vec3 pos;
+ void main(){vec4 w=modelMatrix*vec4(position,1.);pos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`
+ varying vec3 pos;uniform float time;
+ float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ void main(){
+ vec3 d=normalize(pos-cameraPosition),sunDir=normalize(vec3(-.67,.078,-.74));
+ float h=max(0.,d.y),s=distance(d,sunDir);
+ vec3 col=mix(vec3(.97,.57,.41),vec3(.13,.24,.41),smoothstep(0.,.41,h));
+ col+=vec3(.32,.17,.055)*exp(-s*4.)+vec3(.85,.82,.63)*(1.-smoothstep(.033,.036,s));
+ col+=.095*noise(d.xz*6.+d.y*37.)*smoothstep(.04,.18,h);
+ if(${water?'true':'false'}){
+ vec2 p=pos.xz*vec2(.8,3.8);
+ float a=noise(p+time*.49),b=noise(p*2.9-time*.78),r=a*.68+b*.32;
+ float edge=pow(1.-abs(d.y),3.);
+ col=mix(vec3(.015,.115,.18),vec3(.31,.46,.57),edge)+vec3(.06,.22,.24)*r*r;
+ float highlight=pow(max(0.,dot(normalize(d.xz+vec2(.001)),normalize(sunDir.xz))),55.);
+ col+=vec3(1.,.57,.29)*highlight*(.28+smoothstep(.54,.8,r))*edge*2.;
+ col+=.18*smoothstep(.74,.93,r);
+ col=mix(col,vec3(.91,.58,.46),smoothstep(65.,170.,length(pos.xz)));
+ }
+ gl_FragColor=vec4(col,1.);}`});
+ let mesh=new T.Mesh(geometry,mat);world.add(mesh);return mesh
+}
+atmosphere(new T.SphereGeometry(290,40,24),false);
+let sea=atmosphere(new T.PlaneGeometry(400,400),true);sea.rotation.x=-Math.PI/2;sea.position.y=-8;
 let seed=51,rand=()=>((seed=seed*16807%2147483647)/2147483647);
 for(let i=0;i<55;i++){let a=i*2.4,r=6+rand()*3;let rock=obj(new T.DodecahedronGeometry(2+rand()*2),[0x504843,0x69615a,0x897263][i%3],Math.sin(a)*r,-5.5,Math.cos(a)*r*.66-2);rock.scale.y=1.25;rock.rotation.y=a}
 drum(0,-4.6,-1,8,7,0x514942,world,.7,10);
-for(let i=0;i<24;i++){let a=i*.31;obj(new T.ConeGeometry(9+rand()*13,7+rand()*14,6),0x617885,Math.sin(a)*85,-6,Math.cos(a)*85)}
-let waves=new T.InstancedMesh(new T.BoxGeometry(1,.01,.08),new T.MeshBasicMaterial({color:0x87cfd1,transparent:true,opacity:.55}),600);
-for(let i=0;i<600;i++)waves.setMatrixAt(i,new T.Matrix4().makeScale(rand()*3+.5,1,1).setPosition(rand()*110-55,-7.92,rand()*100-50));world.add(waves);
-drum(0,-.64,0,12,.78,ivory,world,.73);glow(drum(0,-.29,0,12.02,.07,gold,world,.73));drum(0,-.13,0,11.9,.24,0xb99777,world,.73);
-box(0,-.06,-.65,17,.12,9.8,0x534b49);
-for(let i=-8;i<=8;i++)box(i,.003,-.65,.018,.008,9.8,0x897769);
-for(let z=-5;z<5;z++)box(0,.003,z,17,.008,.018,0x897769);
-box(0,.08,6.15,12,.16,2.6,ivory);let pool=box(0,.17,6.15,11.8,.05,2.45,0x12abbc);pool.material.roughness=.1;
+for(let i=0;i<24;i++){let a=i*.31;obj(new T.DodecahedronGeometry(6+rand()*7),0x343951,Math.sin(a)*85,-9,Math.cos(a)*85)}
+function slab(x,y,z,w,d,r,h,color,parent){
+ let a=w/2,b=d/2,s=new T.Shape();
+ s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+ let geom=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSegments:3,bevelThickness:.025,bevelSize:.025});geom.rotateX(-Math.PI/2);return obj(geom,color,x,y,z,parent)
+}
+function deck(x,y,z,w,d,r,p){
+ slab(x,y,z,w,d,r,.36,ivory,p);
+ slab(x,y-.15,z,w-.28,d-.28,r,.13,0x352822,p);
+ glow(slab(x,y-.07,z,w-.11,d-.11,r,.024,0xffac57,p));
+ slab(x,y+.37,z,w-.21,d-.21,r,.04,0x584737,p)
+}
+deck(0,-.46,.7,23.8,14.8,3.5,world);
+deck(-1,3.26,-.5,22.8,12.8,3.4,roof);
+deck(2.2,6.39,-1.55,16.7,10.9,3.8,roof);
+// Travertine stair tower
+let stone=document.createElement('canvas');stone.width=stone.height=512;
+let pen=stone.getContext('2d');pen.fillStyle='#998270';pen.fillRect(0,0,512,512);
+for(let i=0;i<9500;i++){pen.fillStyle=rand()<.5?'#392b2618':'#fff4d622';pen.fillRect(rand()*512,rand()*512,rand()*28,rand()*2)}
+for(let j=0;j<8;j++){pen.fillStyle='#2c201e90';pen.fillRect(0,j*64,512,2);pen.fillRect(j%2*155,j*64,2,64)}
+let tex=new T.CanvasTexture(stone);tex.colorSpace=T.SRGBColorSpace;
+function pier(x,y,z,w,h,d,p){let m=box(x,y,z,w,h,d,0xffffff,p);m.material.map=tex}
+pier(-6.4,3.61,-1.5,3.45,7.22,5.6,roof);
+pier(-6.43,3.5,1.56,2.7,7,.6,roof);
+for(let j=0;j<8;j++)box(-7.63+j*.19,3.53,1.93,.098,6.98,.2,0x392920,roof);
+glow(box(-5.36,3.55,1.885,.048,6.9,.055,gold,roof));
+for(let j=0;j<16;j++)box(-11.4+j*.43,6.28,-1.4,.17,.29,6.1,0x623d29,roof);
+box(-8.16,6.13,1.57,6.68,.18,.18,ink,roof);
+for(let x of [-11.39,-8.43])box(x,4.91,1.57,.15,2.55,.15,ink,roof);
+for(let j=0;j<14;j++){let x=-10.6+j*1.47;box(x,4.12,5.25,1.45,.87,.04,0x83cbdc,roof,.23);box(x,4.56,5.25,1.47,.036,.05,ink,roof)}
+for(let x of [-9.7,-2.6,1,5.8]){
+ slab(x,3.72,3.66,2.42,1,.2,.42,0xe4cdb1,roof);
+ box(x,4.28,3.29,2.42,.64,.23,ivory,roof);
+ for(let k of [-.74,.74])box(x+k,4.36,3.55,.51,.47,.21,0x803a35,roof).rotation.x=-.22;
+}
+// cantilevered motor court
+deck(-1,-3.56,6.1,15.3,5.7,1.25,world);
+pier(-1,-1.75,5.78,14,2.84,.32,world);
+for(let x of [-7.6,-3.3,1.2,5.5])pier(x,-1.75,7,.53,2.86,2.17,world);
+for(let x of [-5.45,-1.05,3.34]){
+ glow(box(x,-.68,7.31,3.61,.055,.11,gold));
+ let paint=x>0?0xb8c6cb:x<-3?0x992021:0x263543;
+ slab(x,-2.91,7.03,2.61,1.92,.46,.31,paint,world);
+ slab(x,-2.98,7.1,2.68,1.96,.41,.07,ink,world);
+ let cabin=obj(new T.SphereGeometry(1,24,14),0x112130,x,-2.62,6.72);cabin.scale.set(1.13,.52,.95);
+ slab(x,-2.17,6.57,1.51,.62,.26,.061,paint,world);
+ box(x,-2.801,8.006,1,.14,.038,ink);
+ for(let side of [-1,1]){
+ glow(box(x+side*.89,-2.67,7.977,.54,.055,.058,0xc3faff));
+ box(x+side*.91,-2.83,7.978,.35,.127,.06,ink);
+ let tire=drum(x+side*1.09,-2.91,7.49,.24,.35,0x0c0f13);tire.rotation.z=Math.PI/2
+ }
+ let wash=new T.PointLight(0xffb36b,4,3.8);wash.position.set(x,-1.25,7.12);world.add(wash)
+}
+box(0,-.06,-.65,17,.12,9.8,0x29303c);
+for(let i=-8;i<=8;i++)box(i,.003,-.65,.018,.008,9.8,0x424953);
+for(let z=-5;z<5;z++)box(0,.003,z,17,.008,.018,0x424953);
+box(0,.08,6.15,12,.16,2.6,ivory);let pool=box(0,.17,6.15,11.8,.05,2.45,0x086581);pool.material.roughness=.1;pool.material.emissive.setHex(0x006577);
 for(let j=0;j<12;j++)box(-5.5+j,.2,6.15,.014,.01,2.4,0x88ece9);
 for(let i of [-1,1]){
 let x=i*4.4,c=i<0?aqua:gold;
@@ -79,8 +158,40 @@ drum(i*6,.28,1.43,.66,.56,ink);
 }
 box(0,1.55,-3.2,.16,3.1,4.2,0x79b5be,world,.45);
 for(let i=-8;i<=8;i+=2){box(i,1.6,4,.08,3.2,.08,ink,shell);if(i<8)box(i+1,1.6,4,2,3.2,.05,0x569eae,shell,.26)}
-for(let [y,r] of [[3.35,11],[6.35,8.6]]){drum(0,y,-1,r,.34,ivory,roof,.69);glow(drum(0,y-.19,-1,r-.05,.045,gold,roof,.69))}
-drum(0,4.9,-1,7.6,2.76,0x285165,roof,.65);for(let j=0;j<36;j++){let a=j*Math.PI/18;box(7.6*Math.sin(a),4.9,-1+4.94*Math.cos(a),.1,2.8,.1,0xb08865,roof)}
+// Curved glass gallery and recessed penthouse
+function arc(radius,height,y,depth,color,opacity,parent,start=0,length=Math.PI*2){
+ const m=obj(new T.CylinderGeometry(radius,radius,height,96,1,true,start,length),color,0,y,-1,parent,opacity);m.material.side=T.DoubleSide;m.scale.z=depth;return m
+}
+let upper=group(roof);upper.position.set(2.4,.1,-.72);upper.scale.set(.89,1,.89);
+arc(7.53,2.68,4.86,.65,0x316381,.46,upper);
+drum(-1,4.83,-1.6,4.65,2.64,0x50382e,upper,.61);
+for(let j=0;j<40;j++){
+ let a=j*Math.PI/20,x=Math.sin(a),z=Math.cos(a);
+ box(7.55*x,4.87,-1+4.93*z,.066,2.74,.066,ink,upper);
+ if(j%4===0)glow(drum(5.8*x,5.92,-1+3.72*z,.21,.075,0xffb769,upper));
+ if(j%3===0)glow(box(-1+4.67*x,4.86,-1.6+2.86*z,.078,2.42,.078,gold,upper));
+}
+for(let side of [-1,1]){
+ for(let j=0;j<12;j++)box(side*(8.65+j*.152),1.57,1-j*.2,.085,3.17,.17,0x905634,shell);
+ for(let j=0;j<2;j++){
+ let x=side*(9.34+j*1.06),z=3.7-j*3.8;
+ drum(x,.26,z,.6,.53,ink);glow(drum(x,.55,z,.57,.04,gold));
+ let height=2.86+j*.03;
+ drum(x,height/2,z,.112,height,0x664338,world,1,9);
+ for(let k=0;k<12;k++){
+ let a=k*2.4,leaf=new T.Shape();leaf.moveTo(0,0);leaf.quadraticCurveTo(.35,.72,0,1.88);leaf.quadraticCurveTo(-.35,.72,0,0);
+ let g=new T.ShapeGeometry(leaf),attr=g.attributes.position;
+ for(let n=0;n<attr.count;n++){let u=attr.getY(n);attr.setXYZ(n,attr.getX(n),u*(.55+.28*Math.sin(k))-.47*u*u,u)}
+ g.computeVertexNormals();let frond=obj(g,k%2?0x255749:0x427359,x,height,z);frond.rotation.y=a;frond.material.side=T.DoubleSide;
+ }
+ }
+ let lamp=new T.PointLight(side<0?0x43deff:0xff9248,19,7);lamp.position.set(side*4.3,2.4,-3);world.add(lamp)
+}
+let interiorLight=new T.PointLight(0xffad60,48,10);interiorLight.position.set(0,5,2);roof.add(interiorLight);
+let rings=[];
+for(let i=0;i<3;i++)rings.push(glow(obj(new T.TorusGeometry(.68+.11*i,.012,6,64),i===1?gold:aqua,0,1.22,3.45)));
+for(let i=0;i<36;i++){let x=-5.84+i*.33;box(x,.245,6.15,.012,.012,2.44,0x117682)}
+glow(box(0,.24,7.4,11.9,.048,.06,aqua));
 drum(0,.12,3.45,1.05,.24,ink);glow(drum(0,.28,3.45,.92,.07,aqua));let orb=glow(obj(new T.IcosahedronGeometry(.53,1),aqua,0,1.2,3.45));orb.material.wireframe=true;
 function tag(txt,x,y,z,color,parent=world){
 let cv=document.createElement('canvas');cv.width=384;cv.height=80;let g=cv.getContext('2d');g.fillStyle='#091723da';g.beginPath();g.roundRect(0,0,384,80,20);g.fill();g.fillStyle=color;g.font='bold 43px system-ui';g.textAlign='center';g.fillText(txt,192,55);let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;let s=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}));s.position.set(x,y,z);s.scale.set(3,.625,1);parent.add(s);return s}
@@ -90,8 +201,8 @@ let body=group(p);drum(0,1,0,.29,.68,a.color,body,.8);obj(new T.SphereGeometry(.
 let limbs=[];for(let side of [-1,1])for(let arm of [false,true]){let l=group(body);l.position.set(side*(arm?.38:.16),arm?1.27:.7,0);box(0,-.3,0,.18,.6,.21,arm?ivory:ink,l);if(!arm)box(0,-.61,.055,.21,.15,.32,ink,l);limbs.push(l)}
 let title=tag(a.name,0,2.28,0,a.color,p);title.scale.multiplyScalar(.65);return {p,body,limbs,a,i,dest:'idle',path:[]}})
 let angle=.32,pitch=.65,zoom=1,focus=0;
-function preset(out,x=0){roof.visible=shell.visible=out;focus=x;angle=out?.59:x?-.12:.28;pitch=out?.32:.67;zoom=x?.47:1;$('cut').classList.toggle('active',!out);$('ext').classList.toggle('active',out);$('sceneLabel').textContent='Arraste para girar · Pinça ou roda para aproximar'}
-$('cut').onclick=()=>preset(false);$('ext').onclick=()=>preset(true);preset(false);
+function preset(out,x=0){roof.visible=shell.visible=out;focus=x;angle=out?.33:x?-.12:.28;pitch=out?.148:.66;zoom=x?.47:out?1.16:1;$('cut').classList.toggle('active',!out);$('ext').classList.toggle('active',out);$('sceneLabel').textContent='Arraste para girar · Pinça ou roda para aproximar'}
+$('cut').onclick=()=>preset(false);$('ext').onclick=()=>preset(true);preset(true);
 PROJECTS.forEach((p,i)=>{let b=el('button',i?'Clareza':'KLEOS');b.onclick=()=>{preset(false,i?4.4:-4.4);$('project').value=p.id};$('cut').parentElement.append(b)});
 $('demo').onclick=()=>{if(demo){demo=null;$('demo').textContent='Testar movimento'}else{let a=AGENTS.find(a=>['idle','completed'].includes(agentStatus(a).state));if(!a)return msg('Nenhum agente disponível.');demo={agent:a.id,project:$('project').value};preset(false);$('demo').textContent='Encerrar teste';msg('Simulação de trajeto de '+a.name+' até '+pName(demo.project))}render()};
 let pointers=new Map(),drag=0;
@@ -108,7 +219,8 @@ for(let v of agents){let {p,body,limbs,a,i}=v,s=agentStatus(a),dest=['working','
 if(dest!==v.dest){let x=dest==='idle'?2*i-3:(dest==='kleos'?-4.4:4.4)+(i-1.5)*1.94;v.path=[[p.position.x,0],[x,0],[x,dest==='idle'?1.9:-2.65]];v.dest=dest}
 let walk=v.path.length;if(walk){let [x,z]=v.path[0],dx=x-p.position.x,dz=z-p.position.z,len=Math.hypot(dx,dz);body.rotation.y=Math.atan2(dx,dz);if(len<dt*3+.001){p.position.set(x,0,z);v.path.shift()}else{p.position.x+=dx/len*3*dt;p.position.z+=dz/len*3*dt}}else body.rotation.y=dest==='idle'?0:Math.PI;
 limbs.forEach((l,k)=>l.rotation.x=walk?Math.sin(t*10)*[1,-1,-1,1][k]*.53:dest!=='idle'&&k%2?-1.1+.1*Math.sin(t*9+k):0);body.position.y=walk?.055*Math.abs(Math.sin(t*10)):0}
-let r=Math.max(24,32/cam.aspect)*zoom;cam.position.set(focus+r*Math.sin(angle)*Math.cos(pitch),1+r*Math.sin(pitch),(focus?-2:0)+r*Math.cos(angle)*Math.cos(pitch));cam.lookAt(focus,roof.visible?1.5:.7,focus?-2:0);orb.rotation.y=t;waves.position.x=Math.sin(t*.4);renderer.render(world,cam);requestAnimationFrame(frame)}
+let r=Math.max(25,34/cam.aspect)*zoom;cam.position.set(focus+r*Math.sin(angle)*Math.cos(pitch),1+r*Math.sin(pitch),(focus?-2:0)+r*Math.cos(angle)*Math.cos(pitch));cam.lookAt(focus,roof.visible?1.15:.7,focus?-2:0);orb.rotation.y=t;clock.value=t;rings.forEach((m,i)=>{m.rotation.x=t*.45+i;m.rotation.y=t*.32+i});renderer.render(world,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)}
 try{mansion(window.THREE)}catch(e){console.error(e);$('sceneLabel').textContent='Não foi possível carregar o 3D. Confira WebGL e a conexão.'}
 </script></body></html>
+
