@@ -140,6 +140,16 @@
    "start": "2026-12-29T14:16:06Z",
    "end": "2026-12-29T14:19:14Z",
    "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/b9d8bef01416b176cbadacf794936cd4a943226f"
+  },
+  {
+   "id": "c3po-2026-12-29-sem-aviso",
+   "role": "c3po",
+   "project": "mansao",
+   "title": "Sem aviso do C3PO no meio da tela",
+   "result": "O selo de presença do C3PO só aparece enquanto ele trabalha, a caminho ou na mesa. Em repouso, nenhum aviso de atualização fica no meio da tela.",
+   "start": "2026-12-29T14:22:19Z",
+   "end": "2026-12-29T14:23:51Z",
+   "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/e7f1e41140efa6ff726503a55924242e1a6ce3e4"
   }
  ]
 }
