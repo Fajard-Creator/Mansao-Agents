@@ -373,6 +373,11 @@
           // entalhe que a onda cava
           d -= 1.5 * Math.exp(-(((y - MAR - 0.9) / 1.3) ** 2)) * (0.6 + ruido(px / 7, 2, pz / 7)) * fino;
           x += ux * d; z += uz * d; y += h < Hc ? 0.12 * d * suave(1, 4, h) : 0;
+          // a rocha nunca recua para dentro da saia de concreto do subsolo
+          if (rS && y > -11 && z > cz - 16) {
+            const r = Math.hypot(x - cx, z - cz), g = Math.atan2(z - cz, x - cx), min = Math.max(mix(rT(g) * 0.972, rS(g) + 0.55, clamp((-0.43 - y) / 5.6) ** 0.8), rS(g) + 0.55) + 0.85 + 0.45 * ruido(x / 1.7, y / 1.1, z / 1.7);
+            if (r < min) { const f = 1 + ((min - r) / r) * suave(-11, -8.8, y); x = cx + (x - cx) * f; z = cz + (z - cz) * f; }
+          }
         }
         desl[k] = d; pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
       }
@@ -918,14 +923,18 @@
       const perfil = [[0.972, -0.9], [0.965, -1.25], [0.945, -2.1], [0.915, -3.2], [0.88, -4.4], [0.845, -5.8], [0.82, -7.4], [0.81, -9.2]], N = 160, voo = C && C.voo, va = voo ? Math.asin((voo.largura / 2 + 0.25) / 20) : 0, ang = (t) => 1.5708 + va + t * (6.28319 - 2 * va);
       // na casa definitiva a saia desce da borda da laje até a parede do subsolo
       const ps = (a, j, mais = 0) => { const [k, y] = perfil[j]; if (!C) return [...pt(a, k), y]; const Y = sob + (y + 0.9) * 0.95, r = Math.max(mix(ter.rT(a) * 0.972, ter.rS(a) + 0.55, clamp((sob - Y) / 5.6) ** 0.8), ter.rS(a) + 0.55) + mais * 26; return [cx + Math.cos(a) * r, cz0 + Math.sin(a) * r, Y]; };
-      O.faixa(Array.from({ length: N + 1 }, (_, i) => perfil.map((_, j) => { const [x, z, y] = ps(ang(i / N), j); return [x, y, z]; })), SAIA(M.concreto), { fecha: false, vira: true, uv: (i, j, su, sv) => [su, sv] });
+      const concretoSaia = SAIA(M.concreto);
+      // o portão da garagem fica aberto na saia
+      const vao = C && C.rampa && ter.rampa ? (() => { const f = ter.rampa[ter.rampa.length - 1], m = Math.atan2(f[1] - cz0, f[0] - cx), h = Math.asin((C.rampa.porta[1] / 2 + 0.35) / C.rampa.porta[0]); return [m, h]; })() : null;
+      const longe = (a) => Math.abs(((((a - vao[0]) / 6.283185) % 1) + 1.5) % 1 - 0.5) * 6.283185, t0 = 1.5708 + va, t1 = t0 + 6.28319 - 2 * va, mv = vao && vao[0] + 6.283185 * Math.ceil((t0 - vao[0]) / 6.283185);
+      for (const [p, q] of vao ? [[t0, mv - vao[1]], [mv + vao[1], t1]] : [[t0, t1]]) { const n = Math.ceil(((q - p) / 6.28319) * N); O.faixa(Array.from({ length: n + 1 }, (_, i) => perfil.map((_, j) => { const [x, z, y] = ps(p + ((q - p) * i) / n, j); return [x, y, z]; })), concretoSaia, { fecha: false, vira: true, uv: (i, j, su, sv) => [su, sv] }); }
       for (let i = 0; i < 72; i++) { // nervuras
-        const a = (i / 72) * 6.28319, [x, z] = pt(a, 0.9); if (z < cz0 - 9 || (voo && z > 0 && Math.abs(x) < voo.largura / 2 + 1)) continue; const e = 0.16 / rz, sal = [0.012, 0.019, 0.02, 0.018, 0.014, 0.009, 0.004], rib = (a2, j, m) => { if (C) return ps(a2, j, m); const [k, y] = perfil[j]; return [...pt(a2, k + m), y]; };
+        const a = (i / 72) * 6.28319, [x, z] = pt(a, 0.9); if (z < cz0 - 9 || (vao && longe(a) < vao[1] + 0.03) || (voo && z > 0 && Math.abs(x) < voo.largura / 2 + 1)) continue; const e = 0.16 / rz, sal = [0.012, 0.019, 0.02, 0.018, 0.014, 0.009, 0.004], rib = (a2, j, m) => { if (C) return ps(a2, j, m); const [k, y] = perfil[j]; return [...pt(a2, k + m), y]; };
         for (const s of [-1, 1]) O.faixa(sal.map((m, j) => [0, m].map((q) => { const [X, Z, y] = rib(a + s * e, j, q); return [X, y, Z]; })), SAIA(M.branco), { vira: s > 0 });
         O.faixa(sal.map((m, j) => [-1, 1].map((s) => { const [X, Z, y] = rib(a + s * e, j, m); return [X, y, Z]; })), SAIA(M.branco), { vira: false });
       }
       // fio de luz sob a laje
-      O.faixa(Array.from({ length: 161 }, (_, i) => [[0.978, -0.88], [0.984, -0.9], [0.984, -1.07], [0.978, -1.09]].map(([k, y]) => { const [x, z] = pt(ang(i / 160), k); return [x, y + sob + 0.9, z]; })), M.luzVermelha, {});
+      O.faixa(Array.from({ length: 161 }, (_, i) => [[0.978, -0.9], [0.984, -0.91], [0.984, -0.965], [0.978, -0.975]].map(([k, y]) => { const [x, z] = pt(ang(i / 160), k); return [x, y + sob + 0.9, z]; })), M.luzVermelha, {});
       if (voo) { // plataforma de voo: rasgo na rocha, lâminas de concreto e pista em balanço
         const L = voo.largura, z0 = cz0 + 17.4, z1 = cz0 + voo.avanco, y = C.piso, zm = (z0 + z1) / 2, D = z1 - z0;
         O.caixa(cx, y - 0.36, zm, L, 0.7, D, M.branco, 0, 0.05); O.caixa(cx, y - 1.0, zm - 1.6, L - 1.6, 0.8, D - 3.4, M.concreto, 0, 0.1); O.caixa(cx, y - 0.005, zm, L - 0.5, 0.03, D - 0.3, M.grafite, 0, 0);
@@ -1312,7 +1321,7 @@
   // Casa definitiva (relatorios/planta.json): raio da laje do térreo e do subsolo a cada 5 graus, a partir de +x para +z.
   ENT.CASA = { laje: [19.2,19.25,19.36,19.53,19.8,20.23,20.8,21.46,22.36,23.2,23.41,23.41,23.39,23.43,23.45,23.48,23.48,23.49,23.5,23.49,23.48,23.47,23.45,23.43,23.4,23.4,23.39,23.2,22.59,21.82,21.36,21.04,20.8,20.6,20.43,20.3,20.19,20.07,19.93,19.72,19.51,19.35,19.31,19.5,19.89,20.26,20.57,20.89,21.19,21.54,21.93,22.33,22.67,22.91,23.0,22.91,22.67,22.33,21.93,21.54,21.19,20.89,20.57,20.26,19.91,19.54,19.3,19.2,19.15,19.12,19.13,19.15],
     subsolo: [21.36,21.2,20.81,20.73,19.8,19.48,19.2,18.94,18.75,18.6,18.52,18.52,18.55,18.59,18.59,18.56,18.49,18.43,18.4,18.38,18.37,18.37,18.37,18.38,18.39,18.42,18.46,18.49,18.53,18.57,18.6,18.61,18.6,18.59,18.59,18.59,18.59,18.6,18.58,18.57,18.59,18.65,18.8,19.15,19.67,20.19,20.48,20.52,20.4,20.18,19.93,19.93,19.29,19.08,19.01,19.08,19.28,19.93,19.92,20.16,20.4,20.5,20.55,20.73,20.99,21.2,21.3,21.36,21.38,21.39,21.41,21.41], piso: -5.4, fundo: -6,
-    rampa: { eixo: [[7.6, -34.8], [14, -36], [24, -35.6], [33, -30.5], [38, -21.5], [38, -11.5], [33.6, -3.9], [27, -0.4], [20.4, 0]], largura: 4.5, porta: [21.9, 5.2, 3] }, voo: { largura: 9, avanco: 27 } };
+    rampa: { eixo: [[7.6, -34.8], [14, -36], [24, -35.6], [33, -30.5], [38, -21.5], [38, -12.5], [33.6, -6], [27, -3.7], [20.6, -2.9]], largura: 4.5, porta: [21.9, 5.2, 3] }, voo: { largura: 9, avanco: 27 } };
   const DEFINITIVA = { casa: ENT.CASA, centro: [0, 0], contorno: [21.4, 23.5], raio: 20, solo: -0.3, nivelVia: -0.06, patio: [0, -34, 8], anguloTorre: 40, costa: "ombro" };
   window.criarEntorno = async (T, opc = {}) => {
     const o = { ...PADRAO, ...(opc.casa === null ? {} : DEFINITIVA), ...opc }, t0 = performance.now(), marca = {}, tempo = (n) => (marca[n] = Math.round(performance.now() - t0));

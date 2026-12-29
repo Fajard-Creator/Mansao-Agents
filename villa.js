@@ -85,9 +85,11 @@ async function mansion(T) {
   const lamps = fx.campo(plan);
   ENT.ACAB.concreto.cor = [0.06, 0.062, 0.068];
   ENT.ACAB.concreto.rug = 0.5;
+  // The plan measures its edges from the sea to the east. The land counts from the east to the sea.
+  const fromEast = ({ raios_5graus: r }) => r.map((_, i) => r[(r.length + 18 - i) % r.length]);
   const [house, outside] = await Promise.all([
     Casa.criar(T, { planta: plan, base: "recursos/", tex: "recursos/casa/", fx, aviso: () => {} }),
-    criarEntorno(T, { renderer, base: "recursos/entorno/tex/", q: compactGPU ? 0.2 : light ? 0.35 : 0.6, casa: { ...ENT.CASA, laje: plan.casca.lajes.T.raios_5graus } }),
+    criarEntorno(T, { renderer, base: "recursos/entorno/tex/", q: compactGPU ? 0.2 : light ? 0.35 : 0.6, casa: { ...ENT.CASA, laje: fromEast(plan.casca.lajes.T), subsolo: fromEast(plan.casca.lajes.S) } }),
   ]);
   world.add(house.grupo);
 
@@ -797,8 +799,8 @@ async function mansion(T) {
     // From outside nothing that moves casts a visible shadow: it is redrawn now and then.
     fx.sombraCalma = mode === "casa" ? 40 : 0;
     fx.piscarOlho();
-    // The basement is under the rock: nobody sees it from the other storeys.
-    if (floor !== "S") house.niveis.S.grupo.visible = false;
+    // The basement is under the rock. From outside it shows through the flight deck and the garage.
+    if (floor !== "S") house.niveis.S.grupo.visible = mode === "casa";
     fx.espelho.ocultar = [];
     // Full furniture only on the storey in sight. The others are seen from far, or not at all.
     for (const id of order) {

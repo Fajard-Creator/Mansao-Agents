@@ -303,6 +303,16 @@
       "title": "Música na mansão",
       "result": "Botão de música com o player oficial do YouTube, links do YouTube ou Spotify e arquivo próprio, que fica só no navegador. O player pode ficar pequeno enquanto a casa segue.",
       "end": "2026-12-29T19:49:53Z"
+    },
+    {
+      "id": "engenharia-2026-12-29-embasamento",
+      "role": "arquitetura",
+      "project": "mansao",
+      "title": "Embasamento e garagem corrigidos",
+      "result": "A base de concreto agora acompanha a laje, sem LED solto nem buraco na rocha. Por fora, a plataforma mostra a entrada do Arsenal, e a rampa chega ao portão da garagem.",
+      "end": "2026-12-29T20:37:24Z",
+      "score": 9.5,
+      "verdict": "aprovado"
     }
   ]
 }
