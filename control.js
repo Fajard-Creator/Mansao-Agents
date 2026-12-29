@@ -576,6 +576,21 @@ function readTeam() {
     remote[a.id] = { state: live ? "working" : "idle", project: live ? x.project : null };
   }
 }
+// The Claude team is read as often as the two vice-presidents, so the whole
+// summoned crew walks to the room together instead of arriving in waves.
+let teamBusy = false;
+async function syncTeam() {
+  if (teamBusy) return;
+  teamBusy = true;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/equipe.json?t="+Math.floor(Date.now()/5000),{cache:"no-store",signal:AbortSignal.timeout(4500)});
+    if (r.ok) team = (await r.json())?.agents;
+  } catch {} finally {
+    teamBusy = false;
+    readTeam();
+    render();
+  }
+}
 let jarvisBusy = false;
 async function syncJarvis() {
   if (jarvisBusy) return;
@@ -844,7 +859,7 @@ render();
 syncRemote();
 discover().finally(startPolling);
 setInterval(syncRemote, 15000);
-setInterval(() => { if (!document.hidden) { syncJarvis(); syncC3po(); } }, 5000);
+setInterval(() => { if (!document.hidden) { syncJarvis(); syncC3po(); syncTeam(); } }, 5000);
 $("presence").onclick = () => showAgent(JARVIS);
 $("presenceC3po").onclick = () => showAgent(C3PO);
 let lastInput = -Infinity;
@@ -894,7 +909,7 @@ async function checkBuild() {
 if (location.protocol.startsWith("http") && build) {
   setInterval(checkBuild, 30000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { syncJarvis(); syncC3po(); checkBuild(); }
+    if (!document.hidden) { syncJarvis(); syncC3po(); syncTeam(); checkBuild(); }
   });
   try {
     // Keep following the same agent after an automatic reload.

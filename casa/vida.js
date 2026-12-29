@@ -64,6 +64,16 @@ const Vida = (() => {
       s.lies = s.mode === "cama" && s.act in LYING;
       s.sits = !s.lies && (s.mode === "mesa" || s.mode === "sofa" || s.mode === "cama");
     }
+    // One standing work spot in the middle of each project room, so a full
+    // summoned crew (Claude team, GPT crew and both vice-presidents) fits in
+    // the room itself instead of spilling to desks across the house.
+    for (const room of ["T:kleos", "T:clareza"]) {
+      const n = loco.nodes.get(room);
+      if (!n || seats.has(room)) continue;
+      const s = { id: room, room, x: n.x, z: n.z, y: n.y, yaw: 0, mode: "pe", act: "conversar", kind: "trabalho", owner: null, floor: n.y, high: 0, lies: false, sits: false };
+      seats.set(room, s);
+      list.push(s);
+    }
     const props = tools(T);
 
     function add({ slot, boss = false, robot = null, model = null, size = 1, owner = null, at = door }) {
@@ -115,6 +125,11 @@ const Vida = (() => {
       // Overflow stays in the room, standing at a work spot, before a desk across the house.
       for (const room of ROOMS[project] || ROOMS.outros) {
         const s = list.find((s) => s.room === room && s.kind === "trabalho" && !s.owner && !taken(s.id, v));
+        if (s) return s.id;
+      }
+      // Still in the room: a sofa place beats a desk across the house.
+      for (const room of ROOMS[project] || ROOMS.outros) {
+        const s = list.find((s) => s.room === room && !s.owner && !taken(s.id, v));
         if (s) return s.id;
       }
       return list.find((s) => s.kind === "trabalho" && s.sits && !s.owner && !taken(s.id, v))?.id || null;
