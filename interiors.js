@@ -560,7 +560,7 @@ function buildVilla(lib) {
   furnish(studio, "potted_plant_04", 4.4, 2.6, 1.45);
   rug(studio, 2.1, 2, 3.6, 2);
   consoleTable(studio, 2.1, 2, 0.6, 0.5, 0.46);
-  for (const s of [-1, 1]) furnish(studio, "mid_century_lounge_chair", 2.1 + s * 1.35, 2, 1.1, (-s * pi) / 2);
+  for (const s of [-1, 1]) furnish(studio, "mid_century_lounge_chair", 2.1 + s * 1.35, 2, 1.02, (-s * pi) / 2);
 
   // Command: the round heart of the house. Every wing opens to this circle.
   drum(0, -0.002, 0, 5.95, 0.025, graphite, ops);
@@ -675,10 +675,12 @@ function buildVilla(lib) {
   }
   shaft(ops, UP - 0.55, [-pi / 2, pi / 2]);
 
-  // Lounge.
+  // Lounge. Sofa and armchairs are sized to the people, like the terrace
+  // bench (seat ~0.45 high): at the old heights (1.485 / 1.21) the cushions
+  // were so deep and high that sitters perched on the front edge.
   rug(lounge, 0, 0.15, 9.4, 5.6);
-  furnish(lounge, "sofa_02", 0, -2.1, 1.485);
-  for (const s of [-1, 1]) furnish(lounge, "mid_century_lounge_chair", s * 3.35, 0.35, 1.21, -s * 1.3);
+  furnish(lounge, "sofa_02", 0, -2.1, 1.02);
+  for (const s of [-1, 1]) furnish(lounge, "mid_century_lounge_chair", s * 3.35, 0.35, 1.02, -s * 1.3);
   consoleTable(lounge, 0, 0.82, 1.35, 0.62, 0.46);
   bouquet(lounge, 0.41, 0.515, 0.8);
   for (let j = 0; j < 3; j++)
