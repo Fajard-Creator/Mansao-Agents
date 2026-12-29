@@ -41,7 +41,7 @@ Não há agentes fixos. Quem aparece na casa foi criado de verdade por uma sess�
 
 `status/equipe.json` guarda até dez moradores, cada um com `slot` (0 a 9), `role`, `state`, `project` e `updatedAt`. As funções são uma lista fixa em `control.js`. Um trabalho sem notícia por 45 minutos é considerado encerrado. Se a sala do projeto lotar, os demais trabalham na Diretoria.
 
-`tools/equipe-hook.sh` atualiza o arquivo sozinho a partir dos hooks do Claude Code: `PreToolUse` da ferramenta Agent chama `chamado`, `SubagentStart` chama `entrou` e `SubagentStop` chama `saiu`. A descrição do pedido só serve para escolher a função e o projeto e nunca é publicada. Avisos simultâneos viram uma única publicação.
+`tools/equipe-hook.sh` atualiza o arquivo sozinho a partir dos hooks do Claude Code: `PreToolUse` da ferramenta Agent chama `chamado`, `PostToolUse` da mesma ferramenta chama `conferido`, `SubagentStart` chama `entrou` e `SubagentStop` chama `saiu`. A descrição do pedido só serve para escolher a função e o projeto e nunca é publicada. Avisos simultâneos viram uma única publicação.
 
 A página consulta os arquivos a cada 15 segundos, assim como o status da ponte local quando disponível. O GitHub Pages funciona sem credenciais.
 
