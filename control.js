@@ -353,6 +353,8 @@ function showAgent(a) {
   const eyes = el("button", "Ver pelos olhos");
   eyes.onclick = () => window.seeThrough?.(a.id);
   d.append(eyes);
+  // The card of ULTRON also changes what he wears, once the 3D body is there.
+  if (a.id === "ultron" && window.armourButton) d.append(window.armourButton());
   const b = el("button", "Fechar");
   b.onclick = () => {
     selected = null;

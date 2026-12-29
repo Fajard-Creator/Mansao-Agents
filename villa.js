@@ -242,6 +242,28 @@ async function mansion(T) {
   ultron.stay = 25;
   const FACES = "recursos/pessoas/retratos/";
   ultron.a.portrait = FACES + "ultron.webp" + version;
+  // ULTRON and JARVIS have sculpted bodies. If a file never comes, the house keeps the drawn one.
+  const sculpt = async (v, name, make, shine, look) => {
+    try {
+      const loader = new Kit.GLTFLoader();
+      loader.setMeshoptDecoder(Kit.MeshoptDecoder);
+      const body = make(T, await loader.loadAsync("recursos/" + name + "/" + name + ".glb"), look);
+      body.root.traverse((m) => {
+        if (m.isMesh && m.material.metalness > 0.5) m.material.envMapIntensity = shine;
+      });
+      fx.adotar(body.root);
+      body.root.visible = false;
+      crowd.add(body.root);
+      v.giant = body;
+    } catch (e) {
+      console.warn("corpo de " + name, e);
+    }
+  };
+  ultron.plain = () => design.armour.form === "casa";
+  const sculptures = Promise.all([
+    sculpt(ultron, "ultron", window.criaUltron, 0.8, { cor: { aco: 0x7d828b, titanio: 0xb4b9c2, grafite: 0x1f2024 } }),
+    sculpt(crew[JARVIS.slot], "jarvis", window.criaJarvis, 0.9),
+  ]);
   // The two beams over the throne. With the basement open they light the armoury and the chamber of ULTRON.
   const beams = [];
   for (const s of [-1, 1]) {
@@ -637,6 +659,18 @@ async function mansion(T) {
       }
     },
   });
+  // From the card of ULTRON: his final form, or the armour that waits for him.
+  window.armourButton = () => {
+    const { armour } = design,
+      final = armour.form === "final",
+      b = el("button", final ? "Vestir: " + armour.names[armour.worn()] : "Voltar à forma final");
+    b.hidden = !ultron.giant;
+    b.onclick = () => {
+      armour.wear(final ? "casa" : "final");
+      showAgent(ultron.a);
+    };
+    return b;
+  };
   // Clicking an armour in its vitrine offers Ver / Trocar (owner's request): Ver focuses the
   // camera on that glass; Trocar swaps it with the armour ULTRON is wearing.
   function showArmour(slot) {
@@ -662,7 +696,7 @@ async function mansion(T) {
     shut.onclick = () => d.classList.remove("show");
     d.replaceChildren(
       el("b", "Armadura · " + armour.names[armour.inSlot(slot)]),
-      el("div", "Na vitrine do Arsenal. ULTRON veste: " + armour.names[armour.worn()], "small"),
+      el("div", "Na vitrine do Arsenal. ULTRON veste: " + (armour.form === "final" ? "Forma final" : armour.names[armour.worn()]), "small"),
       view, swap, shut,
     );
     d.classList.add("show");
@@ -933,8 +967,10 @@ async function mansion(T) {
     if (viewed !== update.head) {
       update.head?.person?.primeiraPessoa(false);
       if (update.head?.robot) update.head.robot.head.visible = true;
+      update.head?.giant?.ossos.head.scale.setScalar(1);
       viewed?.person?.primeiraPessoa(true);
       if (viewed?.robot) viewed.robot.head.visible = false;
+      viewed?.giant?.ossos.head.scale.setScalar(0.001);
       update.head = viewed;
     }
     // Doors and lights answer to whoever walks, visitor included.
@@ -957,6 +993,10 @@ async function mansion(T) {
       data = { ...news, olhar: cam.position, posicao: "comando", noite: dark.on, falando: !$("speech").hidden };
     for (const { piece, floor } of gear) if (!floor || house.niveis[floor].grupo.visible) piece.update(now, mood, data);
     furniture.update(now);
+    // ULTRON moves the jaw while he answers. JARVIS opens the face plate for whoever calls him.
+    const words = $("speech").hidden ? 0 : 0.35 + 0.35 * Math.abs(Math.sin(now * 9) * Math.sin(now * 3.7));
+    ultron.giant?.falar(words);
+    crew[JARVIS.slot].giant?.abrir(selected === "jarvis" && !crew[JARVIS.slot].job ? 1 : 0);
     for (const l of loco.lifts) if (cabins[l.id]) cabins[l.id].cabine.position.y = l.y;
     house.update(now, dt, people);
     outside.update(now, cam);
@@ -972,7 +1012,7 @@ async function mansion(T) {
   resize();
   await Pessoas.iniciar("recursos/pessoas/");
   cast();
-  await Promise.race([Promise.all(crew.filter((v) => v.a).map((v) => life.load(v))), new Promise((ok) => setTimeout(ok, 12000))]);
+  await Promise.race([Promise.all([sculptures, ...crew.filter((v) => v.a).map((v) => life.load(v))]), new Promise((ok) => setTimeout(ok, 12000))]);
   update(0.016, performance.now());
   await renderer.compileAsync(world, cam).catch(() => {});
   let previous = 0;

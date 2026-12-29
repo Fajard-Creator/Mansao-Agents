@@ -12,3 +12,4 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - alterados: escala, si
 Pessoas: Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, licenca MIT; clipes Mesh2Motion CC0. Texto completo em pessoas/LICENCAS.md.
 Globo: coordenadas de terra firme do Natural Earth (dominio publico). https://www.naturalearthdata.com/
 Codigo: three.js (MIT, ../THREE-LICENSE.txt) e bibliotecas de kit/kit.min.js (kit/KIT-LICENCAS.txt).
+Ultron e JARVIS: esculturas proprias, em ultron/LICENCA.txt e jarvis/LICENCA.txt.

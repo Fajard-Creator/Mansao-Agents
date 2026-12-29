@@ -277,6 +277,16 @@
       "result": "Casa de seis níveis em volta do planeta, com planta própria, móveis, tecnologia em LED vermelho, penhasco e mar. Equipe com aparência realista que anda, senta e circula. Visita em primeira pessoa e pelos olhos dos agentes. Aposentos para Ultron, JARVIS e C3PO.",
       "end": "2026-12-29T19:25:43Z",
       "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/5877fec"
+    },
+    {
+      "id": "arte-2026-12-29-corpos",
+      "role": "arte",
+      "project": "mansao",
+      "title": "Novos corpos de Ultron e JARVIS",
+      "result": "Ultron com armadura esculpida e mais imponente, sentado no trono, com opção de vestir as armaduras do Arsenal e voltar. JARVIS como armadura azul com reator no peito e placa de rosto que abre. Quem perde a tarefa no caminho agora muda de rumo, sem sentar à mesa.",
+      "end": "2026-12-29T19:45:52Z",
+      "score": 9.5,
+      "verdict": "aprovado"
     }
   ]
 }

@@ -745,7 +745,23 @@ function buildCrew(lib, design) {
         try {
           localStorage.setItem("ultron-armour-v1", JSON.stringify(armourState));
         } catch {}
+        design.armour.wear("casa");
         return true;
+      },
+      // The sculpted body is the final form of ULTRON. He leaves it only when the owner
+      // picks one of the armours above, and the one named in "worn" waits meanwhile.
+      form: (() => {
+        try {
+          return localStorage.getItem("ultron-forma-v1") === "casa" ? "casa" : "final";
+        } catch {
+          return "final";
+        }
+      })(),
+      wear(form) {
+        design.armour.form = form;
+        try {
+          localStorage.setItem("ultron-forma-v1", form);
+        } catch {}
       },
     };
   }

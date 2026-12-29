@@ -1,0 +1,6 @@
+ultron.glb, armaduras.glb, ultron.js: escultura, rig, animacoes, texturas e codigo proprios, feitos para a Mansao
+por codigo (forja.py, corpo.py, leve.py, movimento.js). Nenhum modelo, textura ou animacao de terceiros foi usado.
+Obra de fa, desenho original no espirito do personagem Ultron, que pertence a Marvel. Sem logotipos. Uso nao comercial.
+
+meshopt_decoder.js: meshoptimizer, Arseny Kapoulkine, MIT, https://github.com/zeux/meshoptimizer
+Ferramentas usadas so para gerar (nao vao para o site): gltfpack (MIT), NumPy/SciPy/Shapely (BSD), Embree (Apache 2.0), Blender/bpy (GPL).

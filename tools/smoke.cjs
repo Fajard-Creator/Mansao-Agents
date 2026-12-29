@@ -33,7 +33,7 @@ const only = process.argv[2];
     const fly = (s) => p.evaluate((n) => house.fly(n, 15), s);
     const read = () =>
       p.evaluate(() => {
-        const one = (v) => [v.a.name, v.dest, v.phase, house.life.seats.get(v.dest)?.room, v.p.x, v.p.z];
+        const one = (v) => [v.a.name, v.dest, v.phase, house.life.seats.get(v.dest)?.room, v.p.x, v.p.z, house.life.seats.get(v.dest)?.kind];
         return { boss: one(house.ultron), crew: house.crew.filter((v) => v.a && !["jarvis", "c3po"].includes(v.a.id)).map(one) };
       });
     const sync = () => p.evaluate(() => syncRemote());
@@ -130,7 +130,15 @@ const only = process.argv[2];
       await fly(15);
       let now = await read();
       assert.equal(now.crew.length, 9);
-      assert(now.crew.every((c) => !/kleos|diretoria/.test(c[1])));
+      // These rooms also have armchairs, so what counts is that nobody keeps a desk.
+      assert(now.crew.every((c) => c[6] !== "trabalho"));
+      // Whoever is still on the way when the work ends does not go and sit at that desk.
+      await p.evaluate(() => $("demo").click());
+      await fly(8);
+      assert((await read()).crew.some((c) => c[2] === "indo" && c[6] === "trabalho"));
+      await p.evaluate(() => $("demo").click());
+      await fly(2);
+      assert((await read()).crew.every((c) => c[6] !== "trabalho"));
       await p.evaluate(() => $("tour").click());
       await fly(3);
       assert(await p.evaluate(() => document.body.classList.contains("touring")));

@@ -1,0 +1,4 @@
+jarvis.glb, jarvis.js: escultura, rig, animacoes, texturas e codigo proprios, feitos para a Mansao por codigo
+(forja.py, jarvis_corpo.py, movimento.js, jarvis.js). Nenhum modelo, textura ou animacao de terceiros.
+Obra de fa, desenho original no espirito das armaduras do Homem de Ferro (Marvel). Sem logotipos. Uso nao comercial.
+meshopt_decoder.js: meshoptimizer, Arseny Kapoulkine, MIT, https://github.com/zeux/meshoptimizer

@@ -235,6 +235,20 @@ const Vida = (() => {
 
     function decide(v, dt) {
       const want = v.job && v.job !== v.dest ? v.job : null;
+      // The work ended before they reached the desk: they turn to somewhere to rest.
+      if (v.job) v.errand = v.job;
+      else if (v.errand) {
+        const walking = v.phase === "indo" && v.dest === v.errand;
+        if (!walking && v.next !== v.errand) v.errand = null;
+        else if (!walking || !["ride", "board"].includes(v.p.state)) {
+          const rest = pick(v);
+          if (rest) {
+            v.errand = null;
+            if (walking) send(v, rest);
+            else v.next = rest;
+          }
+        }
+      }
       if (v.phase === "la") {
         if (!want && (v.job || (v.stay -= dt) > 0)) return;
         const to = want || pick(v);
@@ -332,6 +346,36 @@ const Vida = (() => {
       root.rotation.y = there ? s.yaw : p.yaw;
       robot.tread = null;
       const moved = p.curve || p.state === "shift" ? p.speed * dt : 0;
+      const g = v.giant,
+        sculpted = !!g && !v.plain?.();
+      if (g) {
+        for (const o of root.children) o.visible = !sculpted;
+        g.root.visible = sculpted && root.visible;
+      }
+      if (sculpted) {
+        // The sculpted body follows the place and the turn that the house gives.
+        const work = there ? s.act : "",
+          hands = ["digitar", "comandar", "montar", "ofertas", "bancada", "maquete"].includes(work),
+          judge = ["avaliar", "analisar", "ensaiar", "armadura", "quadro"].includes(work);
+        g.root.position.copy(root.position);
+        g.root.rotation.y = root.rotation.y;
+        v.debt = (v.debt || 0) + dt;
+        v.gone = (v.gone || 0) + moved;
+        if (!g.root.visible && v.debt < 0.4) return;
+        g.update(Math.min(v.debt, 0.1), {
+          acao: v.sit ? (hands && (t + v.p.phase) % 14 < 9 ? "digitar" : "trono") : moved > 0.0004 ? "andar" : judge ? "avaliar" : hands ? "digitar" : work === "recarregar" ? "levitar" : "vigilia",
+          sentado: !!v.sit,
+          passo: v.gone,
+          senta: v.sit,
+          assento: (s?.high || 0.455) + 0.03,
+          braco: (s?.high || 0.455) + 0.24,
+          mesa: v.boss && s?.act === "comandar" ? (s.high || 0.455) + 0.33 : 0.78,
+          altura: 0.3,
+          humor: judge ? "avaliando" : "calmo",
+        });
+        v.debt = v.gone = 0;
+        return;
+      }
       gait(robot, t, dt, moved / v.size, "idle");
       if (p.walking || p.curve) plant(robot, p, v.size);
       const act = there ? s.act : null;
@@ -399,7 +443,9 @@ const Vida = (() => {
         v.person.olhos(eye);
         e = { x: eye.x, y: eye.y, z: eye.z };
       } else if (v.robot) {
-        v.robot.head.getWorldPosition(eye);
+        const g = v.giant && !v.plain?.() ? v.giant : null;
+        (g ? g.ossos.head : v.robot.head).getWorldPosition(eye);
+        if (g) eye.y += 0.05;
         e = { x: eye.x + 0.16 * Math.sin(yaw) * v.size, y: eye.y + 0.07 * v.size, z: eye.z + 0.16 * Math.cos(yaw) * v.size };
       }
       return { x: at.x, y: still ? s.floor : v.p.y, z: at.z, yaw, eye: e, seated: !!(still && s.sits && v.phase === "la") };

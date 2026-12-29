@@ -52,7 +52,7 @@ A página consulta os arquivos a cada 15 segundos, assim como o status da ponte 
 
 ## Ultron, o agente do comando
 
-O androide de metal polido, com visual inspirado no Ultron dos quadrinhos, é um agente de verdade, com `status/ultron.json` próprio. Livre, ele circula pelo **Arsenal**, no subsolo. Quando o estado passa a `working`, sobe de elevador até o Comando, senta e trabalha até a tarefa terminar. Depois volta. Se ninguém estiver mexendo na página, a câmera acompanha o trajeto sozinha. Clique no retrato **Ultron** para acompanhar de perto e ler a tarefa atual. Clicar no androide abre a Central.
+O corpo é uma escultura própria, no espírito do Ultron dos quadrinhos. Ele usa a **Forma final**; no detalhe do agente dá para vestir uma das armaduras do Arsenal e voltar. Ultron é um agente de verdade, com `status/ultron.json` próprio. Livre, ele circula pelo **Arsenal**, no subsolo. Quando o estado passa a `working`, sobe de elevador até o Comando, senta e trabalha até a tarefa terminar. Depois volta. Se ninguém estiver mexendo na página, a câmera acompanha o trajeto sozinha. Clique no retrato **Ultron** para acompanhar de perto e ler a tarefa atual. Clicar no androide abre a Central.
 
 Sentado, ele abre dois painéis holográficos. O da esquerda mostra o projeto, a tarefa e as etapas, com a barra de progresso. O da direita muda conforme o trabalho: código sendo digitado, análise, testes, arte ou envio ao GitHub. Ultron digita no teclado ou mexe no painel com a mão, conforme a atividade. Os dados vêm de dois campos opcionais do status, `activity` (`code`, `review`, `test`, `art` ou `publish`) e `steps` (até cinco itens `{"t":"texto","done":true}`).
 
