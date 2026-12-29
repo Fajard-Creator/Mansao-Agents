@@ -1,6 +1,8 @@
 # ULTRON — Mansão de Agentes
 
-Central de operações visual de Alessandro Fajard: uma residência original à beira do oceano, com agentes nomeados, estações de trabalho e ULTRON como interlocutor.
+Central de operações visual: uma residência original à beira do oceano, com agentes nomeados, estações de trabalho e ULTRON como interlocutor.
+
+![Vista do tour simulado da mansão ULTRON ao pôr do sol](preview.jpg)
 
 ## Abrir a mansão
 - Abra `index.html` no navegador, ou execute `node server.mjs` (Node.js 18+) e visite http://127.0.0.1:8787.
@@ -8,7 +10,7 @@ Central de operações visual de Alessandro Fajard: uma residência original à 
 - Projetos vinculados: [KLEOS](https://github.com/Fajard-Creator/saint-seiya-idle) e [Clareza Financeira — Teste](https://github.com/Fajard-Creator/Clareza-Financeira---Teste).
 
 ## Comandos
-Escolha projeto e agente, escreva ou dite uma tarefa para ULTRON. Ele identifica também nomes explícitos de projeto/agente no texto. Na página estática a tarefa fica na fila **local deste navegador**; o botão cria uma issue após confirmação no GitHub. Isso não inicia um modelo automaticamente. ULTRON nesta versão é um roteador de comandos, não um modelo de linguagem autônomo. O botão Testar movimento é uma simulação declarada.
+Escolha projeto e agente, escreva ou dite uma tarefa para ULTRON. Ele identifica também nomes explícitos de projeto/agente no texto. Na página estática a tarefa fica na fila **local deste navegador**; o botão cria uma issue após confirmação no GitHub. Isso não inicia um modelo automaticamente. ULTRON nesta versão é um roteador de comandos, não um modelo de linguagem autônomo. A demonstração usa um roteiro separado e desabilita o envio de tarefas.
 
 ## Ponte local (execução real)
 1. Tenha os clones locais dos projetos e Node.js 18+.
@@ -20,5 +22,28 @@ Escolha projeto e agente, escreva ou dite uma tarefa para ULTRON. Ele identifica
 ## Sessões externas (ChatGPT/Codex/Claude)
 GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar um agente em atividade, a própria sessão ou integração precisa escrever seu status no repositório da mansão seguindo AGENTS.md. A página consulta os arquivos a cada 15 segundos, assim como o status da ponte local quando disponível. Commits dos projetos são consultados separadamente e não são atribuídos a agentes. Nenhuma alteração foi feita no código dos projetos vinculados.
 
-## Limitações da v0.2
-Cena 3D WebGL com Three.js 0.160.0 pelo jsDelivr. Arraste para girar, use pinça ou roda para aproximar e selecione uma sala para enquadrar. Agentes e nomes iniciais são editáveis no código. Dados não sincronizados entre navegadores sem os arquivos de status; GitHub Pages não executa processos Node. A ponte local depende de CLIs e autorizações já existentes.
+## Apresentação 3D
+
+A página usa WebGL 2 e uma cópia local do Three.js 0.160.0, com licença em `THREE-LICENSE.txt`. Use um navegador com aceleração gráfica e suporte a renderização HDR. A cena abre sem internet. A sincronização pública depende de conexão.
+
+- **Tour 3D** mostra uma sequência de 12 tomadas com o roteiro simulado, sem exibir a central nem os detalhes das tarefas. Para voltar aos controles, pressione Esc ou clique em **Sair do tour**.
+
+- Em **Demonstração**, os quatro robôs saem do lounge, sobem para KLEOS e Clareza, visitam a sala executiva e retornam. A simulação leva cerca de 85 segundos em condições normais. Ao sair, as posições anteriores são restauradas e as rotas voltam a seguir os estados dos agentes.
+- Clique em um agente para acompanhá-lo e em **Mansão** para retornar. Arraste a cena para girar. Use a roda do mouse ou o gesto de pinça para aproximar.
+- Selecione um piso ou use **Visitar sala** para enquadrar um dos nove ambientes. Reserva A e Reserva B estão livres. A associação de novos projetos exige alterações no código e na configuração da ponte.
+- O botão de iluminação alterna entre entardecer e noite. O alto-falante ativa som ambiente sintetizado.
+- **Central** contém comandos, fila local e atividade dos repositórios. Antes de compartilhar a tela, entre em demonstração para ocultar as tarefas. A sincronização continua em segundo plano.
+
+## Desenvolvimento
+
+`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O oceano distante é um fundo panorâmico com brilho animado. A água da piscina reflete a cena em tempo real. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
+
+Com o servidor local na porta 8787, Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, percorre os três andares e verifica a distância entre os personagens, os controles de apresentação, o áudio e a central. Não envia tarefas.
+
+Para exportar o tour localmente, execute `node tools/film.cjs` na raiz com Chrome, WebCodecs, `playwright-core` e `mp4-muxer@5.2.2`. O script grava uma versão sem áudio de 85 segundos em 2560 × 1440 a 30 fps e três imagens em `artifacts/`. A pasta é ignorada pelo Git. Uma nova exportação substitui os arquivos anteriores.
+
+## Recursos gráficos
+
+- A paisagem costeira foi gerada para este projeto. O pacote `materials.js` inclui essa imagem, os materiais, os modelos e as coordenadas de terra firme do [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
+- Os recursos CC0 da [Poly Haven](https://polyhaven.com/license) incluem [luz ambiente](https://polyhaven.com/a/wooden_lounge), [nogueira](https://polyhaven.com/a/black_walnut_veneer_02), [mármore](https://polyhaven.com/a/marble_01), [granito](https://polyhaven.com/a/granite_tile_02), [rocha](https://polyhaven.com/a/rock_face), [couro](https://polyhaven.com/a/brown_leather), [sofá](https://polyhaven.com/a/sofa_02), [poltrona](https://polyhaven.com/a/modern_arm_chair_01), [cadeira de estar](https://polyhaven.com/a/mid_century_lounge_chair), [cadeira de jantar](https://polyhaven.com/a/dining_chair_02), [vasos](https://polyhaven.com/a/potted_plant_02), [suculentas](https://polyhaven.com/a/potted_plant_04) e [samambaias](https://polyhaven.com/a/fern_02).
+- Os pacotes já estão prontos. Para reconstruí-los no Windows, execute `node caminho/para/tools/assets.cjs` em uma pasta temporária com curl. Volte à raiz do projeto e execute `node tools/pack.cjs caminho/temporario/materials caminho/para/node_modules` com `three@0.160.0` e `esbuild@0.25.5`. O script recria `materials.js` e os módulos do Three.js em `addons.js`.

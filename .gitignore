@@ -3,3 +3,4 @@ ultron.local.json
 .env.*
 *.log
 node_modules/
+artifacts/
