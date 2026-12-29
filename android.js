@@ -605,6 +605,204 @@ function buildCrew(lib, design) {
         n === 1 && col % 4 === 0 ? neon(0xff0d14, 1.6) : steel,
       );
   commander.desk = workDesk({ T, group, world: place });
+
+  // C3PO is a golden protocol droid in the film mould: domed helmet head,
+  // round photoreceptor eyes, a grille mouth, exposed abdomen wiring and
+  // plated, jointed limbs (one shin silver, as in the films). It keeps the
+  // exact pivots of a person, so gait, sitting and held props are shared.
+  function protocolDroid(body, spine, head, badge) {
+    const gold = mat(0xd9a82e, 0.27, 0.96),
+      goldDark = mat(0x9c7418, 0.38, 0.92),
+      goldPale = mat(0xf2cd6b, 0.2, 0.96),
+      silver = mat(0xb7bcc4, 0.3, 0.92),
+      eye = neon(0xffb52e, 3.2);
+    // Pelvis shell, then an exposed midriff: dark core, coloured wiring.
+    plate(body, gold, [
+      [-0.105, 0.128, 0.088],
+      [-0.04, 0.172, 0.118],
+      [0.045, 0.168, 0.112],
+      [0.105, 0.128, 0.09],
+    ]);
+    plate(body, goldDark, [
+      [0.055, 0.15, 0.104],
+      [0.085, 0.158, 0.11],
+      [0.115, 0.138, 0.096],
+    ]);
+    drum(0, 0.06, 0, 0.088, 0.3, rubber, spine);
+    [0xb3232a, 0x2456a8, 0xd8b62a, 0x2a7a4a, 0x22242a].forEach((c, k) => {
+      const x = -0.062 + k * 0.031;
+      sweep(
+        spine,
+        [
+          new V(x, -0.01, 0.082),
+          new V(x * 1.25, 0.07, 0.098),
+          new V(x * 0.8, 0.155, 0.088),
+        ],
+        0.0085,
+        mat(c, 0.55, 0.1),
+      );
+    });
+    for (let j = 0; j < 3; j++)
+      drum(0, 0.005 + j * 0.055, 0, 0.104 - j * 0.006, 0.016, goldDark, spine);
+    // Chest plating with a raised band, central disc and the name badge.
+    plate(
+      spine,
+      gold,
+      [
+        [0.15, 0.148, 0.1],
+        [0.21, 0.19, 0.126],
+        [0.34, 0.208, 0.132],
+        [0.425, 0.19, 0.112],
+        [0.475, 0.118, 0.086],
+      ],
+      0.82,
+    );
+    plate(
+      spine,
+      goldPale,
+      [
+        [0.3, 0.196, 0.128],
+        [0.36, 0.204, 0.13],
+        [0.405, 0.196, 0.12],
+      ],
+      0.82,
+    );
+    soft(spine, 0, 0.34, -0.128, 0.24, 0.26, 0.05, 0.02, goldDark);
+    const disc = drum(0, 0.335, 0.13, 0.034, 0.016, goldDark, spine);
+    disc.rotation.x = pi / 2;
+    const discCore = drum(0, 0.335, 0.14, 0.016, 0.01, eye, spine);
+    discCore.rotation.x = pi / 2;
+    for (let s of [-1, 1])
+      sweep(
+        spine,
+        [
+          new V(0.03 * s, 0.42, 0.112),
+          new V(0.12 * s, 0.4, 0.122),
+          new V(0.185 * s, 0.345, 0.096),
+        ],
+        0.005,
+        goldDark,
+      );
+    soft(spine, -0.105, 0.255, 0.122, 0.086, 0.044, 0.012, 0.004, goldDark);
+    soft(spine, -0.105, 0.256, 0.131, 0.063, 0.01, 0.004, 0.001, badge);
+    // Segmented neck rings under the helmet.
+    for (let j = 0; j < 4; j++)
+      drum(0, 0.482 + j * 0.024, 0, 0.064 - j * 0.003, 0.017, j % 2 ? rubber : goldDark, spine);
+    // Domed helmet with a paler face mask.
+    plate(
+      head,
+      gold,
+      [
+        [-0.035, 0.062, 0.07, 0.018],
+        [0.01, 0.098, 0.104, 0.012],
+        [0.08, 0.118, 0.122, 0.004],
+        [0.155, 0.122, 0.124],
+        [0.225, 0.108, 0.112, -0.004],
+        [0.275, 0.078, 0.084, -0.006],
+        [0.3, 0.038, 0.044, -0.006],
+      ],
+      0.86,
+    );
+    plate(
+      head,
+      goldPale,
+      [
+        [0, 0.082, 0.09, 0.03],
+        [0.08, 0.1, 0.105, 0.028],
+        [0.16, 0.102, 0.106, 0.024],
+        [0.23, 0.088, 0.094, 0.018],
+      ],
+      0.86,
+    );
+    // Round photoreceptor eyes in dark sockets, under a brow ridge.
+    for (let s of [-1, 1]) {
+      oval(head, s * 0.052, 0.145, 0.11, 0.036, 0.038, 0.02, rubber);
+      oval(head, s * 0.052, 0.145, 0.124, 0.025, 0.027, 0.013, eye);
+      sweep(
+        head,
+        [
+          new V(0.018 * s, 0.192, 0.122),
+          new V(0.055 * s, 0.2, 0.118),
+          new V(0.092 * s, 0.188, 0.096),
+        ],
+        0.006,
+        goldDark,
+      );
+      // Ear discs with a glowing centre.
+      axle(head, s * 0.12, 0.13, -0.01, 0.044, 0.026, goldDark);
+      axle(head, s * 0.136, 0.13, -0.01, 0.029, 0.012, gold);
+      axle(head, s * 0.144, 0.13, -0.01, 0.013, 0.008, eye);
+    }
+    // Nose ridge and the fine vertical grille of the mouth.
+    soft(head, 0, 0.088, 0.126, 0.02, 0.068, 0.018, 0.006, goldDark);
+    soft(head, 0, 0.018, 0.11, 0.098, 0.054, 0.02, 0.006, rubber);
+    for (let k = 0; k < 7; k++)
+      soft(head, -0.036 + k * 0.012, 0.018, 0.122, 0.005, 0.044, 0.006, 0.002, goldPale);
+    soft(head, 0, 0.018, 0.124, 0.092, 0.006, 0.005, 0.002, goldDark);
+    // Crown seam.
+    sweep(
+      head,
+      [new V(-0.1, 0.205, 0.066), new V(0, 0.262, 0.09), new V(0.1, 0.205, 0.066)],
+      0.004,
+      goldDark,
+    );
+    return [-1, 1].map((s) => {
+      const hip = group(body, 0.098 * s, -0.003, 0),
+        knee = group(hip, 0, -0.449, 0),
+        foot = group(knee, 0, -0.449, 0),
+        arm = group(spine, 0.229 * s, 0.396, 0),
+        elbow = group(arm, 0, -0.312, 0),
+        hand = group(elbow, 0, -0.279, 0);
+      joint(hip, s, 0.07, 0.12, goldDark);
+      plate(hip, gold, [
+        [-0.4, 0.058, 0.062],
+        [-0.3, 0.078, 0.086],
+        [-0.12, 0.09, 0.098],
+        [-0.05, 0.08, 0.09],
+      ]);
+      soft(hip, s * 0.082, -0.22, 0, 0.018, 0.2, 0.06, 0.008, goldDark);
+      joint(knee, s, 0.066, 0.11, goldDark);
+      oval(knee, 0, -0.01, 0.06, 0.052, 0.058, 0.03, goldPale);
+      // One silver shin, as in the films.
+      plate(knee, s > 0 ? silver : gold, [
+        [-0.4, 0.05, 0.054],
+        [-0.28, 0.066, 0.076],
+        [-0.1, 0.074, 0.084],
+        [-0.045, 0.062, 0.072],
+      ]);
+      joint(foot, s, 0.042, 0.09, goldDark);
+      soft(foot, 0, -0.045, 0.055, 0.13, 0.055, 0.26, 0.02, gold);
+      soft(foot, 0, -0.055, 0.16, 0.12, 0.04, 0.09, 0.016, goldPale);
+      soft(foot, 0, -0.08, 0.05, 0.132, 0.018, 0.27, 0.008, rubber);
+      // Ball shoulder, plated arm segments, articulated hand.
+      oval(arm, 0, 0.01, 0, 0.088, 0.092, 0.088, gold);
+      joint(arm, s, 0.062, 0.1, goldDark);
+      plate(arm, gold, [
+        [-0.27, 0.046, 0.05],
+        [-0.18, 0.06, 0.066],
+        [-0.06, 0.068, 0.074],
+        [0.02, 0.06, 0.066],
+      ]);
+      joint(elbow, s, 0.05, 0.09, goldDark);
+      plate(elbow, gold, [
+        [-0.25, 0.04, 0.044],
+        [-0.16, 0.056, 0.062],
+        [-0.05, 0.062, 0.068],
+        [0.01, 0.052, 0.058],
+      ]);
+      drum(0, -0.262, 0, 0.042, 0.03, goldDark, elbow);
+      soft(hand, 0, -0.05, 0, 0.066, 0.09, 0.09, 0.016, gold);
+      for (let k = 0; k < 4; k++) {
+        const z = 0.033 - k * 0.022;
+        soft(hand, -s * 0.006, -0.112, z, 0.022, 0.052, 0.017, 0.007, goldPale).rotation.z =
+          -s * 0.16;
+        soft(hand, -s * 0.018, -0.148, z, 0.02, 0.038, 0.016, 0.006, goldDark).rotation.z =
+          -s * 0.55;
+      }
+      soft(hand, -0.03 * s, -0.075, 0.052, 0.026, 0.072, 0.028, 0.01, gold).rotation.x = -0.4;
+      return { s, hip, knee, foot, arm, elbow, hand };
+    });
+  }
   // Bodies wait unseen until an agent is created. Ten different people.
   return Array.from({ length: TEAM_COLORS.length }, (_, i) => {
     const root = group(),
@@ -618,6 +816,9 @@ function buildCrew(lib, design) {
       sole = mat(0xd8cec0),
       badge = neon(i === JARVIS.slot ? 0x44baff : i === C3PO.slot ? 0xf2b705 : 0xe21b38, 1.8);
     shadow(root, 0, 0, 1.2, 0.86);
+    const droid = i === C3PO.slot;
+    let limbs = droid ? protocolDroid(body, spine, head, badge) : null;
+    if (!droid) {
     plate(body, pants, [
       [-0.097, 0.137, 0.094],
       [0, 0.188, 0.128],
@@ -660,7 +861,7 @@ function buildCrew(lib, design) {
     if (i % 8 === 2) oval(head, 0, -0.042, 0.03, 0.098, 0.061, 0.093, hair);
     oval(head, 0, 0.031, 0.128, 0.018, 0.034, 0.024, skin);
     oval(head, 0, -0.012, 0.126, 0.036, 0.005, 0.006, mat(0x693127));
-    const limbs = [-1, 1].map((s) => {
+    limbs = [-1, 1].map((s) => {
       oval(head, s * 0.12, 0.042, 0, 0.018, 0.034, 0.023, skin);
       oval(head, s * 0.05, 0.059, 0.123, 0.013, 0.014, 0.009, rubber);
       oval(head, s * 0.052, 0.092, 0.12, 0.031, 0.006, 0.007, hair).rotation.z =
@@ -712,11 +913,12 @@ function buildCrew(lib, design) {
       oval(hand, -s * 0.033, -0.052, 0.046, 0.019, 0.047, 0.018, skin);
       return { s, hip, knee, foot, arm, elbow, hand };
     });
+    }
     weld(body);
-    if (i === JARVIS.slot || i === C3PO.slot) {
+    // C3PO stays solid polished gold, like the film droid: no hologram shell.
+    if (i === JARVIS.slot) {
       // One shared projection for the articulated body. Keep held objects solid.
-      // JARVIS is blue; C3PO, Muse, is the same hologram in gold.
-      const gold = i === C3PO.slot;
+      const gold = false;
       const projection = new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,

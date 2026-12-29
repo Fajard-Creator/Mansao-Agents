@@ -17,15 +17,16 @@ const PROJECTS = [
   },
 ];
 const TEAM_LIMIT = 10;
-const JARVIS = { id: "jarvis", name: "JARVIS", provider: "GPT", role: "Comando", slot: TEAM_LIMIT, color: "#44baff" };
-// Slots: team 0-9, JARVIS 10, GPT crew 11-14, C3PO 15. C3PO is Muse: a golden hologram.
-const C3PO = { id: "c3po", name: "C3PO", provider: "Muse", role: "Comando", slot: TEAM_LIMIT + 5, color: "#f2b705" };
+const JARVIS = { id: "jarvis", name: "JARVIS", provider: "GPT", role: "Vice-presidente", slot: TEAM_LIMIT, color: "#44baff" };
+// House hierarchy: Ultron presides; JARVIS and C3PO are vice-presidents.
+// Slots: team 0-9, JARVIS 10, GPT crew 11-14, C3PO 15. C3PO is Muse: a solid golden protocol droid.
+const C3PO = { id: "c3po", name: "C3PO", provider: "Muse", role: "Vice-presidente", slot: TEAM_LIMIT + 5, color: "#f2b705" };
 const AGENTS = [
   {
     id: "ultron",
     name: "Ultron",
     provider: "Claude",
-    role: "Comando",
+    role: "Presidente",
     color: "#ff3346",
   },
   JARVIS,

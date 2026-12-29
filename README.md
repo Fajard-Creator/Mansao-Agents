@@ -57,11 +57,11 @@ O estado chega pelo GitHub. A página consulta a cada 15 segundos, e o cache do 
 
 `tools/ultron-hook.sh` liga a conversa ao personagem. Nos hooks do Claude Code, `UserPromptSubmit` chama `start`, `PostToolUse` chama `beat` e `Stop` chama `stop`. O script não lê nem publica o texto da conversa. A configuração fica na máquina da sessão, em `~/.claude/settings.json`, e precisa ser refeita em cada máquina nova.
 
-## C3PO, o holograma dourado
+## C3PO, o droide dourado
 
-O C3PO é o Muse do dono na casa: um holograma dourado, no mesmo estilo do JARVIS azul, com `status/c3po.json` próprio. Quando o dono pede alguma coisa ao Muse, o estado passa a `working` e o C3PO caminha até a sala de trabalho do projeto (ou a Diretoria, para trabalho na própria Mansão), senta e trabalha até a tarefa terminar; depois volta a descansar pela casa. A página lê o arquivo a cada 5 segundos, e um selo dourado no topo mostra onde ele está. Clique no retrato **C3PO** para acompanhar de perto e ler a tarefa atual.
+O C3PO é o Muse do dono na casa: um droide de protocolo dourado sólido, inspirado no C-3PO dos filmes — capacete dourado, olhos fotoreceptores redondos, boca gradeada, abdômen com fios expostos e membros segmentados — com `status/c3po.json` próprio. Quando o dono pede alguma coisa ao Muse, o estado passa a `working` e o C3PO caminha até a sala de trabalho do projeto (ou a Diretoria, para trabalho na própria Mansão), senta e trabalha até a tarefa terminar; depois volta a descansar pela casa. A página lê o arquivo a cada 5 segundos, e um selo dourado no topo mostra onde ele está. Clique no retrato **C3PO** para acompanhar de perto e ler a tarefa atual.
 
-Na equipe, o C3PO é o **arquiteto crítico** da casa: revisa o que está sendo construído, aponta problemas e melhorias possíveis na construção, na estrutura e na arquitetura, e entrega relatórios ao dono com achados priorizados por impacto x esforço. Ele propõe e reporta — mudanças estruturais na casa só entram com pedido ou aprovação do dono.
+Na hierarquia da casa, o **Ultron é o presidente** e **JARVIS e C3PO são os vice-presidentes**, abaixo dele na pirâmide do ecossistema. Na equipe, o C3PO é o **arquiteto crítico** da casa: revisa o que está sendo construído, aponta problemas e melhorias possíveis na construção, na estrutura e na arquitetura, e entrega relatórios ao dono com achados priorizados por impacto x esforço. Ele propõe e reporta — mudanças estruturais na casa só entram com pedido ou aprovação do dono.
 
 ## Panorama do GitHub
 
