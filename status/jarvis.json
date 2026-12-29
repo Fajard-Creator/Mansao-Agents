@@ -1,13 +1,19 @@
 {
-  "state": "idle",
-  "project": null,
-  "team": [],
+  "state": "working",
+  "project": "kleos",
+  "activity": "test",
+  "task": "Testes de regressão da versão 1.49",
+  "team": [
+    "arte",
+    "combate",
+    "desempenho"
+  ],
   "roster": [
     "arte",
     "combate",
     "desempenho",
     "elementos"
   ],
-  "task": "KLEOS 1.49 · Revisão concluída",
-  "updatedAt": "2026-12-29T10:24:08.141Z"
+  "startedAt": "2026-12-29T10:25:13.640Z",
+  "updatedAt": "2026-12-29T10:25:13.640Z"
 }
