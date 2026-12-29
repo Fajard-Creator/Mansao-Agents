@@ -713,10 +713,12 @@ async function mansion(T) {
       const label = $(labelId);
       const project = j.job?.split(":")[0];
       const seated = j.dest === j.job && !j.path.length && j.sit > .97;
+      // C3PO idle shows no center-screen notice (owner's request): his seal
+      // only appears while working, on the way to or seated at the desk.
       const title = s.state === "working"
         ? boss.name + " · " + (j.job ? (seated ? "Na mesa · " : "A caminho · ") +
           (project === "mesa" ? "Diretoria" : pName(project)) : "Aguardando mesa")
-        : s.state === "idle" && s.task ? boss.name + " · " + s.task : "";
+        : s.state === "idle" && s.task && boss !== C3PO ? boss.name + " · " + s.task : "";
       if (label.textContent !== title || (title && label.hidden)) {
         label.textContent = title;
         label.hidden = !title;
