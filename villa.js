@@ -215,11 +215,13 @@ async function mansion(T) {
       const s = agentStatus(a),
         room = ["working", "demo"].includes(s.state) && s.project ? roomOf(s.project) : null;
       if (!room) v.job = null;
-      else if (!v.job?.startsWith(room + ":") && !v.job?.startsWith("mesa:")) {
+      else if (!v.job?.startsWith(room + ":") && (a === JARVIS || !v.job?.startsWith("mesa:"))) {
         const taken = new Set(crew.map((o) => o !== v && o.job));
         const pick = (r) =>
           Array.from({ length: SEATS[r] }, (_, k) => r + ":" + k).find((id) => !taken.has(id));
-        v.job = pick(room) || pick("mesa") || null;
+        const previous = v.job;
+        v.job = pick(room) || pick("mesa") || (a === JARVIS ? pick("kleos") : null);
+        if (previous === v.job && !fresh) continue;
         if (v.job && booted) arrivals = room;
       }
       if (!fresh) continue;

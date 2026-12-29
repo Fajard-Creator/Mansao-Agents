@@ -606,7 +606,7 @@ function buildCrew(lib, design) {
       );
   commander.desk = workDesk({ T, group, world: place });
   // Bodies wait unseen until an agent is created. Ten different people.
-  return Array.from({ length: TEAM_LIMIT }, (_, i) => {
+  return Array.from({ length: TEAM_LIMIT + 1 }, (_, i) => {
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
@@ -616,7 +616,7 @@ function buildCrew(lib, design) {
       shirt = mat(new T.Color(TEAM_COLORS[i]), 0.74),
       pants = mat([0x29292c, 0x353344, 0x333844, 0x3a3230][i % 4], 0.78),
       sole = mat(0xd8cec0),
-      badge = neon(0xe21b38, 1.8);
+      badge = neon(i === JARVIS.slot ? 0x44baff : 0xe21b38, 1.8);
     shadow(root, 0, 0, 1.2, 0.86);
     plate(body, pants, [
       [-0.097, 0.137, 0.094],
@@ -713,6 +713,38 @@ function buildCrew(lib, design) {
       return { s, hip, knee, foot, arm, elbow, hand };
     });
     weld(body);
+    if (i === JARVIS.slot) {
+      // One shared projection for the articulated body. Keep held objects solid.
+      const projection = new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 n;
+          varying vec3 eye;
+          varying float height;
+          void main() {
+            vec4 p = modelViewMatrix * vec4(position, 1.);
+            n = normalMatrix * normal;
+            eye = -p.xyz;
+            height = (modelMatrix * vec4(position, 1.)).y;
+            gl_Position = projectionMatrix * p;
+          }`,
+        fragmentShader: `
+          varying vec3 n;
+          varying vec3 eye;
+          varying float height;
+          void main() {
+            float rim = pow(1. - clamp(abs(dot(normalize(n), normalize(eye))), 0., 1.), 2.);
+            float line = .5 + .5 * sin(height * 158.);
+            line = mix(line, .5, smoothstep(.008, .03, fwidth(height)));
+            vec3 tint = mix(vec3(.012,.18,.92), vec3(.24,.88,1.), rim);
+            gl_FragColor = vec4(tint * (.79 + .32 * line), .49 + .29 * rim + .13 * line);
+            #include <colorspace_fragment>
+          }`,
+        extensions: { derivatives: true },
+      });
+      body.traverse(part => { if (part.isMesh) part.material = projection; });
+    }
     // Things to hold, one set per activity.
     const [left, right] = limbs.map((l) => l.hand);
     const props = {

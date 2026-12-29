@@ -10,3 +10,6 @@ Estados permitidos: queued, working, completed, blocked, idle. Atualize durante 
 Agentes devem conservar o trabalho de outras sessões, usar branches/worktrees separados quando necessário e comunicar conflitos antes de mesclar.
 
 Antes de publicar mudança na página, execute `node tools/versao.cjs`. Ele marca a versão em `index.html`, e as páginas abertas se atualizam sozinhas no mesmo endereço. `node tools/versao.cjs --check` acusa versão esquecida.
+
+## JARVIS (GPT / Codex)
+Nas tarefas autorizadas da Mansão e dos projetos vinculados, publique o próprio andamento pelo GitHub em status/jarvis.json no início, nas mudanças de etapa e no encerramento. Preserve os arquivos do Claude e confira a versão antes de escrever. Use horário UTC atual, resumo público genérico sem texto da conversa e campos state, project (mansao, kleos ou clareza), updatedAt, task e activity (review, code, art, test ou publish). Enquanto working, renove antes de 20 minutos. Encerre com idle e project null ou blocked se houver impedimento. Nunca assuma uma sessão ativa de outro agente. A página lê esse arquivo a cada 15 segundos. Conversas sem acesso ao repositório ou sem um aviso explícito de execução não geram eventos automaticamente.

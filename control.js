@@ -16,6 +16,8 @@ const PROJECTS = [
     icon: "◈",
   },
 ];
+const TEAM_LIMIT = 10;
+const JARVIS = { id: "jarvis", name: "JARVIS", provider: "GPT", role: "Comando", slot: TEAM_LIMIT, color: "#44baff" };
 const AGENTS = [
   {
     id: "ultron",
@@ -24,12 +26,12 @@ const AGENTS = [
     role: "Comando",
     color: "#ff3346",
   },
+  JARVIS,
 ];
 // The team is whoever was really created. Each member keeps a slot, and so a body.
 // Names come from this fixed list: the file never carries the text of a request.
-const TEAM_LIMIT = 10;
 const TEAM_COLORS = [
-  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0",
+  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color,
 ];
 const ROLES = {
   codigo: ["Código", "Programação"],
@@ -63,7 +65,7 @@ function setTeam(list) {
       }),
     );
   }
-  AGENTS.splice(1, AGENTS.length, ...members);
+  AGENTS.splice(2, AGENTS.length, ...members);
 }
 const $ = (id) => document.getElementById(id),
   el = (tag, txt, cls) => {
@@ -308,7 +310,7 @@ function showAgent(a) {
   );
   if (s.task) d.append(el("div", s.task, "small"));
   else if (a.slot !== undefined) d.append(el("div", a.role, "small"));
-  if (a.id === "ultron" && s.state === "working") {
+  if ((a.id === "ultron" || a === JARVIS) && s.state === "working") {
     d.append(el("b", ACTIVITIES[activityOf(s)]));
     for (const step of stepsOf(s))
       d.append(el("div", (step.done ? "✓ " : "○ ") + step.t, "small"));
@@ -493,10 +495,11 @@ async function syncRemote() {
     return r.json();
   };
   // After a failed read, the last confirmed status stays, subject to the usual expiry.
-  const [boss, crew, past] = await Promise.allSettled([
+  const [boss, crew, past, gpt] = await Promise.allSettled([
     read("ultron"),
     read("equipe"),
     read("historico"),
+    read("jarvis"),
   ]);
   if (past.status === "fulfilled") journal = readJournal(past.value?.entries);
   if (boss.status === "fulfilled") {
@@ -504,6 +507,19 @@ async function syncRemote() {
     if (validStatus(d) && (knownProject(d.project) || d.state !== "working")) external.ultron = d;
   }
   reconcile("ultron");
+  if (gpt.status === "fulfilled" && validStatus(gpt.value)) {
+    const d = gpt.value, stamp = Date.parse(d.updatedAt);
+    if (Number.isFinite(stamp) && stamp <= Date.now() + 120000 &&
+        stamp >= (Date.parse(external.jarvis?.updatedAt) || 0)) {
+      external.jarvis = {
+        state: d.state, updatedAt: d.updatedAt,
+        project: knownProject(d.project) ? d.project : null,
+        task: typeof d.task === "string" ? d.task.slice(0, 100) : "",
+        activity: activityOf(d), steps: stepsOf(d),
+      };
+    }
+  }
+  reconcile("jarvis");
   if (crew.status === "fulfilled") team = crew.value?.agents;
   readTeam();
   syncedTeam = true;
