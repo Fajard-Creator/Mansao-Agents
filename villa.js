@@ -607,6 +607,7 @@ async function mansion(T) {
     $("sound").setAttribute("aria-pressed", String(active));
     $("sound").classList.toggle("active", active);
   };
+  Musica.mount($("music"));
   $("light").onclick = () => {
     dark.on = !dark.on;
     fx.noite = dark.on ? 1 : 0;

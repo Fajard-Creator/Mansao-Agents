@@ -1055,3 +1055,67 @@ font:600 12px system-ui;color:#ffe9a8;background:#1d1503ed;border:1px solid #f2b
     font-size: 12px;
   }
 }
+
+/* Music */
+.music {
+  position: fixed;
+  z-index: 6;
+  left: 244px;
+  top: 84px;
+  width: min(330px, calc(100vw - 24px));
+  max-height: calc(100vh - 170px);
+  overflow: auto;
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid #ffffff1f;
+  border-radius: 16px;
+  background: #15141af2;
+  color: #f4f1ee;
+  box-shadow: 0 12px 40px #0008;
+}
+.music[hidden] {
+  display: none;
+}
+.music iframe {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: 10px;
+}
+.music audio {
+  display: block;
+  width: 100%;
+}
+.music input {
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #ffffff2b;
+  border-radius: 10px;
+  background: #0d0c11;
+  color: inherit;
+  font: inherit;
+}
+.music a {
+  color: inherit;
+}
+.music-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.music.mini {
+  width: 264px;
+  padding: 10px;
+}
+.music.mini :is(b, input, .small),
+.music.mini > button,
+.music.mini .music-row button:not(:nth-last-child(-n + 2)) {
+  display: none;
+}
+@media (max-width: 780px) {
+  .music {
+    left: 12px;
+  }
+}

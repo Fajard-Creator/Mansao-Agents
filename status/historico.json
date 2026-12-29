@@ -7,7 +7,9 @@
       "title": "Presença automática nos projetos",
       "result": "Protocolo integrado à Mansão, Clareza e KLEOS. Comando local de presença com renovação, encerramento e proteção entre sessões.",
       "start": "2026-12-29T17:33:04.734Z",
-      "end": "2026-12-29T17:34:18.423Z"
+      "end": "2026-12-29T17:34:18.423Z",
+      "score": 9,
+      "verdict": "aprovado"
     },
     {
       "id": "jarvis-clareza-2-0",
@@ -191,7 +193,9 @@
       "result": "Droide de protocolo dourado sólido inspirado no C-3PO: capacete, olhos fotoreceptores, boca gradeada, fios no abdômen e membros segmentados. Hierarquia registrada: Ultron presidente, JARVIS e C3PO vice-presidentes.",
       "start": "2026-12-29T14:16:06Z",
       "end": "2026-12-29T14:19:14Z",
-      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/b9d8bef01416b176cbadacf794936cd4a943226f"
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/b9d8bef01416b176cbadacf794936cd4a943226f",
+      "score": 9,
+      "verdict": "aprovado"
     },
     {
       "id": "c3po-2026-12-29-sem-aviso",
@@ -201,7 +205,9 @@
       "result": "O selo de presença do C3PO só aparece enquanto ele trabalha, a caminho ou na mesa. Em repouso, nenhum aviso de atualização fica no meio da tela.",
       "start": "2026-12-29T14:22:19Z",
       "end": "2026-12-29T14:23:51Z",
-      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/e7f1e41140efa6ff726503a55924242e1a6ce3e4"
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/e7f1e41140efa6ff726503a55924242e1a6ce3e4",
+      "score": 9,
+      "verdict": "aprovado"
     },
     {
       "id": "c3po-2026-12-29-relatorio-2",
@@ -249,7 +255,9 @@
       "result": "Clicar numa armadura da vitrine do Arsenal abre Ver (foca a câmera) e Trocar (swap de verdade: a escolhida vai para o Ultron e a que ele vestia entra naquela vitrine). Estado das 12 vitrines lembrado no navegador.",
       "start": "2026-12-29T14:49:03Z",
       "end": "2026-12-29T14:52:48Z",
-      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/fdde1e5fa7cce8253f96c38ef2d4ac1b11bb99ad"
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/fdde1e5fa7cce8253f96c38ef2d4ac1b11bb99ad",
+      "score": 9,
+      "verdict": "aprovado"
     },
     {
       "id": "c3po-2026-12-29-pesquisa-renda-pdf",
@@ -287,6 +295,14 @@
       "end": "2026-12-29T19:45:52Z",
       "score": 9.5,
       "verdict": "aprovado"
+    },
+    {
+      "id": "interface-2026-12-29-musica",
+      "role": "interface",
+      "project": "mansao",
+      "title": "Música na mansão",
+      "result": "Botão de música com o player oficial do YouTube, links do YouTube ou Spotify e arquivo próprio, que fica só no navegador. O player pode ficar pequeno enquanto a casa segue.",
+      "end": "2026-12-29T19:49:53Z"
     }
   ]
 }

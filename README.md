@@ -101,3 +101,7 @@ Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Ch
 A prioridade é o notebook: resolução acima da tela, antisserrilhado de 4 amostras, sombras de 4096 pixels e reflexos em tempo real. Se a taxa cair, a resolução se ajusta sozinha. **Central → Qualidade** troca entre Alta e Leve. Celulares e tablets começam na qualidade leve; um notebook com tela de toque usa a alta. Ative **Central → Exibir FPS na cena**, feche a Central e navegue para medir os quadros no aparelho. Sombras dinâmicas e reflexos planares ficam reservados ao modo completo.
 
 Autores e licenças de todos os modelos e texturas estão em [recursos/CREDITOS.txt](recursos/CREDITOS.txt), [recursos/pessoas/LICENCAS.md](recursos/pessoas/LICENCAS.md) e [recursos/kit/KIT-LICENCAS.txt](recursos/kit/KIT-LICENCAS.txt).
+
+## Música
+
+O botão ♫ abre o player oficial do YouTube com Back In Black. Também aceita outro link do YouTube ou do Spotify, ou um arquivo do próprio computador, que fica só naquele navegador. Nenhum áudio é guardado neste repositório: não publique músicas aqui.
