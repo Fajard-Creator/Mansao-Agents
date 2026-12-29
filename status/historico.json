@@ -188,6 +188,16 @@
       "start": "2026-12-29T14:43:32Z",
       "end": "2026-12-29T14:46:12Z",
       "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/c6dd660fa74a93f78160d4d5b31bffd827c3cdc5"
+    },
+    {
+      "id": "c3po-2026-12-29-armadura-ultron",
+      "role": "c3po",
+      "project": "mansao",
+      "title": "Trocar a armadura do Ultron na vitrine",
+      "result": "Clicar numa armadura da vitrine do Arsenal abre Ver (foca a câmera) e Trocar (swap de verdade: a escolhida vai para o Ultron e a que ele vestia entra naquela vitrine). Estado das 12 vitrines lembrado no navegador.",
+      "start": "2026-12-29T14:49:03Z",
+      "end": "2026-12-29T14:52:48Z",
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/fdde1e5fa7cce8253f96c38ef2d4ac1b11bb99ad"
     }
   ]
 }
