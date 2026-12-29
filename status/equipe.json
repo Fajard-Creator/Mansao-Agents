@@ -17,9 +17,9 @@
     {
       "slot": 2,
       "role": "engenharia",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T13:34:31Z"
+      "state": "working",
+      "project": "mansao",
+      "updatedAt": "2026-12-29T13:36:15Z"
     },
     {
       "slot": 3,
