@@ -1,21 +1,5 @@
 {
-  "state": "working",
-  "project": "mansao",
-  "task": "Verificar a integração do holograma azul",
-  "activity": "test",
-  "steps": [
-    {
-      "t": "Criar avatar",
-      "done": true
-    },
-    {
-      "t": "Testar rotas",
-      "done": true
-    },
-    {
-      "t": "Conferir publicação",
-      "done": false
-    }
-  ],
-  "updatedAt": "2026-12-29T10:05:59.257Z"
+  "state": "idle",
+  "project": null,
+  "updatedAt": "2026-12-29T10:09:55.254Z"
 }
