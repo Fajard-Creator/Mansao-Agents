@@ -4,14 +4,14 @@
       "slot": 0,
       "role": "arte",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 1,
       "role": "interface",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
@@ -25,42 +25,42 @@
       "slot": 3,
       "role": "personagens",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 4,
       "role": "arquitetura",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 5,
       "role": "revisao",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 6,
       "role": "pesquisa",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 7,
       "role": "codigo",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 8,
       "role": "dados",
       "state": "working",
-      "project": "kleos",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:10:19Z"
     }
   ]
