@@ -1,7 +1,8 @@
 {
-  "state": "idle",
-  "project": null,
-  "task": "",
-  "activity": "review",
-  "updatedAt": "2026-12-29T17:47:44Z"
+  "state": "working",
+  "project": "kleos",
+  "task": "Avaliação total do KLEOS e melhorias gráficas",
+  "activity": "build",
+  "startedAt": "2026-12-29T21:04:10Z",
+  "updatedAt": "2026-12-29T21:04:10Z"
 }
