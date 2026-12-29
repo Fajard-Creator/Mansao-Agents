@@ -2,7 +2,7 @@ async function mansion(T) {
   await window.assetsReady;
   const canvas = $("world"),
     world = new T.Scene(),
-    cam = new T.PerspectiveCamera(36, 1, 0.08, 350),
+    cam = new T.PerspectiveCamera(36, 1, 0.65, 350),
     renderer = new T.WebGLRenderer({
       canvas,
       antialias: false,
@@ -253,7 +253,8 @@ async function mansion(T) {
     const s = agentStatus(v.a);
     return s.state === "demo" && s.project === "executive"
       ? "executive"
-      : ["working", "demo"].includes(s.state) && projectBy(s.project)
+      : ["working", "observing", "demo"].includes(s.state) &&
+          projectBy(s.project)
         ? s.project
         : "idle";
   }
@@ -505,7 +506,7 @@ async function mansion(T) {
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, e);
-    drag = 0;
+    drag = pointers.size > 1 || e.buttons === 2 ? 100 : 0;
   };
   canvas.onpointermove = (e) => {
     const last = pointers.get(e.pointerId);
@@ -590,9 +591,27 @@ async function mansion(T) {
   window.addEventListener("resize", resize);
   let previous = 0,
     lastAgent = null;
+  let meterStart = 0,
+    meterFrames = 0;
+  $("showFps").onchange = () => {
+    $("fps").hidden = !$("showFps").checked;
+    $("fps").textContent = "Medindo…";
+    meterStart = 0;
+  };
   function frame(ms) {
+    if (!$("fps").hidden) {
+      if (!meterStart || ms - previous > 2500) {
+        meterStart = ms;
+        meterFrames = 0;
+      } else if (++meterFrames && ms - meterStart >= 1500) {
+        $("fps").textContent =
+          Math.round((1000 * meterFrames) / (ms - meterStart)) + " FPS";
+        meterStart = ms;
+        meterFrames = 0;
+      }
+    }
     if (compactGPU) {
-      if (!windowStart || ms - previous > 500) {
+      if (!windowStart || ms - previous > 2500) {
         windowStart = ms;
         frames = 0;
       }
@@ -601,7 +620,7 @@ async function mansion(T) {
         const fps = (1000 * frames) / (ms - windowStart);
         fastWindows = fps > 57 ? fastWindows + 1 : 0;
         const next =
-          fps < 48
+          fps < 54
             ? Math.max(0.6, quality - 0.2)
             : fastWindows >= 4
               ? Math.min(1, quality + 0.2)
@@ -638,6 +657,7 @@ async function mansion(T) {
     }
     crew.forEach((v) => animate(v, t, dt));
     let follow = crew.find((v) => v.a.id === selected);
+    if (!selected && lastAgent && !touring) choose(floor, focus, view);
     if (selected !== lastAgent) {
       zoom = 1;
       if (selected) {
@@ -663,8 +683,12 @@ async function mansion(T) {
         ? Math.max(2.9, zoom * Math.max(5, 3.3 / cam.aspect))
         : focus !== null
           ? Math.max(4, zoom * Math.max(13, 17 / cam.aspect))
-          : zoom * Math.max(pitch > 1.3 ? 69 : 70, 72 / cam.aspect);
-    const offset = innerWidth > 1120 ? -0.044 : 0;
+          : zoom *
+            Math.max(
+              innerHeight < 500 ? 84 : pitch > 1.3 ? 72 : 75,
+              72 / cam.aspect,
+            );
+    const offset = innerWidth > 1120 && !touring ? -0.044 : 0;
     const yaw = shot ? shot.yaw : angle,
       elevation = shot ? shot.elevation : pitch;
     target.lerp(aim, shot ? 1 : k);

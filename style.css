@@ -635,3 +635,64 @@ nav,
     padding-inline: 6px;
   }
 }
+.report {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+#connect select {
+  max-width: 100%;
+  margin-bottom: 6px;
+}
+#team [data-state="observing"] .avatar {
+  box-shadow: 0 0 0 2px #e21b38;
+}
+#team [data-state="observing"]:after {
+  background: #e21b38;
+}
+.details {
+  max-height: 55dvh;
+  overflow: auto;
+}
+@media (max-width: 510px) {
+  .details {
+    max-height: 32dvh;
+    top: 13%;
+    left: 4%;
+    right: 4%;
+  }
+  .details.show {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .details.show > :not(button) {
+    grid-column: 1;
+  }
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #d8cec0;
+}
+.meter input {
+  flex: none;
+  accent-color: #e21b38;
+}
+#fps {
+  position: fixed;
+  right: 12px;
+  bottom: 130px;
+  pointer-events: none;
+  background: #29292ce6;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font: 12px monospace;
+}
+.touring #fps {
+  display: none;
+}

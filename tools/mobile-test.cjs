@@ -2,7 +2,8 @@ const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
-    channel: "chrome",
+    executablePath: process.env.CHROME,
+    channel: process.env.CHROME ? undefined : "chrome",
     args: ["--enable-webgl", "--force_high_performance_gpu"],
   });
   try {
@@ -53,30 +54,33 @@ const assert = require("node:assert/strict");
           quality: 94,
         });
     };
-    const stats = await p.evaluate(async () => {
-      const { renderer } = bench,
-        gl = renderer.getContext();
-      renderer.info.autoReset = false;
-      let frames = [];
-      for (let i = 0; i < 96; i++) {
-        const t = await new Promise(requestAnimationFrame);
-        if (i > 10) frames.push(t);
-        if (i !== 95) renderer.info.reset();
-      }
-      const gaps = frames
-        .slice(1)
-        .map((v, i) => v - frames[i])
-        .sort((a, b) => a - b);
-      return {
-        width: gl.drawingBufferWidth,
-        height: gl.drawingBufferHeight,
-        framesPerSecond: Math.round(
-          (1000 * gaps.length) / (frames.at(-1) - frames[0]),
-        ),
-        p95: gaps[Math.floor(gaps.length * 0.95)],
-        ...renderer.info.render,
-      };
-    });
+    const stats = await p.evaluate(
+      async (samples) => {
+        const { renderer } = bench,
+          gl = renderer.getContext();
+        renderer.info.autoReset = false;
+        let frames = [];
+        for (let i = 0; i < samples; i++) {
+          const t = await new Promise(requestAnimationFrame);
+          if (i > 10) frames.push(t);
+          if (i !== samples - 1) renderer.info.reset();
+        }
+        const gaps = frames
+          .slice(1)
+          .map((v, i) => v - frames[i])
+          .sort((a, b) => a - b);
+        return {
+          width: gl.drawingBufferWidth,
+          height: gl.drawingBufferHeight,
+          framesPerSecond: Math.round(
+            (1000 * gaps.length) / (frames.at(-1) - frames[0]),
+          ),
+          p95: gaps[Math.floor(gaps.length * 0.95)],
+          ...renderer.info.render,
+        };
+      },
+      Number(process.env.SAMPLES) || 96,
+    );
     console.log(stats);
     assert.deepEqual(packs, [mobile ? "mobile.js" : "materials.js"]);
     if (mobile) {

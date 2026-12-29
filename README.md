@@ -2,7 +2,7 @@
 
 Central de operações visual: uma residência original à beira do oceano, com agentes nomeados, estações de trabalho e ULTRON como interlocutor.
 
-![Vista do tour simulado da mansão ULTRON ao pôr do sol](preview.jpg)
+![Vista aérea da mansão na falésia](preview.jpg)
 
 ## Abrir a mansão
 - Abra `index.html` no navegador, ou execute `node server.mjs` (Node.js 18+) e visite http://127.0.0.1:8787.
@@ -20,33 +20,43 @@ Escolha projeto e agente, escreva ou dite uma tarefa para ULTRON. Ele identifica
 5. Veja o resultado no terminal do CLI. Ao iniciar, o agente ganha status working, anda até a sala; ao encerrar, retorna ao lounge. A ponte é volátil: ao fechar, os estados são perdidos.
 
 ## Sessões externas (ChatGPT/Codex/Claude)
-GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar um agente em atividade, a própria sessão ou integração precisa escrever seu status no repositório da mansão seguindo AGENTS.md. A página consulta os arquivos a cada 15 segundos, assim como o status da ponte local quando disponível. Commits dos projetos são consultados separadamente e não são atribuídos a agentes. Nenhuma alteração foi feita no código dos projetos vinculados.
+GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar um agente em atividade, a própria sessão ou integração precisa escrever seu status no repositório da mansão seguindo AGENTS.md. A página consulta os arquivos a cada 15 segundos, assim como o status da ponte local quando disponível. O GitHub Pages funciona sem credenciais. A ponte de execução local aceita apenas Kleos e Clareza configurados pelo operador.
+
+## Panorama do GitHub
+
+Abra **Central → Panorama**. Cada projeto mostra o último commit, uma pendência recente se houver e os estados informados pelos agentes. A seção de atividade inclui links para até cinco registros recentes. Para solicitar uma leitura imediata, use **Atualizar**.
+
+A página consulta os quatro commits mais recentes da branch monitorada e as dez issues ou PRs com atualização mais recente. A frequência é de 165 segundos por projeto cadastrado no cálculo do intervalo entre leituras globais (5 min 30 s com dois projetos). Uma consulta pode perder eventos intermediários. O limite de consultas públicas do GitHub é compartilhado por IP.
+
+Forge acompanha KLEOS e Iris acompanha Clareza Teste. Ao abrir a página, a descoberta consulta os 100 repositórios públicos mais recentemente atualizados de Fajard-Creator. Nomes com Nucleus usam Atlas e nomes com IA ou AI como palavra separada usam Nyx. Outros repositórios públicos aparecem em **Vincular projeto público**, com escolha de monitor salva neste navegador. Projetos adicionais compartilham as estações do laboratório ou do estúdio.
+
+Um evento novo leva o monitor à estação por 45 segundos. A carga inicial só dispara movimento para eventos dos últimos dois minutos. Para direcionar uma atualização, comece o título da issue ou do PR, ou a mensagem de commit, com `[ULTRON / Nyx]`, substituindo Nyx por Atlas, Forge ou Iris conforme necessário. Clique no retrato para conferir a fonte. O monitor não recebe autoria pelo evento. Uma execução confirmada tem prioridade. A página nunca executa conteúdo obtido do GitHub.
 
 ## Apresentação 3D
 
 A página usa WebGL 2 e uma cópia local do Three.js 0.160.0, com licença em `THREE-LICENSE.txt`. Use um navegador com aceleração gráfica e suporte a renderização HDR. A cena abre sem internet. A sincronização pública depende de conexão.
 
-- **Tour 3D** mostra uma sequência de 18 tomadas com o roteiro simulado, sem exibir a central nem os detalhes das tarefas. Para voltar aos controles, pressione Esc ou clique em **Sair do tour**.
+- **Tour 3D** mostra uma sequência de 12 tomadas com o roteiro simulado, sem exibir a central nem os detalhes das tarefas. Para voltar aos controles, pressione Esc ou clique em **Sair do tour**.
 
-- Em **Demonstração**, os quatro robôs saem do lounge, sobem para KLEOS e Clareza, visitam a sala executiva e retornam. A simulação leva cerca de 114 segundos em condições normais. Ao sair, as posições anteriores são restauradas e as rotas voltam a seguir os estados dos agentes.
+- Em **Demonstração**, as quatro pessoas saem do lounge, caminham até KLEOS e Clareza, visitam a sala executiva e retornam. A simulação leva cerca de 114 segundos em condições normais. Ao sair, as posições anteriores são restauradas e as rotas voltam a seguir os estados dos agentes.
 - Clique em um agente para acompanhá-lo e em **Mansão** para retornar. Arraste a cena para girar. Use a roda do mouse ou o gesto de pinça para aproximar.
-- Selecione um piso ou use **Visitar sala** para enquadrar um dos nove ambientes. Reserva A e Reserva B estão livres. A associação de novos projetos exige alterações no código e na configuração da ponte.
+- Use **Planta** para olhar de cima e **Lateral** para ver as coberturas. Clique no piso ou use **Visitar sala** para enquadrar um dos nove ambientes. Arraste com Shift, com o botão direito ou com dois dedos para deslocar o foco dentro da casa. **Comando** aproxima a mesa holográfica. Toque no robô central para abrir a central.
 - O botão de iluminação alterna entre entardecer e noite. O alto-falante ativa som ambiente sintetizado.
 - **Central** contém comandos, fila local e atividade dos repositórios. Antes de compartilhar a tela, entre em demonstração para ocultar as tarefas. A seleção do agente e o conteúdo do detalhe são limpos nas duas formas de saída. A sincronização continua em segundo plano.
 
 ## Desenvolvimento
 
-`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O cenário costeiro combina projeção angular da paisagem, ondas procedurais e vegetação em profundidade. A piscina reflete o edifício e o exterior em tempo real. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
+`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O cenário costeiro combina uma falésia contínua, ondas procedurais e vegetação em profundidade. A piscina reflete o edifício e o exterior em tempo real. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
 
 Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro simula o trânsito com partidas desencontradas a 30, 60, 90 e 120 fps. O segundo simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
 
-Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, percorre os três andares e verifica a distância entre os personagens, os controles de apresentação, o áudio e a central. Não envia tarefas.
+Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, percorre as alas e verifica a distância entre os personagens, os controles de apresentação, o áudio e a central. Não envia tarefas. Execute também `node tools/github.cjs` para verificar descoberta, prioridade, atribuição de issues e expiração com dados simulados. A variável `CHROME` pode indicar o executável do Chromium.
 
 Para exportar o tour localmente, execute `node tools/film.cjs` na raiz com Chrome, WebCodecs, `playwright-core` e `mp4-muxer@5.2.2`. O script grava uma versão sem áudio de 114 segundos em 2560 × 1440 a 30 fps e quatro imagens em `artifacts/`. A pasta é ignorada pelo Git. O arquivo `ULTRON-Tour-v2-1440p.mp4` fica separado do vídeo original. Outra exportação da mesma versão substitui o vídeo v2.
 
 ## Recursos gráficos
 
-Em telas de toque, a mansão carrega o pacote leve `mobile.js` e ajusta a resolução com base na taxa de quadros. A piscina usa um reflexo animado da paisagem. Sombras dinâmicas e reflexos do piso ficam reservados ao modo completo.
+Em telas de toque, a mansão carrega o pacote leve `mobile.js` e ajusta a resolução com base na taxa de quadros. Ative **Central → Exibir FPS na cena**, feche a Central e navegue para medir os quadros no aparelho. A piscina usa um reflexo animado da paisagem. Sombras dinâmicas e reflexos planares ficam reservados ao modo completo.
 
 Para reconstruir o pacote móvel a partir de `materials.js`, use Chrome, `playwright-core` e `meshoptimizer@0.22.0` e execute `node tools/mobile-pack.cjs`. Com o servidor na porta 8787, `node tools/mobile-test.cjs` testa enquadramentos, navegação e custo de renderização no Chrome com tela e toque emulados. A variável `SITE` aceita outro endereço com barra final. O teste usa a GPU da máquina que executa o Chrome.
 

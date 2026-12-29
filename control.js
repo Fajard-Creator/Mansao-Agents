@@ -76,9 +76,10 @@ const agentStatus = (a) =>
         project: demo[a.id],
         task: "Roteiro de apresentação · sem execução",
       }
-    : remote[a.id] || { state: "idle" };
+    : observedStatus(a);
 const statusText = (s) =>
   ({
+    observing: "Evento GitHub",
     working: "Trabalhando",
     idle: "Disponível",
     queued: "Na fila",
@@ -145,31 +146,64 @@ function render() {
     const desc = el(
       "p",
       entry
-        ? entry.message + " · " + entry.date
+        ? entry.kind + " · " + entry.message + " · " + entry.date
         : "Aguardando sincronização do repositório.",
     );
     const a = el("a", "Abrir GitHub ↗");
     a.href = "https://github.com/" + p.repository;
     a.target = "_blank";
     a.rel = "noopener";
-    card.append(top, desc, a);
+    const recent = snapshots.get(p.id) || [];
+    const commit = recent.find((e) => e.kind === "Commit");
+    const open = recent.find((e) => e.kind.endsWith("aberta"));
+    const assigned = AGENTS.filter(
+      (a) => remote[a.id]?.project === p.id && remote[a.id].state !== "idle",
+    );
+    card.append(
+      top,
+      el("div", "Monitor · " + agentBy(observers[p.id]).name, "small"),
+    );
+    for (const a of assigned) {
+      const status = remote[a.id];
+      card.append(
+        el(
+          "p",
+          a.name +
+            " · " +
+            statusText(status) +
+            " — " +
+            (status.task || "Sem descrição"),
+        ),
+      );
+    }
+    if (commit)
+      card.append(
+        el("p", "Último commit · " + commit.message + " · " + commit.date),
+      );
+    if (open) card.append(el("p", open.kind + " · " + open.message));
+    if (!commit && !open) card.append(desc);
+    card.append(a);
+    if (p.failed)
+      card.append(
+        el(
+          "div",
+          "Consulta indisponível. Os dados podem estar desatualizados.",
+          "small",
+        ),
+      );
     pl.append(card);
   });
   const ev = $("events");
   ev.replaceChildren();
   PROJECTS.forEach((p) => {
-    const c = activity[p.id];
-    let line = el("div", undefined, "event");
-    line.append(
-      el("b", p.name),
-      el("div", c ? c.message : "Sem dados atualizados", "small"),
-    );
-    if (c) {
-      const link = el("a", c.date + " · Ver commit ↗", "small");
+    const line = el("div", undefined, "event");
+    line.append(el("b", p.name));
+    for (const c of (snapshots.get(p.id) || []).slice(0, 5)) {
+      const link = el("a", c.kind + " · " + c.date + " ↗", "small");
       link.href = c.url;
       link.target = "_blank";
       link.rel = "noopener";
-      line.append(link);
+      line.append(el("div", c.message), link);
     }
     ev.append(line);
   });
@@ -189,7 +223,11 @@ function renderTasks() {
       el("div", item.task),
       el("div", item.status, "small"),
     );
-    if (item.status === "Fila local") {
+    if (
+      item.status === "Fila local" &&
+      projectBy(item.project) &&
+      agentBy(item.agent)
+    ) {
       const a = el("a", "Criar issue no GitHub ↗");
       a.href =
         "https://github.com/" +
@@ -228,6 +266,29 @@ function showAgent(a) {
     el("div", a.provider + " · " + pName(s.project), "small"),
   );
   if (s.task) d.append(el("div", s.task, "small"));
+  if (!demo) {
+    const last = historyByAgent.get(a.id);
+    if (!last && !s.task)
+      d.append(
+        el("div", "Sem atividade registrada para este agente.", "small"),
+      );
+    if (last) {
+      const link = el("a", last.kind + " · " + last.date + " ↗", "small");
+      link.href = last.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      d.append(el("b", "GitHub · " + pName(last.project)), link);
+      if (last.message !== s.task) d.append(el("div", last.message, "small"));
+    }
+    if (s.state === "observing")
+      d.append(
+        el(
+          "div",
+          "Acompanhando atualização pública. Execução não confirmada.",
+          "small",
+        ),
+      );
+  }
   const b = el("button", "Fechar");
   b.onclick = () => {
     selected = null;
@@ -247,6 +308,9 @@ $("form").onsubmit = async (e) => {
   const lower = task.toLowerCase();
   if (/kleos/.test(lower)) $("project").value = "kleos";
   else if (/clareza|financeir/.test(lower)) $("project").value = "clareza";
+  for (const p of PROJECTS)
+    if (p.extra && lower.includes(p.name.toLowerCase()))
+      $("project").value = p.id;
   for (const a of AGENTS)
     if (new RegExp("\\b" + a.name.toLowerCase() + "\\b").test(lower))
       $("agent").value = a.id;
@@ -259,7 +323,7 @@ $("form").onsubmit = async (e) => {
   };
   msg(task, true);
   $("command").value = "";
-  if (bridge) {
+  if (bridge && !projectBy(item.project).extra) {
     try {
       const r = await fetch("/api/tasks", {
         method: "POST",
@@ -317,7 +381,7 @@ $("mic").onclick = () => {
   }
 };
 async function syncBridge() {
-  if (location.protocol === "file:") return;
+  if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
   try {
     const r = await fetch("/api/status", {
       cache: "no-store",
@@ -382,46 +446,170 @@ async function syncRemote() {
           throw Error();
         external[a.id] = d;
       } catch {
-        delete external[a.id];
+        // Keep the last confirmed status subject to the usual expiry.
       }
       reconcile(a.id);
     }),
   );
   render();
 }
+// GitHub activity is an observation, never proof of a running model.
+for (const a of AGENTS) $("observer").add(new Option(a.name, a.id));
+const observers = { kleos: "forge", clareza: "iris" };
+const inbox = new Map(),
+  historyByAgent = new Map(),
+  snapshots = new Map();
+const bindingsKey = "ultron-public-repos-v1";
+const owner = "Fajard-Creator";
+const validName = (name) =>
+  typeof name === "string" &&
+  /^[\w.-]{1,100}$/.test(name) &&
+  !/^\.+$/.test(name);
+function bind(name, agent) {
+  const repository = owner + "/" + name;
+  if (
+    !validName(name) ||
+    !agentBy(agent) ||
+    PROJECTS.some(
+      (p) => p.repository.toLowerCase() === repository.toLowerCase(),
+    )
+  )
+    return;
+  const id = "repo-" + name.toLowerCase();
+  PROJECTS.push({
+    id,
+    name,
+    repository,
+    room: ["atlas", "forge"].includes(agent) ? "lab" : "studio",
+    icon: "◇",
+    extra: true,
+  });
+  observers[id] = agent;
+  $("project").add(new Option(name, id));
+}
+try {
+  for (const [name, agent] of JSON.parse(
+    localStorage.getItem(bindingsKey) || "[]",
+  ))
+    bind(name, agent);
+} catch {}
+function observedStatus(a) {
+  const live = remote[a.id],
+    item = inbox.get(a.id);
+  if (
+    item &&
+    item.until > Date.now() &&
+    !["working", "queued", "blocked"].includes(live?.state)
+  )
+    return item;
+  return live || { state: "idle" };
+}
+function receive(p, entries) {
+  const prev = snapshots.get(p.id);
+  snapshots.set(p.id, entries);
+  for (const item of entries.slice().reverse()) {
+    const match = item.message.match(
+      /^\[ULTRON\s*\/\s*(atlas|nyx|forge|iris)\]/i,
+    );
+    const id = match?.[1].toLowerCase() || observers[p.id];
+    const old = historyByAgent.get(id);
+    if (!old || old.time <= item.time)
+      historyByAgent.set(id, { ...item, project: p.id });
+    // First read is the baseline. Also catch a new command shortly before opening the page.
+    if (
+      prev
+        ? prev.some((e) => e.key === item.key)
+        : Date.now() - item.time > 120000
+    )
+      continue;
+    if (inbox.get(id)?.time > item.time) continue;
+    inbox.set(id, {
+      state: "observing",
+      task: item.message,
+      project: p.id,
+      until: Date.now() + 45000,
+      time: item.time,
+    });
+  }
+}
+async function github(path) {
+  const res = await fetch("https://api.github.com/" + path, {
+    headers: { Accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(8500),
+  });
+  if (!res.ok) throw Error(String(res.status));
+  return res.json();
+}
+async function readProject(p) {
+  const base = "repos/" + p.repository;
+  const [commits, issues] = await Promise.all([
+    github(
+      base +
+        "/commits?per_page=4" +
+        (p.branch ? "&sha=" + encodeURIComponent(p.branch) : ""),
+    ),
+    github(base + "/issues?state=all&sort=updated&per_page=10"),
+  ]);
+  const entries = [];
+  for (const c of commits) {
+    if (!/^[a-f0-9]{40}$/i.test(c.sha)) continue;
+    entries.push({
+      key: c.sha,
+      kind: "Commit",
+      message: c.commit.message.split("\n")[0].slice(0, 150),
+      time: Date.parse(c.commit.committer.date),
+      url: "https://github.com/" + p.repository + "/commit/" + c.sha,
+    });
+  }
+  for (const issue of issues) {
+    if (!Number.isInteger(issue.number)) continue;
+    const kind = issue.pull_request ? "PR" : "Issue";
+    entries.push({
+      key: issue.number + "/" + issue.updated_at,
+      kind:
+        kind +
+        " #" +
+        issue.number +
+        (issue.state === "closed" ? " · encerrada" : " · aberta"),
+      message: issue.title.slice(0, 150),
+      time: Date.parse(issue.updated_at),
+      url: "https://github.com/" + p.repository + "/issues/" + issue.number,
+    });
+  }
+  const sorted = entries
+    .filter((x) => Number.isFinite(x.time))
+    .sort((a, b) => b.time - a.time);
+  for (const e of sorted) e.date = new Date(e.time).toLocaleString("pt-BR");
+  receive(p, sorted);
+  activity[p.id] = sorted[0];
+}
+let polling = false;
 async function syncGithub() {
+  if (polling) return;
+  $("refresh").disabled = true;
+  polling = true;
   let ok = 0;
   await Promise.all(
     PROJECTS.map(async (p) => {
       try {
-        const r = await fetch(
-          "https://api.github.com/repos/" +
-            p.repository +
-            "/commits?sha=" +
-            p.branch +
-            "&per_page=1",
-          {
-            headers: { Accept: "application/vnd.github+json" },
-            signal: AbortSignal.timeout(7000),
-          },
-        );
-        if (!r.ok) throw Error();
-        const [c] = await r.json();
-        if (!c) return;
-        activity[p.id] = {
-          message: c.commit.message.split("\n")[0].slice(0, 110),
-          date: new Date(c.commit.author.date).toLocaleString("pt-BR"),
-          url: c.html_url,
-        };
+        await readProject(p);
         ok++;
-      } catch {}
+        p.failed = false;
+      } catch {
+        p.failed = true;
+      }
     }),
   );
-  syncOK = ok > 0;
+  polling = false;
+  $("refresh").disabled = false;
+  $("lastRead").textContent =
+    (ok ? "Consulta às " : "Falha às ") +
+    new Date().toLocaleTimeString("pt-BR");
+  const all = ok === PROJECTS.length;
   $("sync").replaceChildren(
-    el("span", undefined, "dot" + (ok === 2 ? "" : " off")),
+    el("span", undefined, "dot" + (all ? "" : " off")),
     document.createTextNode(
-      ok === 2
+      all
         ? "GitHub sincronizado"
         : ok
           ? "Sincronização parcial"
@@ -430,11 +618,61 @@ async function syncGithub() {
   );
   render();
 }
+async function discover() {
+  try {
+    const repos = await github(
+      "users/" + owner + "/repos?per_page=100&sort=updated",
+    );
+    for (const repo of repos) {
+      if (
+        repo.private !== false ||
+        repo.archived ||
+        !validName(repo.name) ||
+        repo.name.toLowerCase() === "mansao-agents"
+      )
+        continue;
+      if (/n[uú]cleus/i.test(repo.name)) bind(repo.name, "atlas");
+      else if (/(^|[-_.])(ia|ai)($|[-_.])|appia$|aiapp$/i.test(repo.name))
+        bind(repo.name, "nyx");
+      if (
+        !PROJECTS.some(
+          (p) => p.repository.toLowerCase() === repo.full_name.toLowerCase(),
+        )
+      )
+        $("repository").add(new Option(repo.name, repo.name));
+    }
+    $("connect").hidden = $("repository").options.length === 0;
+  } catch {}
+}
+$("connect").onsubmit = (e) => {
+  e.preventDefault();
+  const name = $("repository").value;
+  if (!name) return;
+  bind(name, $("observer").value);
+  $("repository").selectedOptions[0].remove();
+  $("connect").hidden = !$("repository").options.length;
+  try {
+    localStorage.setItem(
+      bindingsKey,
+      JSON.stringify(
+        PROJECTS.filter((p) => p.extra).map((p) => [p.name, observers[p.id]]),
+      ),
+    );
+  } catch {}
+  render();
+  syncGithub();
+};
+function startPolling() {
+  syncGithub().finally(() => {
+    // Reserve headroom below GitHub's anonymous quota of 60 requests per hour.
+    setTimeout(startPolling, Math.max(180000, PROJECTS.length * 165000));
+  });
+}
+$("refresh").onclick = () => syncGithub();
 render();
 syncRemote();
-syncGithub();
+discover().finally(startPolling);
 setInterval(syncRemote, 15000);
-setInterval(syncGithub, 180000);
 function checked(status) {
   if (
     status.state === "working" &&

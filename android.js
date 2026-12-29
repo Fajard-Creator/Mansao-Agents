@@ -47,7 +47,7 @@ function buildCrew(lib, design) {
     axle(p, s * (w * 0.5 + 0.016), 0, 0, r * 0.3, 0.007, accent);
   }
   // Merge rigid parts in local space. The skeleton stays animated.
-  const paint = mat(0xffffff, 0.32, 0.5, { vertexColors: true });
+  const paint = mat(0xffffff, 0.68, 0.04, { vertexColors: true });
   function weld(p) {
     for (let child of p.children.slice()) if (child.isGroup) weld(child);
     const sets = new Map();

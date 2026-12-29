@@ -78,6 +78,7 @@
         ><button id="full" aria-label="Tela cheia">⛶</button>
       </div>
     </footer>
+    <output id="fps" hidden aria-live="off"></output>
     <dialog id="panel">
       <button id="close" aria-label="Fechar central">×</button>
       <div class="card ultron">
@@ -120,11 +121,23 @@
         </p>
         <div class="tasklist" id="tasks"></div>
       </div>
+      <label class="meter"><input type="checkbox" id="showFps"> Exibir FPS na cena</label>
+      <form id="connect" hidden class="card">
+        <h2>Vincular projeto público</h2>
+        <p class="small">Escolha um repositório e quem vai acompanhar as mudanças neste navegador.</p>
+        <select id="repository" aria-label="Repositório público"></select>
+        <select id="observer" aria-label="Monitor do projeto"></select>
+        <button type="submit">Vincular</button>
+      </form>
+      <div class="report">
+        <h2>Panorama</h2><span class="small" id="lastRead"></span>
+        <button id="refresh">Atualizar</button>
+      </div>
       <div id="projects"></div>
       <div class="card events">
         <h2>Atividade dos projetos</h2>
         <div class="sub">
-          Último commit público · não indica agente em execução
+          Commits, issues e PRs públicos · eventos não confirmam execução de IA
         </div>
         <div id="events"><p class="small">Consultando GitHub…</p></div>
       </div>

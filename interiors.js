@@ -61,7 +61,7 @@ function buildVilla(lib) {
     wall = surface("stone", 0x4f4847, 0.36);
   const neon = (color, k) =>
     new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k) });
-  const red = neon(0xe21b38, 4.4),
+  const red = neon(0xe21b38, 2.8),
     warm = neon(0xffbe72, 2.1),
     hot = neon(0xffdeb0, 4),
     aqua = neon(0xe21b38, 2.1);
@@ -204,8 +204,8 @@ function buildVilla(lib) {
   outline.bezierCurveTo(5, -16, 3, -14, -4, -14);
   outline.bezierCurveTo(-14, -14, -19, -10, -19, 1);
   slab(floors[0], outline, -0.94, 0.44, graphite);
-  slab(floors[0], outline, -0.48, 0.42, stone, 0.04);
-  slab(floors[0], outline, -0.06, 0.05, marble, 0);
+  slab(floors[0], outline, -0.48, 0.39, stone, 0.025);
+  slab(floors[0], outline, -0.075, 0.065, marble, 0);
   const edge = outline.getSpacedPoints(180).map((v) => new V(v.x, -0.55, -v.y));
   sweep(floors[0], edge, 0.045, red);
   for (let i = 0; i < edge.length - 1; i++) {
@@ -230,6 +230,16 @@ function buildVilla(lib) {
   }
   // Pavilion walls, deep reveals, fins, and separate roofs that retract in plan.
   function pavilion(p, w, h, title, side) {
+    // Recessed flooring marks the threshold without a step in the circulation.
+    slab(p, contour(0, -1.49, w - 0.25, 6.1, 1.27), -0.005, 0.011, brass, 0);
+    slab(
+      p,
+      contour(0, -1.49, w - 0.42, 5.93, 1.2),
+      0.007,
+      0.008,
+      side === -1 ? deck : side === 0 ? soffit : wall,
+      0,
+    );
     box(0, h / 2, -4.57, w, h, 0.48, walnut, p);
     box(0, h / 2, -4.29, w * 0.66, h - 0.28, 0.12, graphite, p);
     box(0, h - 0.2, -4.15, w - 0.36, 0.06, 0.15, warm, p);
@@ -350,6 +360,18 @@ function buildVilla(lib) {
   for (const side of [-1, 1]) {
     drum(side * 4.12, 2.22, -3.42, 0.32, 4.44, graphite, ops);
     drum(side * 4.12, 1, -3.42, 0.33, 0.04, red, ops);
+  }
+  // Built-in planting shields the pool from the workstations.
+  for (const [x, z, yaw] of [
+    [-10.65, 5.61, 0.13],
+    [14.15, 5.47, -0.09],
+    [9.75, 5.47, -0.09],
+  ]) {
+    const bed = wing(floors[0], x, z, yaw);
+    slab(bed, contour(0, 0, 3.2, 0.94, 0.46), 0, 0.4, stone);
+    slab(bed, contour(0, 0, 3, 0.85, 0.4), 0.41, 0.025, graphite, 0);
+    for (let n = -2; n <= 2; n++)
+      furnish(bed, "fern_02", n * 0.51, 0, 0.36 + rand() * 0.21, n, 0.4);
   }
   const poolShape = contour(10.7, 0.4, 10.1, 6.9, 2.7);
   function label(p, x, y, z, text) {
@@ -760,7 +782,11 @@ function buildVilla(lib) {
     }
     c.fill();
   });
-  const geo = new T.SphereGeometry(1.391, 128, 64);
+  const geo = new T.SphereGeometry(
+    1.391,
+    compactGPU ? 48 : 96,
+    compactGPU ? 24 : 48,
+  );
   obj(
     geo,
     new T.ShaderMaterial({
@@ -782,7 +808,19 @@ function buildVilla(lib) {
     globe,
   );
   function ring(p, x, y, z, r, m, thickness = 0.017) {
-    let o = obj(new T.TorusGeometry(r, thickness, 8, 144), m, x, y, z, p);
+    let o = obj(
+      new T.TorusGeometry(
+        r,
+        thickness,
+        compactGPU ? 4 : 8,
+        compactGPU ? 72 : 144,
+      ),
+      m,
+      x,
+      y,
+      z,
+      p,
+    );
     o.rotation.x = pi / 2;
     return o;
   }
@@ -813,6 +851,9 @@ function buildVilla(lib) {
     display(ops, s * 2.39, 3.45, -2.84, 1.36, 0.69, 1, s + 3, -s * 0.23);
     furnish(ops, "modern_arm_chair_01", s * 3.37, 0.515, 1.157, -s * 1.97);
   }
+  // Flush stone medallion below the holographic table.
+  drum(0, -0.002, -0.73, 3.97, 0.025, graphite, ops, 0.79);
+  ring(ops, 0, 0.028, -0.73, 4.11, brass, 0.027).scale.y = 0.78;
   const core = new T.PointLight(0xff1423, 14, 6.3);
   core.position.set(0, 2.3, -0.39);
   ops.add(core);
@@ -929,6 +970,20 @@ function buildVilla(lib) {
     const h = 1 + rand() * 3;
     const m = obj(crag, i % 3 ? foliage : sage, x, -1, z, island);
     m.scale.set(h, h * 0.7, h * 0.8);
+    if (i % 2 === 0) {
+      for (const side of [-1, 1]) {
+        const crown = obj(
+          crag,
+          side > 0 ? foliage : sage,
+          x + side * h * 0.56,
+          -0.12 + h * 0.22,
+          z + h * 0.24,
+          island,
+        );
+        crown.scale.set(h * 0.62, h * 0.38, h * 0.53);
+        crown.rotation.y = i;
+      }
+    }
     if (i % 7 === 0) {
       drum(x, 1, z, 0.21, 4, walnut, island);
       for (let j = 0; j < 3; j++)

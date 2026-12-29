@@ -223,7 +223,7 @@ async function studio(T, renderer, world, cam, clock, night) {
       ),
     },
     fragmentShader: `varying vec2 vUv;uniform sampler2D src,zBuf,b0,b1,b2,b3,b4;uniform vec2 size;
- float depth(vec2 uv){float d=texture2D(zBuf,uv).x;return 28./(350.-d*349.92);}
+ float depth(vec2 uv){float d=texture2D(zBuf,uv).x;return 227.5/(350.-d*349.35);}
  float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
  void main(){
  vec3 col=texture2D(src,vUv).rgb;
