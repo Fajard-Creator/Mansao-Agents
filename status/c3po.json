@@ -1,8 +1,7 @@
 {
-  "state": "working",
-  "project": "mansao",
-  "task": "Ajustando os bonecos no sofá da sala",
-  "activity": "build",
-  "startedAt": "2026-12-29T14:43:32Z",
-  "updatedAt": "2026-12-29T14:43:32Z"
+  "state": "idle",
+  "project": null,
+  "task": "",
+  "activity": "code",
+  "updatedAt": "2026-12-29T14:46:12Z"
 }

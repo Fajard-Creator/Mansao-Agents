@@ -178,6 +178,16 @@
       "result": "Primeiro plano de renda sem gastar: Mercado Livre, nicho casa/cozinha/beleza, canal de ofertas no WhatsApp e plano 30/60/90 dias. Função de renda e sala própria documentadas no AGENTS.md.",
       "start": "2026-12-29T14:37:40Z",
       "end": "2026-12-29T14:45:00Z"
+    },
+    {
+      "id": "c3po-2026-12-29-sofa-2",
+      "role": "c3po",
+      "project": "mansao",
+      "title": "Bonecos sentados no sofá, não na beira",
+      "result": "Sofá da sala baixado de 1,485 para 1,02 e poltronas de 1,21 para 1,02 (Clareza 1,1 para 1,02), como o banco do terraço: quadril bem atrás na almofada, costas no encosto, pernas na frente sem atravessar. Assentos sofa h 0,45, poltronas h 0,42.",
+      "start": "2026-12-29T14:43:32Z",
+      "end": "2026-12-29T14:46:12Z",
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/c6dd660fa74a93f78160d4d5b31bffd827c3cdc5"
     }
   ]
 }
