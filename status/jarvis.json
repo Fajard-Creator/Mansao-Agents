@@ -1,19 +1,18 @@
 {
   "state": "working",
-  "project": "kleos",
-  "activity": "test",
-  "task": "Testes de regressão da versão 1.49",
+  "project": "clareza",
+  "activity": "code",
+  "task": "Integrar agenda, chat e simulações ao Clareza",
   "team": [
-    "arte",
-    "combate",
-    "desempenho"
+    "agenda",
+    "chat",
+    "simulacoes"
   ],
   "roster": [
-    "arte",
-    "combate",
-    "desempenho",
-    "elementos"
+    "agenda",
+    "chat",
+    "simulacoes"
   ],
-  "startedAt": "2026-12-29T10:25:13.640Z",
-  "updatedAt": "2026-12-29T10:25:13.640Z"
+  "startedAt": "2026-12-29T17:18:41.122Z",
+  "updatedAt": "2026-12-29T17:18:45.592Z"
 }
