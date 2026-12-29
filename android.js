@@ -606,7 +606,7 @@ function buildCrew(lib, design) {
       );
   commander.desk = workDesk({ T, group, world: place });
   // Bodies wait unseen until an agent is created. Ten different people.
-  return Array.from({ length: TEAM_LIMIT + 1 }, (_, i) => {
+  return Array.from({ length: TEAM_COLORS.length }, (_, i) => {
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),

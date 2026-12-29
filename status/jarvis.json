@@ -1,12 +1,12 @@
 {
-  "state": "working",
-  "project": "kleos",
+  "state": "idle",
+  "project": null,
   "activity": "review",
-  "task": "Revisão gráfica da Ascensão e do combate",
+  "task": "Revisão do KLEOS concluída",
   "team": [
     "arte",
     "combate",
     "desempenho"
   ],
-  "updatedAt": "2026-12-29T10:12:55.119Z"
+  "updatedAt": "2026-12-29T10:13:43.769Z"
 }

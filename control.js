@@ -30,8 +30,13 @@ const AGENTS = [
 ];
 // The team is whoever was really created. Each member keeps a slot, and so a body.
 // Names come from this fixed list: the file never carries the text of a request.
+const GPT_CREW = [
+  ["arte", "Direção de arte", "#81ccfa"],
+  ["combate", "Combate", "#5386cd"],
+  ["desempenho", "Desempenho", "#61d2c9"],
+].map(([key,name,color],i)=>({id:"gpt-"+key, key, name, role:"Equipe JARVIS", provider:"GPT", slot:TEAM_LIMIT+1+i, color}));
 const TEAM_COLORS = [
-  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color,
+  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color, ...GPT_CREW.map(a=>a.color),
 ];
 const ROLES = {
   codigo: ["Código", "Programação"],
@@ -64,6 +69,15 @@ function setTeam(list) {
         role: ROLES[role][1],
       }),
     );
+  }
+  const chief = remote.jarvis;
+  for (const a of GPT_CREW) {
+    const present = chief?.team?.includes(a.key);
+    if (!present && !AGENTS.includes(a)) continue;
+    remote[a.id] = present && chief.state === "working"
+      ? { state:"working", project:chief.project }
+      : { state:"idle", project:null };
+    members.push(a);
   }
   AGENTS.splice(2, AGENTS.length, ...members);
 }
@@ -516,6 +530,7 @@ async function syncRemote() {
         project: knownProject(d.project) ? d.project : null,
         task: typeof d.task === "string" ? d.task.slice(0, 100) : "",
         activity: activityOf(d), steps: stepsOf(d),
+        team: Array.isArray(d.team) ? d.team.slice(0, GPT_CREW.length) : [],
       };
     }
   }
