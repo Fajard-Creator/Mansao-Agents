@@ -109,6 +109,17 @@
    "end": "2026-12-29T13:34:10Z",
    "score": 9,
    "verdict": "aprovado"
+  },
+  {
+   "id": "engenharia-1335",
+   "role": "engenharia",
+   "project": "mansao",
+   "title": "Crítica da circulação",
+   "result": "Achou que o Ultron não cabia no caminho do próprio trono e que a comida cruzava a lavanderia. Propôs uma plataforma que o traz do Arsenal até o Comando.",
+   "start": "2026-12-29T13:23:30Z",
+   "end": "2026-12-29T13:36:30Z",
+   "score": 9.5,
+   "verdict": "aprovado"
   }
  ]
 }
