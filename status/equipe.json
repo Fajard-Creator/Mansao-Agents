@@ -38,9 +38,9 @@
     {
       "slot": 5,
       "role": "revisao",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T13:23:49Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T13:31:43Z"
     },
     {
       "slot": 6,
