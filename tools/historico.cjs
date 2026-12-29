@@ -16,7 +16,7 @@ const evil = '<img src=x onerror="window.hacked=1">';
 const real = JSON.parse(fs.readFileSync(path.join(site, "status/historico.json"))).entries;
 const entries = [...real,
   { id: "t1", role: "arte", project: "kleos", title: evil + " título", result: evil, start: iso(1500), end: iso(1440), score: 3, verdict: "reprovado " + evil, link: "javascript:alert(1)" },
-  { id: "t2", role: "ultron", project: "mansao", title: "Avaliação geral", result: "x".repeat(400), start: iso(90), end: iso(10), score: 7.5, verdict: "aprovado", link: "https://github.com/a/b/pull/1" },
+  { id: "t2", role: "ultron", project: "mansao", title: "Avaliação geral", result: "x".repeat(400), start: iso(90), end: iso(0), score: 7.5, verdict: "aprovado", link: "https://github.com/a/b/pull/1" },
   { id: "t3", role: "naoexiste", project: "mansao", title: "Função desconhecida" }, { id: "t4", role: "testes", project: "outro", title: "Sem nota nem data", score: 99, verdict: 5 }, null, 7];
 let served = { entries };
 (async () => {
