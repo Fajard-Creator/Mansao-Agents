@@ -1,17 +1,13 @@
 {
-  "state": "working",
-  "project": "kleos",
-  "activity": "review",
-  "task": "Validar alterações do KLEOS e revisar afinidades",
-  "team": [
-    "elementos"
-  ],
-  "startedAt": "2026-12-29T10:17:11.731Z",
+  "state": "idle",
+  "project": null,
+  "team": [],
   "roster": [
     "arte",
     "combate",
     "desempenho",
     "elementos"
   ],
-  "updatedAt": "2026-12-29T10:19:24.301Z"
+  "task": "KLEOS 1.49 · Revisão concluída",
+  "updatedAt": "2026-12-29T10:24:08.141Z"
 }

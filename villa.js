@@ -450,7 +450,10 @@ async function mansion(T) {
   const pointers = new Map();
   let drag = 0;
   canvas.onpointerdown = (e) => {
-    if (e.button === 2) e.preventDefault();
+    if (e.button === 2) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch { return; }
     pointers.set(e.pointerId, e);
     drag = pointers.size > 1 || e.buttons === 2 ? 100 : 0;
@@ -463,7 +466,16 @@ async function mansion(T) {
     let dx = e.clientX - last.clientX,
       dy = e.clientY - last.clientY;
     drag += Math.hypot(dx, dy);
-    if (!selected && (pointers.size === 2 || e.shiftKey || e.buttons === 2)) {
+    const right = (e.buttons & 2) !== 0;
+    if (right) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (selected && (dx || dy)) {
+        selected = null;
+        $("detail").classList.remove("show");
+      }
+    }
+    if (!selected && (pointers.size === 2 || e.shiftKey || right)) {
       const k =
         ((zoom * (focus === null ? 41 : 10)) / innerHeight) *
         (pointers.size === 2 ? 0.5 : 1);
@@ -476,7 +488,7 @@ async function mansion(T) {
         Math.hypot(other.clientX - p.clientX, other.clientY - p.clientY);
       scale(dist(last) / Math.max(1, dist(e)));
       drag = 100;
-    } else if (!e.shiftKey && e.buttons !== 2) {
+    } else if (!e.shiftKey && !right) {
       angle -= dx * 0.006;
       pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.17, 1.569);
     }
@@ -506,6 +518,11 @@ async function mansion(T) {
   });
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId);
+    if (e.button === 2) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (drag > 5 || e.button !== 0) return;
     const ray = new T.Raycaster();
     ray.setFromCamera(
@@ -544,7 +561,21 @@ async function mansion(T) {
     }
     if (match) choose(...match);
   };
-  canvas.oncontextmenu = (e) => e.preventDefault();
+  // Keep secondary mouse gestures inside the scene. Native browser shortcuts
+  // may run before the page receives the corresponding event.
+  function consumeRight(e) {
+    if (e.type === "contextmenu" || e.button === 2 || (e.buttons & 2)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+  for (const type of ["contextmenu", "auxclick", "mousedown", "mousemove", "mouseup", "dragstart"])
+    canvas.addEventListener(type, consumeRight, { passive: false });
+  const namesLayer = $("names");
+  namesLayer.addEventListener("contextmenu", consumeRight);
+  namesLayer.addEventListener("pointerdown", e => {
+    if (e.button === 2) canvas.onpointerdown(e);
+  });
   let quality = 1,
     frames = 0,
     windowStart = 0,
