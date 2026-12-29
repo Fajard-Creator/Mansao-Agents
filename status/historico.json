@@ -65,6 +65,50 @@
    "end": "2026-12-29T13:29:50Z",
    "score": 9.5,
    "verdict": "aprovado"
+  },
+  {
+   "id": "arte-2026-12-29-6",
+   "role": "arte",
+   "project": "mansao",
+   "title": "Penhasco, mar e iate",
+   "result": "Falésia com pedras escaneadas, mar com espuma e reflexo, céu de entardecer e noite, estrada, píer, lancha e um iate de 34 m. Pronto para receber a casa.",
+   "start": "2026-12-29T13:12:20Z",
+   "end": "2026-12-29T13:34:50Z",
+   "score": 9.5,
+   "verdict": "aprovado"
+  },
+  {
+   "id": "arquitetura-1331",
+   "role": "arquitetura",
+   "project": "mansao",
+   "title": "Crítica do partido",
+   "result": "Achou a fachada do mar com cara de cilindro e um bar sem guarda-corpo. Propôs terraços que giram, lanterna de vidro no topo e pé-direito duplo na sala.",
+   "start": "2026-12-29T13:23:30Z",
+   "end": "2026-12-29T13:31:20Z",
+   "score": 9.5,
+   "verdict": "aprovado"
+  },
+  {
+   "id": "arquitetura-1333",
+   "role": "arquitetura",
+   "project": "mansao",
+   "title": "Crítica dos interiores",
+   "result": "Achou 18 dos 29 monitores pegando sol, cozinha sem geladeira e nenhum tapete. Entregou a posição certa de cada móvel.",
+   "start": "2026-12-29T13:23:30Z",
+   "end": "2026-12-29T13:33:30Z",
+   "score": 9.5,
+   "verdict": "aprovado"
+  },
+  {
+   "id": "engenharia-1334",
+   "role": "engenharia",
+   "project": "mansao",
+   "title": "Crítica da estrutura",
+   "result": "Refez as contas: piso do Comando fino demais, falta a laje de cobertura e parte da garagem sem teto. Os 24 pilares fecham.",
+   "start": "2026-12-29T13:23:30Z",
+   "end": "2026-12-29T13:34:10Z",
+   "score": 9,
+   "verdict": "aprovado"
   }
  ]
 }
