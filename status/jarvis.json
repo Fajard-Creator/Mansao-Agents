@@ -2,11 +2,10 @@
   "state": "working",
   "project": "clareza",
   "activity": "code",
-  "task": "Integrar agenda, chat e simulações ao Clareza",
+  "task": "Integrar armazenamento e navegação • cálculos validados",
   "team": [
     "agenda",
-    "chat",
-    "simulacoes"
+    "chat"
   ],
   "roster": [
     "agenda",
@@ -14,5 +13,5 @@
     "simulacoes"
   ],
   "startedAt": "2026-12-29T17:18:41.122Z",
-  "updatedAt": "2026-12-29T17:18:45.592Z"
+  "updatedAt": "2026-12-29T17:19:51.585Z"
 }
