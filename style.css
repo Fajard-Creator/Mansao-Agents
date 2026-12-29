@@ -729,3 +729,45 @@ nav,
     display: none;
   }
 }
+
+#voice[aria-pressed="true"] {
+  background: #d9203a;
+  color: #fff;
+  animation: ouvindo 1.4s ease-in-out infinite;
+}
+@keyframes ouvindo {
+  50% {
+    box-shadow: 0 0 0 7px #d9203a40;
+  }
+}
+#speech:not([hidden]) {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: 104px;
+  transform: translateX(-50%);
+  max-width: min(640px, 86vw);
+  padding: 11px 18px;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  background: #15171ce6;
+  color: #f1f1f3;
+  font-size: 14px;
+  text-align: center;
+}
+#speech b {
+  color: #ff6a7b;
+}
+.touring :is(#speech, #voice) {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #voice {
+    animation: none !important;
+  }
+}
+@media (max-width: 780px) {
+  #tour {
+    display: none;
+  }
+}

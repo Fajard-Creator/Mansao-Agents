@@ -12,6 +12,10 @@ Central de operações visual: uma residência original à beira do oceano, com 
 ## Comandos
 Escolha o projeto, escreva ou dite uma tarefa para ULTRON. Ele identifica também nomes explícitos de projeto no texto. Na página estática a tarefa fica na fila **local deste navegador**; o botão cria uma issue após confirmação no GitHub. Isso não inicia um modelo automaticamente. ULTRON nesta versão é um roteador de comandos, não um modelo de linguagem autônomo. A demonstração usa um roteiro separado e desabilita o envio de tarefas.
 
+## Falar com os agentes
+
+Clique em **Falar** ou aperte **V** (Chrome ou Edge). Exemplos: "Ultron, quem está trabalhando?", "o que a Arte fez?", "mostra a cozinha", "segue a Pesquisa", "coloca de noite". As respostas são faladas e vêm só dos arquivos públicos de status e histórico, sem gastar tokens. Um pedido de trabalho ("melhora a tela do KLEOS") preenche a Central para conferência e não aciona uma IA. O reconhecimento de voz é o do próprio navegador, que pode enviar o áudio ao fabricante dele. `voz.js` contém as frases e `tools/voz.cjs` testa sem microfone.
+
 ## Ponte local (execução real)
 1. Tenha os clones locais dos projetos e Node.js 18+.
 2. Instale/autentique por conta própria os CLIs que já usa (por exemplo Codex e Claude Code). Confira a sintaxe do seu CLI e as condições/limites da sua conta. Não há chamadas a APIs pagas neste projeto; a execução por CLI pode consumir sua assinatura ou créditos.

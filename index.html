@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <meta name="build" content="79afc8b3a7" />
+    <meta name="build" content="9a0d670d8e" />
     <title>ULTRON | Mansão de agentes</title>
-    <link rel="stylesheet" href="style.css?v=9b83583585" />
+    <link rel="stylesheet" href="style.css?v=eecb4a19ff" />
   </head>
   <body>
     <div id="loading" role="status">ULTRON &nbsp; / &nbsp; Preparando a mansão…</div>
@@ -45,6 +45,8 @@
               d="M1 5H5L10 1V15L5 11H1Z M13 4Q17 8 13 12 M16 1Q22 8 16 15"
             />
           </svg></button
+        ><button id="voice" aria-pressed="false" title="Falar com os agentes (tecla V). O navegador transcreve a sua voz.">
+          🎙 &nbsp; Falar</button
         ><button id="light" title="Alternar iluminação">
           ☀ &nbsp; Entardecer</button
         ><button id="demo">▷ &nbsp; Demonstração</button
@@ -81,6 +83,7 @@
       </div>
     </footer>
     <output id="fps" hidden aria-live="off"></output>
+    <output id="speech" hidden aria-live="polite"></output>
     <dialog id="panel">
       <button id="close" aria-label="Fechar central">×</button>
       <div class="card ultron">
@@ -163,7 +166,8 @@
     <script src="rotina.js?v=95d0decfa1"></script>
     <script src="interiors.js?v=8607970978"></script>
     <script src="android.js?v=0077deead0"></script>
-    <script src="control.js?v=324e436ebb"></script>
-    <script src="villa.js?v=63306685ec"></script>
+    <script src="control.js?v=8276d1880e"></script>
+    <script src="voz.js?v=7c1eb25939"></script>
+    <script src="villa.js?v=524314a0a4"></script>
   </body>
 </html>

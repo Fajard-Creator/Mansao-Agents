@@ -446,7 +446,22 @@ function reconcile(id) {
   else delete remote[id];
 }
 let team = [],
+  journal = [],
   syncedTeam = false;
+// What each agent did, written by ULTRON when a piece of work ends. Public input: clean it.
+const readJournal = (list) =>
+  (Array.isArray(list) ? list : [])
+    .filter((x) => x && typeof x.title === "string" && Object.hasOwn(ROLES, x.role))
+    .slice(0, 200)
+    .map((x) => ({
+      role: x.role,
+      name: typeof x.name === "string" ? x.name.slice(0, 24) : "",
+      project: knownProject(x.project) ? x.project : null,
+      title: x.title.slice(0, 90),
+      result: typeof x.result === "string" ? x.result.slice(0, 240) : "",
+      end: Date.parse(x.end) || 0,
+    }))
+    .sort((a, b) => b.end - a.end);
 function readTeam() {
   if (demo) return;
   setTeam(team);
@@ -477,7 +492,12 @@ async function syncRemote() {
     return r.json();
   };
   // After a failed read, the last confirmed status stays, subject to the usual expiry.
-  const [boss, crew] = await Promise.allSettled([read("ultron"), read("equipe")]);
+  const [boss, crew, past] = await Promise.allSettled([
+    read("ultron"),
+    read("equipe"),
+    read("historico"),
+  ]);
+  if (past.status === "fulfilled") journal = readJournal(past.value?.entries);
   if (boss.status === "fulfilled") {
     const d = boss.value;
     if (validStatus(d) && (knownProject(d.project) || d.state !== "working")) external.ultron = d;

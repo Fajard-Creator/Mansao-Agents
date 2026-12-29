@@ -416,6 +416,28 @@ async function mansion(T) {
   function scale(k) {
     zoom = T.MathUtils.clamp(k * zoom, 0.14, 1.45);
   }
+  Voz.mount({
+    rooms: () =>
+      [...$("rooms").options].filter((o) => o.value).map((o) => ({ value: o.value, name: o.textContent })),
+    history: () => journal,
+    act(want) {
+      touched = performance.now();
+      if (want.do === "room") {
+        $("rooms").value = want.room;
+        $("rooms").onchange({ target: $("rooms") });
+      } else if (want.do === "view") {
+        if (want.view !== "home" || view !== "home" || focus !== null || selected) $(want.view).click();
+      } else if (["follow", "status"].includes(want.do) && want.agent) showAgent(agentBy(want.agent));
+      else if (want.do === "zoom") scale(want.by > 0 ? 0.65 : 1.5);
+      else if (want.do === "light") {
+        if (want.night !== dark) $("light").click();
+      } else if (want.do === "tour") $("tour").click();
+      else if (want.do === "task") {
+        $("open").click();
+        $("command").value = want.text.slice(0, 1800);
+      } else if (want.do === "eyes") return false;
+    },
+  });
   $("minus").onclick = () => scale(1.2);
   $("plus").onclick = () => scale(0.8);
   canvas.onwheel = (e) => {

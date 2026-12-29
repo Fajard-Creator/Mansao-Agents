@@ -12,6 +12,8 @@ mkdir -p "$cache"
 team="$cache/equipe.json"
 field() { jq -r "$1 // empty" <<<"$input" 2>/dev/null; }
 now() { date -u +%FT%TZ; }
+# minúsculas e sem acento, em qualquer idioma do sistema
+plain() { python3 -c 'import sys,unicodedata as u;print("".join(c for c in u.normalize("NFD",sys.stdin.buffer.read().decode("utf-8","ignore").lower()) if not u.combining(c)))'; }
 
 exec 9>"$cache/lista.lock"
 flock -w 60 9 || exit 0
@@ -22,24 +24,27 @@ fi
 case ${1:-} in
   chamado)
     text=$(field '(.tool_input.description // "") + " " + (.tool_input.subagent_type // "") + " " + (.tool_input.prompt // "")[0:600]' |
-      tr '[:upper:]' '[:lower:]' | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null)
-    head=$(field '.tool_input.description // ""' | tr '[:upper:]' '[:lower:]' | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null)
+      plain)
+    head=$(field '.tool_input.description // ""' | plain)
     role=geral
     # A primeira função que combina com o título vence.
     while IFS='|' read -r id words; do
       if grep -qE "$words" <<<"$head"; then role=$id; break; fi
     done <<'R'
-arte|arte|grafic|visual|sprite|anima|design|cenario
-interface|interface|tela|menu|progress|hud|ux|ui
+arte|\barte|grafic|visual|sprite|\banima|design|cenario|paisag
+interface|interface|\btela|menu|progress|naveg|camera|\bhud\b|\bux\b|\bui\b
 combate|combate|golpe|moveset|batalha|luta|habilidade
 personagens|personage|elenco|heroi|cavaleiro|chefe
 dados|balance|dados|econom|planilha|numero
 testes|test|qa|valida
 revisao|revis|critic|review|audit
-arquitetura|arquitet|planta|plan|estrutura
+arquitetura|arquitet|\bplant|\bplan\b|estrutura
 pesquisa|pesquis|explor|busca|search|research|web|fetch|guide
 codigo|codig|code|program|implement|corrig|bug|fix|refator
 R
+    # O título decide primeiro. Caminhos de pasta não contam como assunto.
+    grep -qE 'kleos|cleus|clareza|mansao' <<<"$head" && text=$head
+    text=$(sed -E 's#[^ ]*/[^ ]*##g' <<<"$text")
     case "$text" in
       *kleos*|*cleus*|*"saint-seiya"*|*"saint seiya"*) project=kleos ;;
       *clareza*) project=clareza ;;

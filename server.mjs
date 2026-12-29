@@ -15,7 +15,7 @@ try{const args=job.runner.args.map(s=>s==='{task}'?job.task:s);child=spawn(job.r
 const server=http.createServer(async(req,res)=>{
 const file=req.url.split('?')[0];
 if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host))return send(res,403,{error:'Host não autorizado'});
-if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/mobile.js','/render.js','/rotina.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(file)){
+if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/mobile.js','/render.js','/rotina.js','/voz.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(file)){
  const type=file.endsWith('.css')?'text/css':'text/javascript';
  return send(res,200,fs.readFileSync(path.join(root,file.slice(1))),type+'; charset=utf-8')
 }
