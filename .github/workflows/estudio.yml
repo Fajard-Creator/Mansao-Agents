@@ -1,0 +1,17 @@
+name: Validar estúdio financeiro
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/estudio.cjs', '.github/workflows/estudio.yml']
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 &
+          CHROME="$(which google-chrome)" node tools/estudio.cjs
