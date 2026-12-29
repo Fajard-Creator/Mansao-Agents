@@ -400,6 +400,7 @@ function buildPlanner(T, routine, people, random = Math.random) {
   // "work" is the id of a work spot, or null when the person is free.
   function decide(v, work, dt) {
     if (work) {
+      v.leaving = false;
       if (v.dest === work || v.sit > 0) return;
       v.retry = (v.retry || 0) - dt;
       if (v.retry > 0) return;

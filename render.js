@@ -181,7 +181,7 @@ async function studio(T, renderer, world, cam, clock, night) {
   const frame = new T.WebGLRenderTarget(2, 2, {
     ...half,
     depthTexture: new T.DepthTexture(2, 2),
-    samples: !compactGPU && renderer.capabilities.isWebGL2 ? 4 : 0,
+    samples: 0,
   });
   const levels = (compactGPU ? [2, 4] : [2, 4, 8, 16, 32]).map(
     () => new T.WebGLRenderTarget(2, 2, { ...half, depthBuffer: false }),

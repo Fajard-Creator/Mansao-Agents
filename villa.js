@@ -222,12 +222,12 @@ async function mansion(T) {
         const previous = v.job;
         v.job = pick(room) || (previous?.startsWith("mesa:") ? previous : pick("mesa")) || null;
         if (previous === v.job && !fresh) continue;
-        if (v.job && booted) arrivals = room;
+        if (v.job && (!arrivals || a === JARVIS)) arrivals = v;
       }
       if (!fresh) continue;
       changed = true;
       active.push(v);
-      if (booted) {
+      if (booted || v.job) {
         Object.assign(v, { node: nodes.get("porta"), dest: "porta", path: [], sit: 0, leaving: false, stay: 0 });
         v.root.position.copy(v.node.p);
         v.fresh = true;
@@ -450,13 +450,16 @@ async function mansion(T) {
   const pointers = new Map();
   let drag = 0;
   canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId);
+    if (e.button === 2) e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch { return; }
     pointers.set(e.pointerId, e);
     drag = pointers.size > 1 || e.buttons === 2 ? 100 : 0;
   };
   canvas.onpointermove = (e) => {
     const last = pointers.get(e.pointerId);
     if (!last) return;
+    if (e.pointerType === "mouse" && !e.buttons) return cancelPointer(e);
+    touched = performance.now();
     let dx = e.clientX - last.clientX,
       dy = e.clientY - last.clientY;
     drag += Math.hypot(dx, dy);
@@ -479,10 +482,31 @@ async function mansion(T) {
     }
     pointers.set(e.pointerId, e);
   };
-  canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+  function cancelPointer(e) {
+    pointers.delete(e.pointerId);
+    drag = 100;
+  }
+  canvas.onlostpointercapture = canvas.onpointercancel = cancelPointer;
+  window.addEventListener("blur", () => { pointers.clear(); drag = 100; });
+  let lost = false;
+  canvas.addEventListener("webglcontextlost", e => {
+    e.preventDefault();
+    lost = true;
+    cancelAnimationFrame(frameRequest);
+    pointers.clear();
+    document.body.classList.remove("ready");
+    $("loading").textContent = "Recuperando gráficos da Mansão…";
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    quality = .55;
+    resize();
+    lost = false;
+    previous = 0;
+    frameRequest = requestAnimationFrame(frame);
+  });
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId);
-    if (drag > 5) return;
+    if (drag > 5 || e.button !== 0) return;
     const ray = new T.Raycaster();
     ray.setFromCamera(
       new T.Vector2(
@@ -527,13 +551,14 @@ async function mansion(T) {
     patience = 3,
     fastWindows = 0;
   function resize() {
+    if (!innerWidth || !innerHeight) return;
     cam.aspect = innerWidth / innerHeight;
     cam.updateProjectionMatrix();
     // Sharp by default: draws above the screen resolution, up to a sensible number of pixels.
     const pixels = innerWidth * innerHeight;
     const ratio = compactGPU
       ? Math.min(devicePixelRatio, 1.5, Math.sqrt(800000 / pixels))
-      : Math.min(Math.max(devicePixelRatio, 1.5), 2.5, Math.sqrt(7e6 / pixels));
+      : Math.min(Math.max(devicePixelRatio, 1.25), 2, Math.sqrt(3500000 / pixels));
     renderer.setPixelRatio(ratio * quality);
     renderer.setSize(innerWidth, innerHeight, false);
     fx.resize();
@@ -566,6 +591,7 @@ async function mansion(T) {
     meterStart = 0;
   };
   function frame(ms) {
+    if (lost) return;
     if (!$("fps").hidden) {
       if (!meterStart || ms - previous > 2500) {
         meterStart = ms;
@@ -592,7 +618,7 @@ async function mansion(T) {
           : fastWindows >= patience
             ? Math.min(1, quality + 0.1)
             : quality;
-      if (Math.abs(next - quality) > 0.01) {
+      if (!pointers.size && ms - touched > 800 && Math.abs(next - quality) > 0.01) {
         if (next < quality) patience = Math.min(60, patience * 2);
         quality = next;
         resize();
@@ -634,6 +660,22 @@ async function mansion(T) {
       // Newcomers appear at the door one by one.
       if (v.fresh && v.path.length && v.elapsed >= 0) v.fresh = false;
     }
+    const j = crew[JARVIS.slot];
+    if (demo) $("presence").hidden = true;
+    if (j.a && !demo) {
+      const s = agentStatus(JARVIS);
+      const label = $("presence");
+      const project = j.job?.split(":")[0];
+      const seated = j.dest === j.job && !j.path.length && j.sit > .97;
+      const title = s.state === "working"
+        ? "JARVIS · " + (j.job ? (seated ? "Na mesa · " : "A caminho · ") +
+          (project === "mesa" ? "Diretoria" : pName(project)) : "Aguardando mesa")
+        : s.state === "idle" && s.task ? "JARVIS · " + s.task : "";
+      if (label.textContent !== title || (title && label.hidden)) {
+        label.textContent = title;
+        label.hidden = !title;
+      }
+    }
     const ultron = commander,
       duty = agentStatus(ultron.a),
       called = working(),
@@ -647,9 +689,10 @@ async function mansion(T) {
       escort = true;
     }
     // New agents: show their room while they arrive, then go back to ULTRON.
-    if (arrivals) {
+    if (arrivals && (!arrivals.job || !arrivals.a)) arrivals = null;
+    if (arrivals && untouched) {
       if (untouched && (escort || guest || (!selected && focus === null))) {
-        choose(...{ kleos: [0, 0], clareza: [0, 2], mesa: [2, 0] }[arrivals]);
+        showAgent(arrivals.a);
         escort = false;
         guest = ms + 26000;
       }
@@ -704,7 +747,7 @@ async function mansion(T) {
                     -0.4 - (upright ? 0 : 0.75 * Math.sin(angle)),
                   )
                 : // On a phone the card covers the top, so he walks lower in the frame.
-                  new V(0, upright && follow === ultron ? 2.05 : 1.17, 0),
+                  new V(0, upright ? 2.05 : 1.17, 0),
             )
         : new V(center[0], center[2] + (focus === null ? 0 : 1.22), center[1]).add(pan);
     const radius = shot
@@ -775,9 +818,9 @@ async function mansion(T) {
     names({ far: !follow && !shot && focus === null, floor, focus, upper: upper.visible, under });
     fx.draw(yaw, elevation);
     document.body.classList.add("ready");
-    requestAnimationFrame(frame);
+    frameRequest = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  let frameRequest = requestAnimationFrame(frame);
 }
 mansion(window.THREE).catch((error) => {
   console.error(error);

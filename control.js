@@ -34,6 +34,7 @@ const GPT_CREW = [
   ["arte", "Direção de arte", "#81ccfa"],
   ["combate", "Combate", "#5386cd"],
   ["desempenho", "Desempenho", "#61d2c9"],
+  ["elementos", "Elementos", "#73c5ec"],
 ].map(([key,name,color],i)=>({id:"gpt-"+key, key, name, role:"Equipe JARVIS", provider:"GPT", slot:TEAM_LIMIT+1+i, color}));
 const TEAM_COLORS = [
   "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color, ...GPT_CREW.map(a=>a.color),
@@ -73,7 +74,7 @@ function setTeam(list) {
   const chief = remote.jarvis;
   for (const a of GPT_CREW) {
     const present = chief?.team?.includes(a.key);
-    if (!present && !AGENTS.includes(a)) continue;
+    if (!present && !chief?.roster?.includes(a.key) && !AGENTS.includes(a)) continue;
     remote[a.id] = present && chief.state === "working"
       ? { state:"working", project:chief.project }
       : { state:"idle", project:null };
@@ -495,6 +496,20 @@ function readTeam() {
     remote[a.id] = { state: live ? "working" : "idle", project: live ? x.project : null };
   }
 }
+let jarvisBusy = false;
+async function syncJarvis() {
+  if (jarvisBusy) return;
+  jarvisBusy = true;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/jarvis.json?t="+Math.floor(Date.now()/5000),{cache:"no-store",signal:AbortSignal.timeout(4500)});
+    if (r.ok) acceptJarvis(await r.json());
+  } catch {} finally {
+    jarvisBusy = false;
+    reconcile("jarvis");
+    readTeam();
+    render();
+  }
+}
 async function syncRemote() {
   await syncBridge();
   const read = async (file) => {
@@ -509,11 +524,11 @@ async function syncRemote() {
     return r.json();
   };
   // After a failed read, the last confirmed status stays, subject to the usual expiry.
-  const [boss, crew, past, gpt] = await Promise.allSettled([
+  const [boss, crew, past] = await Promise.allSettled([
     read("ultron"),
     read("equipe"),
     read("historico"),
-    read("jarvis"),
+    syncJarvis(),
   ]);
   if (past.status === "fulfilled") journal = readJournal(past.value?.entries);
   if (boss.status === "fulfilled") {
@@ -521,8 +536,14 @@ async function syncRemote() {
     if (validStatus(d) && (knownProject(d.project) || d.state !== "working")) external.ultron = d;
   }
   reconcile("ultron");
-  if (gpt.status === "fulfilled" && validStatus(gpt.value)) {
-    const d = gpt.value, stamp = Date.parse(d.updatedAt);
+  if (crew.status === "fulfilled") team = crew.value?.agents;
+  readTeam();
+  syncedTeam = true;
+  render();
+}
+function acceptJarvis(d) {
+  if (validStatus(d)) {
+    const stamp = Date.parse(d.updatedAt);
     if (Number.isFinite(stamp) && stamp <= Date.now() + 120000 &&
         stamp >= (Date.parse(external.jarvis?.updatedAt) || 0)) {
       external.jarvis = {
@@ -531,14 +552,11 @@ async function syncRemote() {
         task: typeof d.task === "string" ? d.task.slice(0, 100) : "",
         activity: activityOf(d), steps: stepsOf(d),
         team: Array.isArray(d.team) ? d.team.slice(0, GPT_CREW.length) : [],
+        roster: Array.isArray(d.roster) ? d.roster.slice(0, GPT_CREW.length) : [],
       };
     }
   }
-  reconcile("jarvis");
-  if (crew.status === "fulfilled") team = crew.value?.agents;
-  readTeam();
-  syncedTeam = true;
-  render();
+
 }
 // GitHub activity is news for the boards, never proof of a running model.
 const snapshots = new Map();
@@ -712,6 +730,15 @@ render();
 syncRemote();
 discover().finally(startPolling);
 setInterval(syncRemote, 15000);
+setInterval(() => { if (!document.hidden) syncJarvis(); }, 5000);
+$("presence").onclick = () => showAgent(JARVIS);
+let lastInput = -Infinity;
+const held = new Set();
+window.addEventListener("pointerdown", e => { held.add(e.pointerId); lastInput=performance.now(); },true);
+for (const name of ["pointerup","pointercancel","lostpointercapture"])
+  window.addEventListener(name,e=>{held.delete(e.pointerId);lastInput=performance.now()},true);
+window.addEventListener("blur",()=>held.clear());
+const interacting = () => held.size || performance.now()-lastInput<12000 || document.hidden || $("panel").open || demo;
 // An open page notices a new publication and reloads itself at the same address.
 const buildIn = (doc) =>
   doc.querySelector('meta[name="build"]')?.getAttribute("content");
@@ -727,7 +754,7 @@ async function checkBuild() {
     const next = buildIn(
       new DOMParser().parseFromString(await r.text(), "text/html"),
     );
-    if (!next || next === build) return;
+    if (!next || next === build || interacting()) return;
     // Never interrupt an open Central or a presentation. The next check retries.
     if (
       $("panel").open ||
@@ -738,11 +765,12 @@ async function checkBuild() {
     // An edge copy may still be old, so the same version is tried every 5 minutes.
     const last = JSON.parse(sessionStorage.getItem("ultron-reload") || "{}");
     if (last.build === next && Date.now() - last.at < 300000) return;
+    await fetch(location.href, { cache: "reload" });
+    if (interacting()) return;
     sessionStorage.setItem(
       "ultron-reload",
       JSON.stringify({ build: next, at: Date.now(), selected }),
     );
-    await fetch(location.href, { cache: "reload" });
     location.reload();
   } catch {
     // Offline or blocked storage: keep the current page.
@@ -751,7 +779,7 @@ async function checkBuild() {
 if (location.protocol.startsWith("http") && build) {
   setInterval(checkBuild, 30000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) checkBuild();
+    if (!document.hidden) { syncJarvis(); checkBuild(); }
   });
   try {
     // Keep following the same agent after an automatic reload.

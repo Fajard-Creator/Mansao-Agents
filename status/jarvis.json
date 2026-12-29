@@ -1,13 +1,17 @@
 {
   "state": "working",
   "project": "kleos",
-  "activity": "code",
-  "task": "Combate, cenários e desempenho da Ascensão",
+  "activity": "review",
+  "task": "Validar alterações do KLEOS e revisar afinidades",
   "team": [
-    "arte",
-    "combate",
-    "desempenho"
+    "elementos"
   ],
   "startedAt": "2026-12-29T10:17:11.731Z",
-  "updatedAt": "2026-12-29T10:17:11.731Z"
+  "roster": [
+    "arte",
+    "combate",
+    "desempenho",
+    "elementos"
+  ],
+  "updatedAt": "2026-12-29T10:19:24.301Z"
 }
