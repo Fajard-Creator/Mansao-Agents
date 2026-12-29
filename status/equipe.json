@@ -5,70 +5,70 @@
       "role": "arte",
       "state": "working",
       "project": "kleos",
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "updatedAt": "2026-12-29T13:12:34Z"
     },
     {
       "slot": 1,
       "role": "interface",
       "state": "working",
       "project": "kleos",
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "updatedAt": "2026-12-29T13:12:35Z"
     },
     {
       "slot": 2,
       "role": "engenharia",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-29T13:23:49Z"
     },
     {
       "slot": 3,
       "role": "personagens",
       "state": "working",
       "project": "kleos",
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "updatedAt": "2026-12-29T13:12:34Z"
     },
     {
       "slot": 4,
       "role": "arquitetura",
       "state": "working",
       "project": "kleos",
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "updatedAt": "2026-12-29T13:12:32Z"
     },
     {
       "slot": 5,
       "role": "revisao",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-29T13:23:49Z"
     },
     {
       "slot": 6,
-      "role": "pesquisa",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "role": "revisao",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-29T13:23:49Z"
     },
     {
       "slot": 7,
-      "role": "codigo",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "role": "engenharia",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-29T13:23:49Z"
     },
     {
       "slot": 8,
       "role": "dados",
       "state": "idle",
       "project": null,
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "updatedAt": "2026-12-29T09:10:19Z"
     },
     {
       "slot": 9,
       "role": "arte",
       "state": "idle",
       "project": null,
-      "updatedAt": "2026-12-29T13:12:43Z"
+      "updatedAt": "2026-12-29T09:27:57Z"
     }
   ]
 }
