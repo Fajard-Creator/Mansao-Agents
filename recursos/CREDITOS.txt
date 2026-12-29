@@ -8,3 +8,7 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - alterados: escala, si
 - geladeira_vitrine: Eric Chadwick / DGG, a partir de Sean Thomas. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CommercialRefrigerator
 - iate: angelo raffaele catalano. https://sketchfab.com/3d-models/motoryacht-35-0bdd7a0de7254426890bb5745bb7da6d
 - lancha_esportiva: angelo raffaele catalano (ZEFIRO). https://sketchfab.com/3d-models/zefiro-5c29921a556346f09684eadfbc51a91d
+
+Pessoas: Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, licenca MIT; clipes Mesh2Motion CC0. Texto completo em pessoas/LICENCAS.md.
+Globo: coordenadas de terra firme do Natural Earth (dominio publico). https://www.naturalearthdata.com/
+Codigo: three.js (MIT, ../THREE-LICENSE.txt) e bibliotecas de kit/kit.min.js (kit/KIT-LICENCAS.txt).

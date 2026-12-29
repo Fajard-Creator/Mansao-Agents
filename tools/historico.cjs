@@ -31,7 +31,7 @@ let served = { entries };
     // The panel does not need the 3D: a stub in place of the villa keeps this test light.
     const villa = fs.readFileSync(path.join(site, "villa.js"), "utf8"), wire = villa.slice(villa.indexOf("const author = (x)"), villa.indexOf("const names = Nomes.mount("));
     assert(wire.length > 200, "ligacao do villa.js nao encontrada");
-    await p.route(/\/(villa|render|interiors|android|materials|mobile|three\.min|addons)\.js/, (r) => r.fulfill({ contentType: "text/javascript", body: r.request().url().includes("/villa.js") ? wire + "\nwindow.record=record;window.recordOf=recordOf;document.getElementById('loading').remove();" : "" }));
+    await p.route(/\/((villa|three\.min|kit\.min)|(casa|recursos)\/.*)\.js/, (r) => r.fulfill({ contentType: "text/javascript", body: r.request().url().includes("/kit.min.js") ? "window.Kit = {};" : r.request().url().includes("/villa.js") ? wire + "\nwindow.record=record;window.recordOf=recordOf;document.getElementById('loading').remove();" : "" }));
     await p.goto("http://127.0.0.1:" + srv.address().port + "/");
     await p.waitForFunction(() => journal.length > 0);
     await p.click("#history");
@@ -40,7 +40,7 @@ let served = { entries };
     assert.equal(t.length, real.length + 3, "entradas validas"); assert(t[0].includes("Ultron") && t[0].includes("7,5/10") && t[0].includes("aprovado"));
     assert(t.some((x) => x.includes("9/10")) && t.some((x) => x.includes("aprovado com ajustes")));
     assert.equal(await p.evaluate(() => window.hacked), undefined); assert.equal(await p.locator("#journal img").count(), 0); assert(t.some((x) => x.includes("<img src=x")));
-    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll("#journal a")].map((a) => [a.href, a.rel])), [["https://github.com/a/b/pull/1", "noopener noreferrer"]]);
+    const links = await p.evaluate(() => [...document.querySelectorAll("#journal a")].map((a) => [a.href, a.rel])); assert(links.some((l) => l[0] === "https://github.com/a/b/pull/1")); assert(links.every((l) => /^https:\/\/(github\.com|fajard-creator\.github\.io)\//.test(l[0]) && l[1] === "noopener noreferrer"), JSON.stringify(links));
     console.log("ok  lista, nota e veredito; HTML e link perigosos viram texto ou somem");
     const loose = t.find((x) => x.includes("Sem nota")); assert(!/\/10/.test(loose), "nota invalida nao aparece");
     await p.click('.h-chip[data-who="Dados"]'); t = await text(); assert(t.length >= 1 && t.every((x) => x.startsWith("Dados"))); assert.equal(await p.evaluate(() => document.activeElement.dataset.who), "Dados", "foco continua na ficha");

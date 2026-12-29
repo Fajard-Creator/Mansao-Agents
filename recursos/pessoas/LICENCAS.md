@@ -10,7 +10,9 @@ Custo: R$ 0,00. Tudo aqui pode ser republicado em site público, inclusive comer
 | `lib/three.min.js`, `lib/addons.js` | autores do three.js | MIT | https://github.com/mrdoob/three.js |
 | `lib/meshopt_decoder.js` | Arseny Kapoulkine | MIT | https://github.com/zeux/meshoptimizer |
 
-Modificações sobre o Rocketbox: conversão para GLB, troca de cabeças entre corpos, recoloração das roupas, da pele e do cabelo, proporções do doutor e do capitão, logotipos das estampas apagados. Nenhum figurino usa logotipo, nome ou fantasia de personagem.
+Modificações sobre o Rocketbox: conversão para GLB, troca de cabeças entre corpos, recoloração das roupas, da pele e do cabelo, proporções do doutor, do capitão e do arqueiro, logotipos das estampas apagados. Nenhum figurino usa logotipo, nome ou fantasia de personagem.
+
+As reservas `arqueiro` (Male_Adult_11, barba de Male_Adult_04) e `general` (Female_Adult_09) vêm da mesma biblioteca Rocketbox, MIT. Os retratos em `retratos/` são imagens geradas destes modelos e seguem as mesmas licenças.
 
 **Obrigatório ao publicar:** manter o aviso abaixo no site ou no repositório.
 

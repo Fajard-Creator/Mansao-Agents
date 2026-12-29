@@ -1,4 +1,61 @@
 // Elliptical superellipse sections define rigid plates. Each joint keeps its own local pivot.
+// ULTRON, JARVIS and C3PO, built in code. drum, box and the like come from the small kit below.
+function robotKit(T) {
+  const world = new T.Group(),
+    V = T.Vector3,
+    pi = Math.PI,
+    boxes = new Map(),
+    tube = new T.CylinderGeometry(1, 1, 1, compactGPU ? 10 : 32),
+    ball = new T.SphereGeometry(1, compactGPU ? 10 : 20, compactGPU ? 7 : 16);
+  const group = (parent = world, x = 0, y = 0, z = 0) => {
+    const g = new T.Group();
+    parent.add(g);
+    g.position.set(x, y, z);
+    return g;
+  };
+  const obj = (g, m, x, y, z, parent = world) => {
+    const o = new T.Mesh(g, m);
+    parent.add(o);
+    o.position.set(x, y, z);
+    return o;
+  };
+  const drum = (x, y, z, r, h, m, p, depth = 1) => {
+    const o = obj(tube, m, x, y, z, p);
+    o.scale.set(r, h, r * depth);
+    return o;
+  };
+  const oval = (p, x, y, z, w, h, d, m) => {
+    const o = obj(ball, m, x, y, z, p);
+    o.scale.set(w, h, d);
+    return o;
+  };
+  const texture = (w, h, paint) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    paint(c.getContext("2d"), w, h);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    return t;
+  };
+  const mat = (color, roughness = 0.5, metalness = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness, metalness, ...more });
+  const neon = (color, k) => {
+    const m = new T.MeshStandardMaterial({ color: 0, roughness: 0.4, emissive: color, emissiveIntensity: k * 1.6 });
+    m.userData.neon = true;
+    return m;
+  };
+  const soft = (p, x, y, z, w, h, d, r, m) => {
+    const key = [w, h, d, r].join("/");
+    if (!boxes.has(key)) boxes.set(key, compactGPU ? new T.BoxGeometry(w, h, d) : new VillaKit.RoundedBoxGeometry(w, h, d, 3, r));
+    return obj(boxes.get(key), m, x, y, z, p);
+  };
+  const sweep = (p, points, r, m, closed = false) =>
+    obj(new T.TubeGeometry(new T.CatmullRomCurve3(points, closed), compactGPU ? Math.max(6, points.length) : Math.max(40, points.length * 3), r, compactGPU ? 4 : 8, closed), m, 0, 0, 0, p);
+  return {
+    lib: { T, V, pi, world, group, obj, drum, oval, shadow() {}, texture },
+    design: { mat, soft, neon, sweep, brass: mat(0x6a6d76, 0.25, 0.89), steel: mat(0x63666e, 0.32, 0.72), black: mat(0x1d1e23, 0.43) },
+  };
+}
 function buildCrew(lib, design) {
   const { T, V, pi, group, obj, drum, oval, shadow, texture } = lib;
   const { mat, soft, brass, steel, black, neon, sweep } = design;
@@ -78,7 +135,7 @@ function buildCrew(lib, design) {
         m.removeFromParent();
         return g;
       });
-      p.add(new T.Mesh(VillaKit.mergeGeometries(geos), material));
+      p.add(new T.Mesh(VillaKit.BufferGeometryUtils.mergeGeometries(geos), material));
     }
   }
   // Front surface of a stack of superellipse sections, used to lay the face on the helmet.
@@ -597,7 +654,7 @@ function buildCrew(lib, design) {
       });
       v.root.removeFromParent();
       return [...parts].map(([material, geos]) => {
-        const m = new T.InstancedMesh(VillaKit.mergeGeometries(geos), material, 2);
+        const m = new T.InstancedMesh(VillaKit.BufferGeometryUtils.mergeGeometries(geos), material, 2);
         m.frustumCulled = false;
         design.cellarLive.add(m);
         return m;
@@ -692,32 +749,6 @@ function buildCrew(lib, design) {
       },
     };
   }
-  // ULTRON's own place at the command table.
-  const place = group(design.fittings, 0, 0, ULTRON_SEAT - 1.93);
-  drum(0, 0.03, 1.98, 0.31, 0.045, steel, place);
-  drum(0, 0.26, 1.98, 0.045, 0.44, alloy, place);
-  soft(place, 0, 0.5, 1.96, 0.56, 0.085, 0.52, 0.035, black);
-  soft(place, 0, 0.549, 1.96, 0.5, 0.022, 0.46, 0.01, mat(0x8e1626, 0.7));
-  soft(place, 0, 0.72, 2.27, 0.07, 0.4, 0.035, 0.012, alloy);
-  soft(place, 0, 1.0, 2.29, 0.5, 0.44, 0.05, 0.022, black);
-  soft(place, 0, 0.885, 1.42, 1.16, 0.034, 0.4, 0.015, steel);
-  soft(place, 0, 0.88, 1.622, 1.1, 0.012, 0.008, 0.003, neon(0xff0d14, 2.4));
-  soft(place, 0, 0.914, 1.45, 0.72, 0.022, 0.21, 0.009, black);
-  for (let n = 0; n < 4; n++)
-    for (let col = -6; col <= 6; col++)
-      soft(
-        place,
-        col * 0.051,
-        0.93,
-        1.375 + n * 0.05,
-        0.043,
-        0.012,
-        0.041,
-        0.004,
-        n === 1 && col % 4 === 0 ? neon(0xff0d14, 1.6) : steel,
-      );
-  commander.desk = workDesk({ T, group, world: place });
-
   // C3PO is a golden protocol droid in the film mould: domed helmet head,
   // round photoreceptor eyes, a grille mouth, exposed abdomen wiring and
   // plated, jointed limbs (one shin silver, as in the films). It keeps the
@@ -915,8 +946,9 @@ function buildCrew(lib, design) {
       return { s, hip, knee, foot, arm, elbow, hand };
     });
   }
-  // Bodies wait unseen until an agent is created. Ten different people.
+  // Only JARVIS and C3PO. The people come from pessoas.js.
   return Array.from({ length: TEAM_COLORS.length }, (_, i) => {
+    if (i !== JARVIS.slot && i !== C3PO.slot) return null;
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
@@ -1175,217 +1207,6 @@ function gait(v, t, dt, step, dest) {
   }
 }
 
-// Two holographic panels at ULTRON's place. The left one shows the task and its
-// steps, the right one a live view for the kind of work in progress.
-function workDesk({ T, world, group }) {
-  const panel = (x, w, h, yaw) => {
-    const c = document.createElement("canvas");
-    c.width = 640;
-    c.height = Math.round((640 * h) / w);
-    const map = new T.CanvasTexture(c);
-    map.colorSpace = T.SRGBColorSpace;
-    const holder = group(world, x, 1.62, 1.12);
-    holder.rotation.y = yaw;
-    const mesh = new T.Mesh(
-      new T.PlaneGeometry(w, h),
-      new T.MeshBasicMaterial({
-        map,
-        color: new T.Color(1.55, 1.55, 1.55),
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        side: T.DoubleSide,
-      }),
-    );
-    mesh.renderOrder = 5;
-    holder.add(mesh);
-    holder.visible = false;
-    return { holder, mesh, map, ctx: c.getContext("2d"), W: c.width, H: c.height };
-  };
-  return { task: panel(-1.02, 1.3, 0.86, 0.42), live: panel(1.02, 1.3, 0.86, -0.42), next: 0 };
-}
-function drawDesk(desk, duty, t) {
-  const kind = activityOf(duty),
-    ember = "#ff3448",
-    pale = "#ffe9ea";
-  const frame = ({ ctx: c, W, H }, title) => {
-    c.clearRect(0, 0, W, H);
-    c.fillStyle = "#14060ae8";
-    c.fillRect(0, 0, W, H);
-    c.strokeStyle = ember;
-    c.lineWidth = 5;
-    c.strokeRect(3, 3, W - 6, H - 6);
-    c.fillStyle = ember;
-    c.font = "bold 27px Segoe UI, sans-serif";
-    c.fillText(title, 28, 48);
-    c.fillRect(28, 64, W - 56, 2);
-  };
-  const lines = (c, text, x, y, width, gap, max) => {
-    let row = "",
-      count = 0;
-    for (const word of text.split(/\s+/)) {
-      if (row && c.measureText(row + " " + word).width > width) {
-        if (++count === max) {
-          c.fillText(row + "…", x, y);
-          return y + gap;
-        }
-        c.fillText(row, x, y);
-        y += gap;
-        row = word;
-      } else row = row ? row + " " + word : word;
-    }
-    c.fillText(row, x, y);
-    return y + gap;
-  };
-  {
-    const p = desk.task,
-      c = p.ctx,
-      steps = stepsOf(duty);
-    frame(p, "ULTRON · " + pName(duty.project).toUpperCase());
-    c.fillStyle = pale;
-    c.font = "600 31px Segoe UI, sans-serif";
-    let y = lines(c, (duty.task || "Tarefa em andamento").slice(0, 160), 28, 108, p.W - 56, 38, 3) + 8;
-    const current = steps.findIndex((s) => !s.done);
-    c.font = "24px Segoe UI, sans-serif";
-    steps.forEach((s, i) => {
-      if (y > p.H - 48) return;
-      c.fillStyle = s.done || i === current ? ember : "#a88a90";
-      c.strokeStyle = c.fillStyle;
-      c.lineWidth = 3;
-      c.beginPath();
-      c.arc(40, y - 8, 9, 0, 7);
-      if (s.done) c.fill();
-      else c.stroke();
-      if (i === current) {
-        c.beginPath();
-        c.arc(40, y - 8, 14, t * 4, t * 4 + 4);
-        c.stroke();
-      }
-      c.fillStyle = s.done || i === current ? pale : "#a88a90";
-      c.fillText(s.t, 66, y);
-      y += 35;
-    });
-    if (steps.length) {
-      const part = steps.filter((s) => s.done).length / steps.length;
-      c.fillStyle = "#ffffff26";
-      c.fillRect(28, p.H - 26, p.W - 56, 7);
-      c.fillStyle = ember;
-      c.fillRect(28, p.H - 26, (p.W - 56) * part, 7);
-    }
-  }
-  const p = desk.live,
-    { ctx: c, W, H } = p;
-  frame(p, ACTIVITIES[kind].toUpperCase());
-  const noise = (n) => Math.abs(Math.sin(n * 91.7) * 437.5) % 1;
-  if (kind === "code") {
-    // Lines of code scroll while the last one is being typed.
-    const top = Math.floor(t * 0.9),
-      typed = (t * 0.9) % 1;
-    for (let r = 0; r < 9; r++) {
-      const n = top + r,
-        last = r === 8;
-      let x = 78 + 30 * Math.floor(noise(n) * 4);
-      c.fillStyle = "#8a6069";
-      c.font = "19px Consolas, monospace";
-      c.fillText(String(n + 1), 28, 107 + r * 35);
-      let room = (last ? typed : 1) * 420;
-      for (let k = 0; k < 4 && room > 0; k++) {
-        const w = Math.min(room, 36 + noise(n * 7 + k) * 105);
-        c.fillStyle = [pale, ember, "#c9ced8", "#b9606c"][Math.floor(noise(n + k * 3) * 4)];
-        c.fillRect(x, 93 + r * 35, w, 13);
-        x += w + 12;
-        room -= w + 12;
-      }
-      if (last && Math.sin(t * 9) > 0) {
-        c.fillStyle = pale;
-        c.fillRect(x, 88 + r * 35, 10, 23);
-      }
-    }
-  } else if (kind === "review") {
-    // Cards of evidence inspected one at a time by a moving lens.
-    const at = Math.floor(t / 1.6) % 6;
-    for (let k = 0; k < 6; k++) {
-      const x = 30 + (k % 3) * 196,
-        y = 88 + Math.floor(k / 3) * 156;
-      c.fillStyle = k === at ? "#ff344844" : "#ffffff12";
-      c.fillRect(x, y, 182, 142);
-      for (let b = 0; b < 6; b++) {
-        c.fillStyle = k === at ? ember : "#a85562";
-        const h = 14 + noise(k * 11 + b) * 78;
-        c.fillRect(x + 16 + b * 26, y + 122 - h, 17, h);
-      }
-    }
-    c.strokeStyle = pale;
-    c.lineWidth = 6;
-    c.beginPath();
-    const X = 121 + (at % 3) * 196 + 24 * Math.sin(t * 3),
-      Y = 155 + Math.floor(at / 3) * 156 + 14 * Math.cos(t * 3);
-    c.arc(X, Y, 40, 0, 7);
-    c.moveTo(X + 29, Y + 29);
-    c.lineTo(X + 58, Y + 58);
-    c.stroke();
-  } else if (kind === "test") {
-    // Checks light up in sequence and start again.
-    const lit = Math.floor(t * 5) % 60;
-    for (let k = 0; k < 48; k++) {
-      const x = 46 + (k % 8) * 72,
-        y = 102 + Math.floor(k / 8) * 49;
-      c.fillStyle = k < lit ? ember : "#ffffff1c";
-      c.fillRect(x, y, 46, 32);
-      if (k === lit) {
-        c.strokeStyle = pale;
-        c.lineWidth = 4;
-        c.strokeRect(x - 3, y - 3, 52, 38);
-      }
-    }
-  } else if (kind === "art") {
-    // The helmet is drawn line by line.
-    const strokes = [
-      [[-88, 60], [-100, -40], [-80, -110], [-30, -140], [30, -140], [80, -110], [100, -40], [88, 60], [45, 130], [-45, 130], [-88, 60]],
-      [[-104, -10], [-122, -40], [-128, -185], [-100, -80]],
-      [[104, -10], [122, -40], [128, -185], [100, -80]],
-      [[-82, -42], [-16, -4], [-28, 16], [-74, -14], [-82, -42]],
-      [[82, -42], [16, -4], [28, 16], [74, -14], [82, -42]],
-      [[-76, 34], [-50, 62], [-34, 48], [-17, 72], [0, 54], [17, 72], [34, 48], [50, 62], [76, 34], [48, 92], [30, 82], [12, 104], [-12, 104], [-30, 82], [-48, 92], [-76, 34]],
-    ];
-    let left = (t * 9) % 62;
-    c.strokeStyle = ember;
-    c.lineWidth = 6;
-    c.lineJoin = "round";
-    for (const line of strokes) {
-      if (left <= 0) break;
-      c.beginPath();
-      line.slice(0, Math.ceil(left) + 1).forEach(([x, y]) => c.lineTo(W / 2 + x, 262 + y * 0.95));
-      c.stroke();
-      left -= line.length;
-    }
-  } else {
-    // Commits travel along the branch.
-    c.strokeStyle = "#a85562";
-    c.lineWidth = 6;
-    c.beginPath();
-    c.moveTo(50, 285);
-    c.lineTo(W - 50, 285);
-    c.moveTo(130, 285);
-    c.bezierCurveTo(210, 285, 190, 165, 270, 165);
-    c.lineTo(400, 165);
-    c.bezierCurveTo(480, 165, 460, 285, 540, 285);
-    c.stroke();
-    c.fillStyle = ember;
-    for (const [x, y] of [[80, 285], [280, 165], [390, 165], [555, 285]]) {
-      c.beginPath();
-      c.arc(x, y, 15, 0, 7);
-      c.fill();
-    }
-    const u = (t * 0.5) % 1;
-    c.fillStyle = pale;
-    c.beginPath();
-    c.arc(60 + u * 520, u < 0.2 || u > 0.92 ? 285 : 165, 10, 0, 7);
-    c.fill();
-  }
-  desk.task.map.needsUpdate = desk.live.map.needsUpdate = true;
-}
-
 // One solution for both arms and legs: put the wrist in front of the shoulder.
 // "reach" is ahead of the hip and "height" above the ground, both in body units.
 function armTo(v, limb, reach, height, amount, bend = 0.1) {
@@ -1423,279 +1244,4 @@ function sitDown(v, height, amount) {
     knee.rotation.x = bend;
     foot.rotation.x = -hip.rotation.x - bend;
   }
-}
-// Moves somebody along the plan, onto the seat and off it again.
-function live(v, spots, work, t, dt) {
-  const { root } = v,
-    s = spots.get(v.dest),
-    before = root.position.clone();
-  let turn = follow(v, dt);
-  const there = !v.path.length;
-  if (there && s) {
-    const stay = s.seat && !v.leaving && (!work || work === v.dest);
-    v.sit = Math.max(0, Math.min(1, v.sit + (stay ? dt : -dt) / 1.3));
-    if (s.seat) root.position.lerpVectors(s.at, s.seat, v.sit * v.sit * (3 - 2 * v.sit));
-    turn = s.yaw + (s.seat || s.act ? 0 : 0.24 * Math.sin(t * 0.5 + v.i));
-  }
-  const step = v.lifting || (there && v.sit) ? 0 : before.distanceTo(root.position);
-  if (turn !== null) {
-    const gap = Math.atan2(Math.sin(turn - root.rotation.y), Math.cos(turn - root.rotation.y));
-    root.rotation.y += gap * (1 - Math.exp(-dt * 10));
-  }
-  return { spot: there ? s : null, step };
-}
-// Everyday poses of the team, at work and at rest.
-function daily(v, spots, work, t, dt) {
-  const { spot, step } = live(v, spots, work, t, dt);
-  const act = spot?.act,
-    run = act === "run";
-  if (spot?.lift) v.root.position.y = spot.lift;
-  gait(v, t, dt, run ? dt * 2.5 : step, "idle");
-  const at = spot && (!spot.seat || v.sit > 0.98) ? 1 : 0;
-  v.busy = (v.busy || 0) + (at - (v.busy || 0)) * (1 - Math.exp(-dt * 5));
-  const s = v.sit * v.sit * (3 - 2 * v.sit),
-    busy = act || spot?.seat ? v.busy : 0;
-  for (const [id, g] of Object.entries(v.props)) g.visible = busy > 0.3 && id.replace("2", "") === act;
-  if (s) {
-    sitDown(v, spot.h, s);
-    v.spine.rotation.x += ((act === "type" ? 0.1 : -0.06) - v.spine.rotation.x) * s;
-  }
-  if (!busy || run) return;
-  const { head, spine, limbs, i } = v,
-    q = t + i * 1.7,
-    hip = v.body.position.y;
-  const wave = (speed, k = 0) => Math.sin(q * speed + k);
-  for (const limb of limbs) {
-    const k = limb.s,
-      right = k === 1;
-    if (act === "type") {
-      armTo(v, limb, 0.37 + 0.02 * wave(2.3, k), 0.772 + 0.022 * wave(9, k * 2), busy);
-    } else if (act === "talk") {
-      const speak = Math.max(0, wave(0.35)) * (right ? 1 : 0.4);
-      armTo(v, limb, 0.4 + 0.05 * wave(2.1, k), 0.79 + speak * (0.24 + 0.07 * wave(3.1)), busy);
-    } else if (act === "cup" && right) {
-      const sip = Math.pow(Math.max(0, wave(0.55)), 3);
-      armTo(v, limb, 0.36 - 0.13 * sip, hip + 0.2 + 0.36 * sip, busy, 0.1 + 0.25 * sip);
-      limb.hand.rotation.z *= 1 - busy;
-      limb.hand.rotation.x += (0.5 * sip - limb.arm.rotation.x - limb.elbow.rotation.x - spine.rotation.x - limb.hand.rotation.x) * busy;
-    } else if (act === "read") armTo(v, limb, 0.35, hip + 0.29, busy, -0.02);
-    else if (act === "arcade") armTo(v, limb, 0.39 + 0.02 * wave(7, k), 0.985 + 0.012 * wave(13, k * 2), busy);
-    else if (act === "cook")
-      armTo(v, limb, (right ? 0.44 : 0.36) + (right ? 0.05 * wave(4) : 0), right ? 1.24 + 0.02 * wave(4, 1.6) : 1.05, busy);
-    else if (act === "sea") armTo(v, limb, 0.36, 1.13, busy, 0.16);
-    else if (act === "play") {
-      if (right) {
-        armTo(v, limb, 0.34, 1.12, busy, 0.1);
-        limb.hand.rotation.z *= 1 - busy;
-        limb.hand.rotation.x += (-limb.arm.rotation.x - limb.elbow.rotation.x - spine.rotation.x - limb.hand.rotation.x) * busy;
-      }
-    } else if (act === "lift") {
-      const curl = 0.5 + 0.5 * wave(2.2, right ? 0 : Math.PI);
-      limb.arm.rotation.x += (-0.1 - limb.arm.rotation.x) * busy;
-      limb.elbow.rotation.x += (-0.25 - 1.75 * curl - limb.elbow.rotation.x) * busy;
-    } else if (spot?.seat) armTo(v, limb, 0.31, hip + 0.15, busy, 0.04);
-  }
-  if (act === "read" || act === "type" || act === "cook")
-    head.rotation.x += ((act === "read" ? 0.36 : 0.12) - head.rotation.x) * busy;
-}
-
-// ULTRON works seated at the command table. "goal" is true while a task is running.
-function command(v, spots, t, dt, goal, duty) {
-  const { desk } = v;
-  // The panels open once ULTRON is seated and close before the chair is left.
-  const open = Math.max(0, v.sit * 4 - 3);
-  for (const p of [desk.task, desk.live]) {
-    p.holder.visible = open > 0.01;
-    p.holder.scale.set(1, Math.max(0.02, open), 1);
-    p.holder.position.y = 1.62 + 0.012 * Math.sin(t * 1.1 + p.holder.position.x);
-    p.mesh.material.opacity = 0.94 * open;
-  }
-  if (goal) v.duty = duty;
-  if (open > 0.01 && t > desk.next) {
-    desk.next = t + (compactGPU ? 0.25 : 0.1);
-    drawDesk(desk, v.duty, t);
-  }
-  const { root, body, spine, head, limbs } = v;
-  const ease = (x) => x * x * (3 - 2 * x);
-  const { spot, step } = live(v, spots, goal ? "desk" : null, t, dt);
-  gait(v, t, dt, step / root.scale.x, "idle");
-  if (spot?.act === "bench")
-    for (const limb of limbs)
-      armTo(v, limb, 0.42 + 0.04 * Math.sin(3 * t + limb.s), 0.83 + 0.02 * Math.sin(8 * t + 2 * limb.s), 1);
-  const s = ease(v.sit);
-  if (!s) return;
-  const mix = (a, b) => a + (b - a) * s;
-  body.position.x *= 1 - s;
-  body.position.y = mix(body.position.y, 0.552);
-  spine.rotation.x = mix(spine.rotation.x, 0.1 + 0.014 * Math.sin(1.7 * t));
-  spine.rotation.y *= 1 - 0.8 * s;
-  head.rotation.x = mix(head.rotation.x, 0.09 + 0.03 * Math.sin(0.9 * t));
-  // Typing suits code. Other work is mostly done by hand on the live panel.
-  const kind = activityOf(v.duty),
-    beat = (t % 7) / 7,
-    span = kind === "code" ? 0.24 : 0.68;
-  const swipe =
-    beat < span ? Math.min(1, 6 * beat, 6 * (span - beat)) * s : 0;
-  const glance = Math.sin(0.43 * t);
-  head.rotation.y = mix(
-    head.rotation.y,
-    (swipe ? 0 : 0.3 * glance) - 0.5 * ease(swipe),
-  );
-  head.rotation.x -= 0.16 * ease(swipe);
-  for (const limb of limbs) {
-    const { s: k, hip, knee, foot, arm, elbow, hand } = limb;
-    // Same two-bone leg solution as the walk, with the foot ahead of the hip.
-    const forward = mix(0.036 * k, 0.43),
-      drop = body.position.y - 0.099;
-    const bend = 2 * Math.acos(Math.min(1, Math.hypot(forward, drop) / 0.898));
-    hip.rotation.x = -Math.atan2(forward, drop) - bend / 2;
-    knee.rotation.x = bend;
-    foot.rotation.x = -hip.rotation.x - bend;
-    // Wrists hover above the keyboard and alternate while typing.
-    const tap = 0.5 + 0.5 * Math.sin(9 * t + k * 2);
-    const reach =
-      0.335 + 0.018 * Math.sin(2.3 * t + k) - Math.sin(spine.rotation.x) * 0.396;
-    const down = 0.552 + 0.095 + 0.396 - (0.822 + 0.024 * tap);
-    const flex = Math.acos(
-      Math.max(
-        -1,
-        Math.min(
-          1,
-          (reach ** 2 + down ** 2 - 0.312 ** 2 - 0.279 ** 2) /
-            (2 * 0.312 * 0.279),
-        ),
-      ),
-    );
-    const shoulder =
-      -Math.atan2(reach, down) +
-      Math.atan2(0.279 * Math.sin(flex), 0.312 + 0.279 * Math.cos(flex)) -
-      spine.rotation.x;
-    arm.rotation.x = mix(arm.rotation.x, shoulder);
-    arm.rotation.z = mix(arm.rotation.z, -0.1 * k);
-    elbow.rotation.x = mix(elbow.rotation.x, -flex);
-    hand.rotation.x = mix(
-      hand.rotation.x,
-      -Math.PI / 2 - shoulder + flex - spine.rotation.x + 0.1,
-    );
-    hand.rotation.z = mix(hand.rotation.z, -k * 1.37);
-    // The model faces the table, so its left arm is the one beside the live panel.
-    if (k === -1 && swipe) {
-      const e = ease(swipe),
-        to = (part, axis, value) =>
-          (part.rotation[axis] += (value - part.rotation[axis]) * e);
-      to(arm, "x", -1.24 + 0.09 * Math.sin(3.1 * t));
-      to(arm, "z", -0.46 + 0.2 * Math.sin(2.2 * t));
-      to(elbow, "x", -0.5 + 0.14 * Math.sin(3.1 * t));
-      to(hand, "x", -0.2);
-      to(hand, "z", 0);
-    }
-  }
-}
-
-// Workshop life: the arms tune the armour while ULTRON waits, and the board lists
-// the latest public deliveries read from GitHub.
-function workshop({ arms, board, boardMap }, t, present) {
-  for (const { s, turn, lower, upper, wrist } of arms) {
-    const q = t * 0.7 + s * 1.3;
-    const ease = 0.03;
-    const go = (part, axis, value) =>
-      (part.rotation[axis] += (value - part.rotation[axis]) * ease);
-    go(turn, "y", present ? -s * (1.1 + 0.16 * Math.sin(q)) : -s * 0.35);
-    go(lower, "x", present ? 0.3 + 0.1 * Math.sin(q * 1.3) : -0.25);
-    go(upper, "x", present ? 1.2 + 0.18 * Math.sin(q * 0.9 + 1) : 2.2);
-    go(wrist, "x", present ? 0.7 + 0.3 * Math.sin(q * 1.7) : 0.6);
-  }
-  if (t < (board.next || 0)) return;
-  board.next = t + 2;
-  const items = PROJECTS.flatMap((p) =>
-    (snapshots.get(p.id) || []).map((e) => ({ ...e, project: p.name })),
-  )
-    .sort((a, b) => b.time - a.time)
-    .slice(0, 6);
-  const key = items.map((e) => e.key).join() + (demo ? "demo" : "");
-  if (key === board.key) return;
-  board.key = key;
-  const c = board.getContext("2d"),
-    k = board.width / 1280,
-    H = 819;
-  c.setTransform(k, 0, 0, k, 0, 0);
-  c.fillStyle = "#0d0a0f";
-  c.fillRect(0, 0, 1280, H + 1);
-  c.fillStyle = "#ff3448";
-  c.font = "bold 50px Segoe UI, sans-serif";
-  c.fillText("ENTREGAS", 48, 82);
-  c.font = "26px Segoe UI, sans-serif";
-  c.fillStyle = "#a88a90";
-  c.textAlign = "right";
-  c.fillText("GitHub · mais recentes", 1232, 78);
-  c.textAlign = "left";
-  c.fillStyle = "#ff3448";
-  c.fillRect(48, 108, 1184, 4);
-  if (!items.length) {
-    c.fillStyle = "#ffe9ea";
-    c.font = "34px Segoe UI, sans-serif";
-    c.fillText("Aguardando a leitura do GitHub", 48, 190);
-  }
-  const fit = (text, width) => {
-    if (c.measureText(text).width <= width) return text;
-    while (text && c.measureText(text + "…").width > width) text = text.slice(0, -1);
-    return text + "…";
-  };
-  items.forEach((e, n) => {
-    const y = 172 + n * 110;
-    c.fillStyle = n ? "#ffffff0a" : "#ff344826";
-    c.fillRect(48, y - 44, 1184, 98);
-    c.fillStyle = "#ff3448";
-    c.fillRect(48, y - 44, 7, 98);
-    c.font = "bold 25px Segoe UI, sans-serif";
-    c.fillText(fit(e.project + "  ·  " + e.kind, 760), 78, y - 6);
-    c.fillStyle = "#a88a90";
-    c.font = "24px Segoe UI, sans-serif";
-    c.textAlign = "right";
-    c.fillText(
-      new Date(e.time).toLocaleString("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      1212,
-      y - 6,
-    );
-    c.textAlign = "left";
-    c.fillStyle = "#ffe9ea";
-    c.font = "32px Segoe UI, sans-serif";
-    c.fillText(fit(e.message, 1120), 78, y + 34);
-  });
-  boardMap.needsUpdate = true;
-}
-
-// Render portraits with the same materials and facial geometry as the live rig.
-function portraits(T, renderer, world, crew) {
-  const scene = new T.Scene(),
-    cam = new T.PerspectiveCamera(31, 1, 0.02, 3);
-  scene.environment = world.environment;
-  const key = new T.DirectionalLight(0xffe4d4, 1.72),
-    rim = new T.DirectionalLight(0x9dcbff, 3);
-  key.position.set(2, 4, 1);
-  rim.position.set(-2, 3, -3);
-  scene.add(key, rim, new T.HemisphereLight(0xbddaff, 0x987556, 0.5));
-  renderer.setSize(128, 128, false);
-  cam.position.set(-0.235, 1.837, 0.712);
-  cam.lookAt(0, 1.746, 0);
-  for (const v of crew) {
-    const boss = v.boss,
-      clone = v.body.clone();
-    scene.background = new T.Color(boss ? v.a.color : TEAM_COLORS[v.i]).multiplyScalar(0.081);
-    scene.add(clone);
-    // ULTRON's fins need a wider frame.
-    cam.fov = boss ? 41 : 31;
-    cam.updateProjectionMatrix();
-    cam.lookAt(0, boss ? 1.83 : 1.746, 0);
-    renderer.render(scene, cam);
-    v.portrait = renderer.domElement.toDataURL();
-    if (boss) v.a.portrait = v.portrait;
-    scene.remove(clone);
-  }
-  render();
 }

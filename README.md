@@ -29,13 +29,16 @@ Clique em **Histórico** para ver o que cada agente entregou, onde o projeto ava
 
 ## A casa
 
-Inspirada na casa de Malibu do Homem de Ferro e na arquitetura de John Lautner, sem copiar uma planta oficial, que não existe. O Comando fica no centro, com 12 m de diâmetro, e o elevador de vidro liga os três níveis.
+Inspirada na casa de Malibu do Homem de Ferro e na arquitetura de John Lautner, sem copiar uma planta oficial, que não existe. O Comando fica no centro, com o planeta holográfico no vão que atravessa os andares. O elevador de vidro, as rampas e as escadas ligam os seis níveis, e a equipe entra pela porta da frente.
 
 | Nível | Ambientes |
 | --- | --- |
-| Superior | Diretoria com dez lugares, suíte master, dois quartos, dois banheiros e galeria com vista para o Comando |
-| Térreo | Comando, KLEOS com dez mesas, Clareza com quatro, sala, jantar, cozinha, terraço com lareira, jogos, academia e entrada |
-| Subsolo | Arsenal do Ultron: doze armaduras, anel de montagem, bancada, painel de entregas e dois carros esportivos |
+| Cobertura | Sala de Jogos, Bar do Poente, Observatório, Mirante e Horta, Spa, Base de Drones, Pórtico do Céu e dois quartos |
+| 3º andar | Suíte Master, seis quartos (um deles do Doutor), Sala Íntima, Copa Íntima, Lavanderia e Rouparia |
+| 2º andar | Sala de Estar, Cozinha, Sala de Jantar, Cinema, Academia, Jardim Interno, despensas e Terraço do Fogo |
+| 1º andar | Diretoria, Escritório Executivo, Sala de Avaliação, Estúdio, Gravação, Laboratório do Doutor, Ateliê do C3PO e Quarto do JARVIS |
+| Térreo | Comando, KLEOS, Clareza, Projetos Futuros, Núcleo de Servidores, Sala do Mar, Copa do Café, Entrada e Terraço do Mar |
+| Subsolo | Arsenal com as armaduras, Câmara do Ultron, Oficina, Garagem, Núcleo de Energia, Câmara de Ensaios e Plataforma de Voo |
 
 ## Equipe
 
@@ -79,26 +82,22 @@ A página usa WebGL 2 e uma cópia local do Three.js 0.160.0, com licença em `T
 
 - Em **Demonstração**, nove agentes simulados chegam, trabalham no KLEOS, fazem reunião na Diretoria e depois descansam. Dura cerca de 114 segundos. Ao sair, a equipe real volta.
 - Clique em um agente para acompanhá-lo e em **Mansão** para retornar. Arraste a cena para girar. Use a roda do mouse ou o gesto de pinça para aproximar.
-- **Planta** mostra a casa de cima, e cada novo clique troca de andar. **Fachada** mostra a casa com as coberturas. **Arsenal** desce ao subsolo. Clique no piso ou use **Visitar sala** para enquadrar um dos 15 ambientes. Arraste com Shift, com o botão direito ou com dois dedos para deslocar o foco dentro da casa. **Comando** aproxima a mesa holográfica. Toque no robô central para abrir a central.
+- **Planta** abre um andar visto de cima, e o seletor lateral troca de andar. **Fachada** mostra a casa por fora. **Arsenal** desce ao subsolo. Clique no piso ou use **Visitar sala** para enquadrar um ambiente. **Andar** (tecla C) percorre a casa em primeira pessoa, e **Ver pelos olhos**, no detalhe de um agente, mostra o que ele vê. Arraste com Shift, com o botão direito ou com dois dedos para deslocar o foco dentro da casa. **Comando** aproxima a mesa holográfica. Toque no robô central para abrir a central.
 - O botão de iluminação alterna entre entardecer e noite. O alto-falante ativa som ambiente sintetizado.
 - **Central** contém comandos, fila local e atividade dos repositórios. Antes de compartilhar a tela, entre em demonstração para ocultar as tarefas. A seleção do agente e o conteúdo do detalhe são limpos nas duas formas de saída. A sincronização continua em segundo plano.
 
 ## Desenvolvimento
 
-`rotina.js` define os andares, os caminhos, os lugares de descanso e quem vai para onde. `villa.js` controla a equipe em cena e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O cenário costeiro combina uma falésia contínua, ondas procedurais e vegetação em profundidade. Os pisos do Comando e do Arsenal refletem o edifício em tempo real nos computadores. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
+A planta está em `casa/planta.json`; `casa/planta.js` a lê e `casa/casa.js` e `casa/exterior.js` constroem o edifício. `casa/mobilia.js`, `casa/tecnologia.js`, `casa/pessoas.js` e `casa/robos.js` colocam móveis, painéis, equipe e androides. `casa/vida.js` decide quem vai para onde, `casa/locomocao.js` anda sem atravessar ninguém e `casa/camera.js` cuida da câmera. `casa/render.js` faz luz, reflexos e composição final. `villa.js` junta tudo e `control.js` gerencia status e comandos. Modelos e texturas ficam em `recursos/`.
 
-Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro vive três horas de trabalho e descanso com onze pessoas e confere distância entre quem anda, folga até os móveis, tempo de chegada e uso de todos os lugares. O segundo simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
+Depois de mudar `casa/planta.json`, gere os caminhos de novo com `node casa/planta.js casa/planta.json casa/navegacao.json`. Antes de publicar, execute `node tools/versao.cjs`.
 
-Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, cria nove agentes e confere que eles chegam às mesas, descansam depois e não somem. Também passa pelos andares, pela demonstração, pelo tour e pela Central. Execute `node tools/github.cjs` para verificar descoberta, novidades e leitura da equipe com dados simulados. A variável `CHROME` pode indicar o executável do Chromium.
+Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro confere que todos os lugares têm caminho desde a porta da frente e faz dezesseis pessoas circularem por seis minutos sem ninguém ficar preso. O segundo simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
 
-Para exportar o tour localmente, execute `node tools/film.cjs` na raiz com Chrome, WebCodecs, `playwright-core` e `mp4-muxer@5.2.2`. O script grava uma versão sem áudio de 114 segundos em 2560 × 1440 a 30 fps e quatro imagens em `artifacts/`. A pasta é ignorada pelo Git. O arquivo `ULTRON-Tour-v2-1440p.mp4` fica separado do vídeo original. Outra exportação da mesma versão substitui o vídeo v2.
+Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs` (ou só uma parte: `equipe`, `jarvis`, `andares` ou `demo`). O teste usa respostas simuladas do GitHub, cria nove agentes e confere que eles chegam às mesas, descansam depois e não somem. Também passa pelos andares, pela demonstração, pelo tour e pela Central. Execute `node tools/github.cjs` para verificar descoberta, novidades e leitura da equipe com dados simulados. A variável `CHROME` pode indicar o executável do Chromium.
 
 ## Recursos gráficos
 
-A prioridade é o notebook: resolução acima da tela, antisserrilhado de 4 amostras, sombras de 4096 pixels e reflexos em tempo real. Se a taxa cair, a resolução se ajusta sozinha. **Central → Qualidade** troca entre Alta e Leve. Celulares e tablets começam no pacote leve `mobile.js`; um notebook com tela de toque usa a qualidade alta. Ative **Central → Exibir FPS na cena**, feche a Central e navegue para medir os quadros no aparelho. Sombras dinâmicas e reflexos planares ficam reservados ao modo completo.
+A prioridade é o notebook: resolução acima da tela, antisserrilhado de 4 amostras, sombras de 4096 pixels e reflexos em tempo real. Se a taxa cair, a resolução se ajusta sozinha. **Central → Qualidade** troca entre Alta e Leve. Celulares e tablets começam na qualidade leve; um notebook com tela de toque usa a alta. Ative **Central → Exibir FPS na cena**, feche a Central e navegue para medir os quadros no aparelho. Sombras dinâmicas e reflexos planares ficam reservados ao modo completo.
 
-Para reconstruir o pacote móvel a partir de `materials.js`, use Chrome, `playwright-core` e `meshoptimizer@0.22.0` e execute `node tools/mobile-pack.cjs`. Com o servidor na porta 8787, `node tools/mobile-test.cjs` testa enquadramentos, navegação e custo de renderização no Chrome com tela e toque emulados. A variável `SITE` aceita outro endereço com barra final. O teste usa a GPU da máquina que executa o Chrome.
-
-- A paisagem costeira foi gerada para este projeto. O pacote `materials.js` inclui essa imagem, os materiais, os modelos e as coordenadas de terra firme do [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
-- Os recursos CC0 da [Poly Haven](https://polyhaven.com/license) incluem [luz ambiente](https://polyhaven.com/a/wooden_lounge), [nogueira](https://polyhaven.com/a/black_walnut_veneer_02), [mármore](https://polyhaven.com/a/marble_01), [granito](https://polyhaven.com/a/granite_tile_02), [rocha](https://polyhaven.com/a/rock_face), [couro](https://polyhaven.com/a/brown_leather), [sofá](https://polyhaven.com/a/sofa_02), [poltrona](https://polyhaven.com/a/modern_arm_chair_01), [cadeira de estar](https://polyhaven.com/a/mid_century_lounge_chair), [cadeira de jantar](https://polyhaven.com/a/dining_chair_02), [vasos](https://polyhaven.com/a/potted_plant_02), [suculentas](https://polyhaven.com/a/potted_plant_04) e [samambaias](https://polyhaven.com/a/fern_02).
-- Os pacotes já estão prontos. Para reconstruí-los no Windows, execute `node caminho/para/tools/assets.cjs` em uma pasta temporária com curl. Volte à raiz do projeto e execute `node tools/pack.cjs caminho/temporario/materials caminho/para/node_modules` com `three@0.160.0` e `esbuild@0.25.5`. O script recria `materials.js` e os módulos do Three.js em `addons.js`.
+Autores e licenças de todos os modelos e texturas estão em [recursos/CREDITOS.txt](recursos/CREDITOS.txt), [recursos/pessoas/LICENCAS.md](recursos/pessoas/LICENCAS.md) e [recursos/kit/KIT-LICENCAS.txt](recursos/kit/KIT-LICENCAS.txt).

@@ -64,7 +64,7 @@ const assert = require("node:assert/strict");
     await page.evaluate(() => syncGithub());
     // News shows up in the Central. It never makes anybody look busy.
     assert.match(await page.locator("#events").textContent(), /Rever navegação/);
-    assert.deepEqual(await page.evaluate(() => AGENTS.map((a) => agentStatus(a).state)), ["idle", "idle"]);
+    assert.deepEqual(await page.evaluate(() => AGENTS.map((a) => agentStatus(a).state)), ["idle", "idle", "idle"]);
     // Only valid members of the public file become agents, and old work expires.
     const states = await page.evaluate(() => {
       const now = new Date().toISOString();
@@ -78,7 +78,7 @@ const assert = require("node:assert/strict");
       readTeam();
       return AGENTS.map((a) => [a.name, agentStatus(a).state]);
     });
-    assert.deepEqual(states, [["Ultron", "idle"], ["JARVIS", "idle"], ["Arte", "working"], ["Apoio", "idle"]]);
+    assert.deepEqual(states, [["Ultron", "idle"], ["JARVIS", "idle"], ["C3PO", "idle"], ["Arte", "working"], ["Apoio", "idle"]]);
     assert.deepEqual(errors, []);
     console.log(
       "OK: discovery, news, team file, expiry",

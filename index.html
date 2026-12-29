@@ -4,13 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <meta name="build" content="3ea99b9973" />
+    <meta name="build" content="99e1156ead" />
     <title>ULTRON | Mansão de agentes</title>
-    <link rel="stylesheet" href="style.css?v=974d576be3" />
+    <link rel="stylesheet" href="style.css?v=f92fa9bbda" />
   </head>
   <body>
     <div id="loading" role="status">ULTRON &nbsp; / &nbsp; Preparando a mansão…</div>
-    <canvas id="world" aria-label="Mansão na falésia"></canvas>
+    <canvas id="world" tabindex="-1" aria-label="Mansão na falésia"></canvas>
+    <div id="fade" aria-hidden="true"></div>
     <div id="names" aria-hidden="true"></div>
     <header>
       <div class="logo">
@@ -68,14 +69,16 @@
       <div id="agents"></div>
     </section>
     <div id="detail" class="details"></div>
+    <div id="floors" role="group" aria-label="Andares"></div>
     <footer>
-      <div id="sceneLabel">Arraste para girar · Shift + arraste para mover</div>
+      <div id="sceneLabel">Arraste para girar · botão direito para mover</div>
       <nav>
         <button id="home" class="active">⌂ &nbsp; Mansão</button
         ><button id="plan">Planta</button>
         <button id="side">Fachada</button>
         <button id="commandView">Comando</button>
         <button id="arsenal">Arsenal</button>
+        <button id="walk" title="Andar pela casa em primeira pessoa (tecla C)">Andar</button>
         <select id="rooms" aria-label="Visitar sala">
           <option value="">Visitar sala</option>
         </select>
@@ -132,6 +135,7 @@
       <label class="meter"><input type="checkbox" id="showNames"> Mostrar o nome das salas</label>
       <label class="meter"><input type="checkbox" id="showFps"> Exibir FPS na cena</label>
       <label class="meter">Qualidade <select id="quality" aria-label="Qualidade gráfica"><option value="high">Alta · notebook</option><option value="light">Leve</option></select></label>
+      <p class="small">Modelos e texturas: <a href="recursos/CREDITOS.txt" target="_blank" rel="noopener">créditos e licenças</a>.</p>
       <form id="connect" hidden class="card">
         <h2>Vincular projeto público</h2>
         <p class="small">Escolha um repositório para acompanhar neste navegador.</p>
@@ -152,29 +156,32 @@
       </div>
     </dialog>
     <script src="three.min.js?v=170c6789f4"></script>
-    <script src="addons.js?v=5edffd449e"></script>
+    <script src="recursos/kit/kit.min.js?v=4efe1f80a2"></script>
     <script>
+      window.VillaKit = Kit;
+      window.MeshoptDecoder = Kit.MeshoptDecoder;
       // Only real phones and tablets start light. A notebook with a touch screen gets everything.
       window.lightMode = (() => {
         try { return localStorage.getItem("ultron-quality"); } catch { return null; }
       })();
       window.compactGPU = lightMode === "light" || (lightMode !== "high" && (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)));
-      window.assetsReady=new Promise((resolve,reject)=>{
-        const script=document.createElement("script");
-        script.onload=resolve;
-        script.onerror=()=>reject(new Error("Recursos 3D indisponíveis"));
-        script.src=compactGPU?"mobile.js?v=81904305e7":"materials.js?v=5b136e9bac";
-        document.head.append(script);
-      });
     </script>
-    <script src="render.js?v=a1c0cc4986"></script>
-    <script src="rotina.js?v=99ab69453d"></script>
-    <script src="interiors.js?v=92600b713f"></script>
-    <script src="android.js?v=504787a619"></script>
-    <script src="control.js?v=e1c322940d"></script>
-    <script src="nomes.js?v=cea3fd4a9d"></script>
+    <script src="recursos/entorno/entorno.js?v=801147282a"></script>
+    <script src="casa/render.js?v=ba31434563"></script>
+    <script src="casa/exterior.js?v=e510789bf9"></script>
+    <script src="casa/casa.js?v=a51fffc51a"></script>
+    <script src="casa/tecnologia.js?v=1b836eb2ab"></script>
+    <script src="casa/mobilia.js?v=dca651c63d"></script>
+    <script src="casa/camera.js?v=c7b1858a1f"></script>
+    <script src="casa/locomocao.js?v=dafe2b6ed0"></script>
+    <script src="casa/planta.js?v=4936498eeb"></script>
+    <script src="casa/pessoas.js?v=9092e6db75"></script>
+    <script src="casa/robos.js?v=9be01b3c20"></script>
+    <script src="casa/vida.js?v=4063bb8d20"></script>
+    <script src="control.js?v=5017f6678a"></script>
+    <script src="nomes.js?v=a3be5a2628"></script>
     <script src="voz.js?v=651b13433e"></script>
     <script src="historico.js?v=0a9e808fa9"></script>
-    <script src="villa.js?v=c73c5d7f7c"></script>
+    <script src="villa.js?v=4cfc9b00b6"></script>
   </body>
 </html>

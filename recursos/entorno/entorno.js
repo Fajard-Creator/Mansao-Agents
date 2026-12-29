@@ -19,7 +19,7 @@
 
    OPÇÕES  base, renderer (obrigatório), q (densidade: 1 cheio, .6 médio, .35 leve), mar, casa, centro, contorno, raio (derrame de luz da casa),
            solo, patio [x, z, raio], estrada [[x, z]...], rodovia, larguraVia, portao (abertura 0..1), pier (comprimento),
-           anguloTorre (graus a partir de +x), fundacao (saia de concreto), led (fio vermelho sob a laje, 0 desliga), iate [x, z, rumo],
+           anguloTorre (graus a partir de +x), fundacao (saia de concreto), saia ("grafite" troca o concreto claro da saia por basalto escuro), led (fio vermelho sob a laje, 0 desliga), iate [x, z, rumo],
            azSol, elSol, azLua, vento (direção), agito (altura das ondas), nevoa, sem: ["obras","vegetacao","iate"] pula partes.
 
    SAÍDA   ent.update, ent.noite, ent.solDirecao, ent.luaDirecao, ent.alturaChao(x, z), ent.uniformes,
@@ -911,18 +911,18 @@
   ENT.matVidro = (T, U) => ENT.material(T, U, { luz: false, side: T.DoubleSide, transparent: true, depthWrite: false, f: `void main(){vec3 n=normalize(vN),V=normalize(cameraPosition-vP);if(dot(n,V)<0.)n=-n;vec3 R=reflect(-V,n);float F=.05+.95*pow(1.-max(dot(n,V),0.),5.);vec3 e=ceu(normalize(vec3(R.x,max(R.y,.02),R.z)),0.);vec3 h=normalize(V+solDir);e+=solCor*(1.-noite)*pow(sat(dot(n,h)),900.)*40.;gl_FragColor=vec4(perspectiva(mix(vec3(.02,.03,.03),e,F/(F+.07)),vP),F+.07);}` });
 
   ENT.obras = async (ctx) => {
-    const { T, U, o, ter, lampada } = ctx, G = new T.Group(), O = ENT.Obra(), Vd = ENT.Obra(), M = ENT.ACAB, [cx, cz0] = o.centro, [rx, rz] = o.contorno, MAR = o.mar, H = ter.H; G.name = "obras";
+    const { T, U, o, ter, lampada } = ctx, G = new T.Group(), O = ENT.Obra(), Vd = ENT.Obra(), M = ENT.ACAB, [cx, cz0] = o.centro, [rx, rz] = o.contorno, MAR = o.mar, H = ter.H, SAIA = (m) => (o.saia === "grafite" ? M.basalto : m); G.name = "obras";
     // ---------- fundação: saia curva de concreto com nervuras, da laje até entrar na rocha
     const pt = ter.ponto, C = o.casa, sob = C ? -0.43 : -0.9;
     if (o.fundacao) {
       const perfil = [[0.972, -0.9], [0.965, -1.25], [0.945, -2.1], [0.915, -3.2], [0.88, -4.4], [0.845, -5.8], [0.82, -7.4], [0.81, -9.2]], N = 160, voo = C && C.voo, va = voo ? Math.asin((voo.largura / 2 + 0.25) / 20) : 0, ang = (t) => 1.5708 + va + t * (6.28319 - 2 * va);
       // na casa definitiva a saia desce da borda da laje até a parede do subsolo
       const ps = (a, j, mais = 0) => { const [k, y] = perfil[j]; if (!C) return [...pt(a, k), y]; const Y = sob + (y + 0.9) * 0.95, r = Math.max(mix(ter.rT(a) * 0.972, ter.rS(a) + 0.55, clamp((sob - Y) / 5.6) ** 0.8), ter.rS(a) + 0.55) + mais * 26; return [cx + Math.cos(a) * r, cz0 + Math.sin(a) * r, Y]; };
-      O.faixa(Array.from({ length: N + 1 }, (_, i) => perfil.map((_, j) => { const [x, z, y] = ps(ang(i / N), j); return [x, y, z]; })), M.concreto, { fecha: false, vira: true, uv: (i, j, su, sv) => [su, sv] });
+      O.faixa(Array.from({ length: N + 1 }, (_, i) => perfil.map((_, j) => { const [x, z, y] = ps(ang(i / N), j); return [x, y, z]; })), SAIA(M.concreto), { fecha: false, vira: true, uv: (i, j, su, sv) => [su, sv] });
       for (let i = 0; i < 72; i++) { // nervuras
         const a = (i / 72) * 6.28319, [x, z] = pt(a, 0.9); if (z < cz0 - 9 || (voo && z > 0 && Math.abs(x) < voo.largura / 2 + 1)) continue; const e = 0.16 / rz, sal = [0.012, 0.019, 0.02, 0.018, 0.014, 0.009, 0.004], rib = (a2, j, m) => { if (C) return ps(a2, j, m); const [k, y] = perfil[j]; return [...pt(a2, k + m), y]; };
-        for (const s of [-1, 1]) O.faixa(sal.map((m, j) => [0, m].map((q) => { const [X, Z, y] = rib(a + s * e, j, q); return [X, y, Z]; })), M.branco, { vira: s > 0 });
-        O.faixa(sal.map((m, j) => [-1, 1].map((s) => { const [X, Z, y] = rib(a + s * e, j, m); return [X, y, Z]; })), M.branco, { vira: false });
+        for (const s of [-1, 1]) O.faixa(sal.map((m, j) => [0, m].map((q) => { const [X, Z, y] = rib(a + s * e, j, q); return [X, y, Z]; })), SAIA(M.branco), { vira: s > 0 });
+        O.faixa(sal.map((m, j) => [-1, 1].map((s) => { const [X, Z, y] = rib(a + s * e, j, m); return [X, y, Z]; })), SAIA(M.branco), { vira: false });
       }
       // fio de luz sob a laje
       O.faixa(Array.from({ length: 161 }, (_, i) => [[0.978, -0.88], [0.984, -0.9], [0.984, -1.07], [0.978, -1.09]].map(([k, y]) => { const [x, z] = pt(ang(i / 160), k); return [x, y + sob + 0.9, z]; })), M.luzVermelha, {});

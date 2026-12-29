@@ -10,7 +10,7 @@ const hash = (data) =>
   crypto.createHash("sha256").update(data).digest("hex").slice(0, 10);
 const before = fs.readFileSync(page, "utf8");
 let after = before.replace(
-  /"([\w.-]+\.(?:js|css))(?:\?v=\w+)?"/g,
+  /"((?:[\w-]+\/)*[\w.-]+\.(?:js|css))(?:\?v=\w+)?"/g,
   // Normalised line endings give the same version on Windows and Linux.
   (_, name) =>
     `"${name}?v=${hash(fs.readFileSync(path.join(root, name), "latin1").replace(/\r\n/g, "\n"))}"`,

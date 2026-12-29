@@ -349,6 +349,9 @@ function showAgent(a) {
     for (const step of stepsOf(s))
       d.append(el("div", (step.done ? "✓ " : "○ ") + step.t, "small"));
   }
+  const eyes = el("button", "Ver pelos olhos");
+  eyes.onclick = () => window.seeThrough?.(a.id);
+  d.append(eyes);
   const b = el("button", "Fechar");
   b.onclick = () => {
     selected = null;

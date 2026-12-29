@@ -15,9 +15,11 @@ try{const args=job.runner.args.map(s=>s==='{task}'?job.task:s);child=spawn(job.r
 const server=http.createServer(async(req,res)=>{
 const file=req.url.split('?')[0];
 if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host))return send(res,403,{error:'Host não autorizado'});
-if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/mobile.js','/render.js','/rotina.js','/voz.js','/nomes.js','/historico.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(file)){
- const type=file.endsWith('.css')?'text/css':'text/javascript';
- return send(res,200,fs.readFileSync(path.join(root,file.slice(1))),type+'; charset=utf-8')
+// Only the files of the page: the scripts of the root and what is inside casa/ and recursos/.
+if(req.method==='GET'&&(['/three.min.js','/voz.js','/nomes.js','/historico.js','/control.js','/villa.js','/style.css'].includes(file)||/^\/(casa|recursos)\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.(js|json|glb|webp|jpg|png|txt|md|hdr|bin|ktx2)$/.test(file))){
+ const kinds={js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',txt:'text/plain; charset=utf-8',md:'text/plain; charset=utf-8'};
+ let data;try{data=fs.readFileSync(path.join(root,file.slice(1)))}catch{return send(res,404,{error:'Não encontrado'})}
+ res.writeHead(200,{'Content-Type':kinds[file.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(data);
 }
 if(req.method==='GET'&&(file==='/'||file==='/index.html'))return send(res,200,fs.readFileSync(path.join(root,'index.html')),'text/html; charset=utf-8');
 if(req.method==='GET'&&req.url==='/api/status'){
