@@ -54,6 +54,17 @@
    "end": "2026-12-29T13:16:30Z",
    "score": 9,
    "verdict": "aprovado"
+  },
+  {
+   "id": "personagens-2026-12-29-5",
+   "role": "personagens",
+   "project": "mansao",
+   "title": "Doze pessoas realistas",
+   "result": "Corpos, rostos e roupas de verdade, com cores inspiradas em heróis e um doutor verde de 2,16 m. São 98 movimentos: andam, sentam, digitam, treinam e cozinham.",
+   "start": "2026-12-29T13:12:20Z",
+   "end": "2026-12-29T13:29:50Z",
+   "score": 9.5,
+   "verdict": "aprovado"
   }
  ]
 }
