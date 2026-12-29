@@ -66,9 +66,9 @@
     {
       "slot": 9,
       "role": "arte",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T09:27:57Z"
+      "state": "working",
+      "project": "mansao",
+      "updatedAt": "2026-12-29T13:33:40Z"
     }
   ]
 }
