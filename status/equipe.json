@@ -45,9 +45,9 @@
     {
       "slot": 6,
       "role": "pesquisa",
-      "state": "working",
-      "project": "mansao",
-      "updatedAt": "2026-12-29T09:10:19Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T09:23:27Z"
     },
     {
       "slot": 7,
