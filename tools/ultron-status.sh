@@ -28,6 +28,10 @@ for _ in 1 2 3; do
   commit=$(git commit-tree "$(git write-tree)" -p "$base" -m "Ultron: $state${project:+ · $project}${COMMIT_TRAILER:+
 
 $COMMIT_TRAILER}")
-  if git push -q origin "$commit:refs/heads/main"; then echo "$commit"; exit; fi
+  if git push -q origin "$commit:refs/heads/main"; then
+    mkdir -p "$HOME/.cache" && printf '%s\n' "$json" > "$HOME/.cache/ultron-status.json"
+    echo "$commit"
+    exit
+  fi
 done
 exit 1

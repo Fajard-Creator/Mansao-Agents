@@ -311,7 +311,7 @@ function lighting(T, parts, night) {
  float wallGlow=exp(-1.7*abs(P.y-3.9));
  float ambient=mix(.93,.43,dusk);
  outgoingLight*=mix(1.-.5*dusk,ambient,inside);
- outgoingLight+=inside*diffuseColor.rgb*(.24+.53*wallGlow)*vec3(1.,.79,.64);
+ outgoingLight+=inside*diffuseColor.rgb*(.24+.53*wallGlow)*vec3(1.,.9,.88);
  #include <opaque_fragment>`,
         );
     };

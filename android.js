@@ -81,20 +81,128 @@ function buildCrew(lib, design) {
       p.add(new T.Mesh(VillaKit.mergeGeometries(geos), material));
     }
   }
-  function robot(a, i) {
+  // Front surface of a stack of superellipse sections, used to lay the face on the helmet.
+  const helmet = [
+    [-0.012, 0.05, 0.056, 0.05],
+    [0.022, 0.078, 0.088, 0.044],
+    [0.075, 0.112, 0.117, 0.026],
+    [0.13, 0.13, 0.134, 0.01],
+    [0.19, 0.132, 0.135, 0],
+    [0.24, 0.118, 0.121, -0.004],
+    [0.282, 0.085, 0.092, -0.008],
+    [0.302, 0.045, 0.05, -0.01],
+  ];
+  function faceDepth(x, y) {
+    let j = 1;
+    while (j < helmet.length - 1 && helmet[j][0] < y) j++;
+    const a = helmet[j - 1],
+      b = helmet[j],
+      u = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
+    const [w, d, z] = [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * u);
+    const sin = Math.pow(Math.min(1, Math.abs(x) / w), 1 / 0.75);
+    return z + d * Math.pow(Math.sqrt(1 - sin * sin), 0.75);
+  }
+  // Rows of [x, lower y, upper y] make a strip that follows the helmet.
+  function decal(p, rows, lift, m) {
+    const verts = [],
+      uv = [],
+      idx = [];
+    rows.forEach(([x, low, high], j) => {
+      for (const y of [low, high]) {
+        verts.push(x, y, faceDepth(x, y) + lift);
+        uv.push(j / rows.length, y);
+      }
+      if (j) idx.push(2 * j - 2, 2 * j, 2 * j - 1, 2 * j - 1, 2 * j, 2 * j + 1);
+    });
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
+    g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return obj(g, m, 0, 0, 0, p);
+  }
+  // Classic comic-book look: bare metal, slanted eyes, a jagged burning mouth and tall ear fins.
+  function ultronHead(head, shell, dark, accent) {
+    const cavity = new T.MeshBasicMaterial({ color: 0x120204 });
+    plate(head, shell, helmet);
+    const line = (n, f) =>
+      Array.from({ length: n + 1 }, (_, k) => f((2 * k) / n - 1, k));
+    const curve = (u) => 0.05 * u * u;
+    decal(
+      head,
+      line(28, (u) => [0.101 * u, 0.032 + curve(u) + 0.012 * Math.abs(u), 0.088 + curve(u)]),
+      0.0025,
+      cavity,
+    );
+    decal(
+      head,
+      line(28, (u, k) => {
+        const tooth = k % 4 < 2 ? k % 4 : 4 - (k % 4);
+        const thin = 1 - 0.6 * u * u;
+        const mid = 0.06 + curve(u) + 0.006 * Math.abs(u);
+        return [
+          0.094 * u,
+          mid - 0.021 * thin + 0.0075 * tooth * thin,
+          mid + 0.021 * thin - 0.0075 * (2 - tooth) * thin,
+        ];
+      }),
+      0.005,
+      accent,
+    );
+    for (let s of [-1, 1]) {
+      const eye = (grow) =>
+        Array.from({ length: 9 }, (_, k) => {
+          const u = k / 8,
+            x = 0.02 - grow + u * (0.088 + 2 * grow),
+            base = 0.133 + 0.044 * u;
+          const open = 0.027 * Math.pow(Math.sin(Math.PI * (0.12 + 0.8 * u)), 0.7);
+          return [s * x, base - grow, base + open + grow];
+        });
+      const order = (rows) => (s > 0 ? rows : rows.reverse());
+      decal(head, order(eye(0.007)), 0.0025, cavity);
+      decal(head, order(eye(0)), 0.005, accent);
+      // Heavy brow, seam to the crown and cheek line.
+      const on = (x, y, lift = 0.004) => new V(s * x, y, faceDepth(x, y) + lift);
+      sweep(head, [on(0.006, 0.152), on(0.06, 0.182), on(0.119, 0.214)], 0.0085, shell);
+      sweep(head, [on(0.03, 0.19, 0), on(0.034, 0.235, 0), on(0.026, 0.281, 0)], 0.003, dark);
+      sweep(head, [on(0.114, 0.12, 0), on(0.085, 0.05, 0), on(0.05, 0.012, 0)], 0.0035, dark);
+      axle(head, 0.137 * s, 0.135, -0.015, 0.064, 0.036, dark);
+      axle(head, 0.158 * s, 0.135, -0.015, 0.05, 0.012, shell);
+      axle(head, 0.166 * s, 0.135, -0.015, 0.022, 0.008, accent);
+      // Ear fins sweep up and back.
+      const fin = new T.Shape();
+      fin.moveTo(0.056, 0.095);
+      fin.lineTo(0.052, 0.2);
+      fin.lineTo(-0.03, 0.385);
+      fin.lineTo(-0.056, 0.38);
+      fin.lineTo(-0.046, 0.2);
+      fin.lineTo(-0.056, 0.095);
+      const g = new T.ExtrudeGeometry(fin, {
+        depth: 0.016,
+        bevelEnabled: !compactGPU,
+        bevelSegments: 1,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
+      });
+      g.rotateY(-pi / 2);
+      const m = obj(g, shell, s * 0.152 + 0.008, 0, -0.018, head);
+      m.rotation.z = -s * 0.16;
+    }
+  }
+  function robot(a, i, look = {}) {
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
       head = group(spine, 0, 0.581, 0);
-    // Index 0 is ULTRON: obsidian plates, copper joints and an ember glow.
+    // Index 0 is ULTRON: polished bare metal over dark joints, with a red glow.
     const shell = mat(
-      [0x23242c, 0x524770, 0xb45d2c, 0xbcd5c3][i],
-      0.265,
-      [0.62, 0.68, 0.64, 0.32][i],
+      [look.shell ?? 0xb4bac4, 0x524770, 0xb45d2c, 0xbcd5c3][i],
+      i ? 0.265 : 0.2,
+      [compactGPU ? 0.55 : 0.93, 0.68, 0.64, 0.32][i],
     );
-    const trim = [mat(0xb8744a, 0.27, 0.86), alloy, black, steel][i],
-      accent = neon([0xff4a1c, 0xc882ff, 0xff7114, 0x55ff9a][i], 3.9);
-    const width = [1, 0.91, 1.08, 0.94][i];
+    const trim = [mat(look.trim ?? 0x474b54, 0.3, 0.88), alloy, black, steel][i],
+      accent = neon([0xff0d14, 0xc882ff, 0xff7114, 0x55ff9a][i], look.glow ?? 4.2);
+    const width = [1.12, 0.91, 1.08, 0.94][i];
     spine.scale.x = width;
     shadow(root, 0, 0, 1.17, 0.794);
     plate(body, rubber, [
@@ -182,7 +290,20 @@ function buildCrew(lib, design) {
           steel,
         ).rotation.y = s * 0.62;
     }
-    const tag = texture(256, 128, (c, w, h) => {
+    if (i === 0) {
+      // Vents and a slit of the inner furnace instead of a name tag.
+      for (let k = 0; k < 3; k++)
+        soft(spine, 0, 0.4 - k * 0.028, 0.15 + k * 0.004, 0.1 - k * 0.026, 0.011, 0.016, 0.004, accent);
+      for (let s of [-1, 1]) {
+        plate(group(spine, s * 0.235, 0.395, 0), shell, [
+          [0.005, 0.075, 0.105],
+          [0.05, 0.098, 0.12],
+          [0.092, 0.074, 0.094],
+          [0.108, 0.034, 0.048],
+        ]);
+      }
+    }
+    const tag = i && texture(256, 128, (c, w, h) => {
       c.fillStyle = "#101218";
       c.fillRect(0, 0, w, h);
       c.fillStyle = "white";
@@ -190,8 +311,8 @@ function buildCrew(lib, design) {
       c.font = "bold 54px Segoe UI";
       c.fillText(a.name.toUpperCase(), 128, 83);
     });
-    soft(spine, 0, 0.402, 0.148, 0.119, 0.052, 0.013, 0.004, black);
-    obj(
+    if (i) soft(spine, 0, 0.402, 0.148, 0.119, 0.052, 0.013, 0.004, black);
+    if (i) obj(
       new T.PlaneGeometry(0.108, 0.049),
       new T.MeshBasicMaterial({ map: tag }),
       0,
@@ -212,6 +333,8 @@ function buildCrew(lib, design) {
         0.004,
         j === 4 ? accent : rubber,
       );
+    if (i === 0) ultronHead(head, shell, trim, accent);
+    else {
     plate(head, trim, [
       [0.006, 0.076, 0.065, 0.028],
       [0.04, 0.101, 0.095, 0.02],
@@ -241,12 +364,7 @@ function buildCrew(lib, design) {
       [0.082, 0.148, 0.145],
       [0.121, 0.155, 0.097],
     ];
-    if (i === 0) {
-      // Two calm, level eyes instead of a visor bar.
-      for (let s of [-1, 1])
-        soft(head, s * 0.058, 0.151, 0.151, 0.05, 0.017, 0.012, 0.005, accent)
-          .rotation.y = s * 0.3;
-    } else if (i === 1) {
+    if (i === 1) {
       for (let s of [-1, 1])
         sweep(
           head,
@@ -300,6 +418,7 @@ function buildCrew(lib, design) {
         );
     }
     if (i === 2) soft(head, 0, 0.273, 0, 0.093, 0.047, 0.19, 0.023, steel);
+    }
     const limbs = [-1, 1].map((s) => {
       const hip = group(body, 0.108 * s, -0.003, 0),
         knee = group(hip, 0, -0.449, 0),
@@ -362,6 +481,8 @@ function buildCrew(lib, design) {
       drum(0, -0.253, 0, 0.047, 0.019, alloy, elbow);
       soft(hand, 0, -0.044, 0, 0.069, 0.097, 0.104, 0.017, trim);
       soft(hand, s * 0.03, -0.041, 0, 0.019, 0.071, 0.091, 0.009, shell);
+      // Concussion blaster in the palm.
+      if (i === 0) axle(hand, -s * 0.038, -0.05, 0, 0.021, 0.008, accent);
       for (let k = 0; k < 4; k++) {
         const z = 0.036 - k * 0.024;
         soft(
@@ -400,37 +521,8 @@ function buildCrew(lib, design) {
       ).rotation.x = -0.43;
       return { s, hip, knee, foot, arm, elbow, hand };
     });
-    let crown = null;
-    if (i === 0) {
-      // Laurel crown: two open branches of copper leaves that hover over the head.
-      crown = group(head, 0, 0.288, -0.012);
-      for (let s of [-1, 1])
-        for (let k = 0; k < 7; k++) {
-          const angle = s * (0.42 + k * 0.36);
-          const leaf = oval(
-            crown,
-            0.163 * Math.sin(angle),
-            0.011 * (k % 2),
-            0.163 * Math.cos(angle),
-            0.012,
-            0.021,
-            0.037,
-            k % 3 === 1 ? accent : trim,
-          );
-          leaf.rotation.set(0.35, angle + s * 1.2, 0);
-        }
-      // Crimson mantle over one shoulder.
-      const cloth = mat(0x8e1626, 0.82, 0.02);
-      plate(spine, cloth, [
-        [0.4, 0.262, 0.158, -0.012],
-        [0.446, 0.243, 0.15, -0.012],
-        [0.487, 0.17, 0.131, -0.006],
-        [0.505, 0.121, 0.115],
-      ]);
-      soft(spine, 0, 0.3, -0.218, 0.37, 0.33, 0.022, 0.009, cloth);
-    }
     weld(body);
-    return { root, body, spine, head, limbs, crown };
+    return { root, body, spine, head, limbs };
   }
   const commander = robot({ name: "ULTRON" }, 0);
   commander.root.scale.setScalar(1.23);
@@ -444,8 +536,54 @@ function buildCrew(lib, design) {
     sit: 0,
     seat: new V(0, 0, 1.93),
     side: new V(0.78, 0, 1.93),
-    idle: new V(1.32, 0, 2.36),
+    idle: design.spot,
+    dest: "idle",
+    // From the workshop to the chair, across the hall.
+    stops: new T.CatmullRomCurve3(
+      [
+        design.spot,
+        new V(8.9, 0, 11.75),
+        new V(6.9, 0, 10.7),
+        new V(6.2, 0, 8.2),
+        new V(5.9, 0, 5.4),
+        new V(3.6, 0, 3),
+        new V(1.6, 0, 2.6),
+        new V(0.78, 0, 1.93),
+      ],
+      false,
+      "centripetal",
+    ).getSpacedPoints(24),
   });
+  // Earlier armours stand in the workshop capsules. Baked, since they never move.
+  {
+    const parts = new Map();
+    const past = [
+      { shell: 0x7c6a58, trim: 0x2f2a28 },
+      { shell: 0xd9dce2, trim: 0x8b1626 },
+      { shell: 0x25262c, trim: 0x6a6d76 },
+      { shell: 0x7d1522, trim: 0x23242a },
+    ];
+    design.capsules.forEach((at, k) => {
+      const v = robot({ name: "" }, 0, { ...past[k], glow: 1.5 });
+      v.root.position.copy(at);
+      v.root.scale.setScalar(1.04);
+      for (const { s, arm, elbow } of v.limbs) {
+        arm.rotation.z = s * 0.13;
+        elbow.rotation.x = -0.16;
+      }
+      v.root.updateWorldMatrix(true, true);
+      v.root.traverse((m) => {
+        if (!m.isMesh || m.material.transparent) return;
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        g.applyMatrix4(m.matrixWorld);
+        if (!parts.has(m.material)) parts.set(m.material, []);
+        parts.get(m.material).push(g);
+      });
+      v.root.removeFromParent();
+    });
+    for (const [material, geos] of parts)
+      lib.world.add(new T.Mesh(VillaKit.mergeGeometries(geos), material));
+  }
   commander.root.position.copy(commander.idle);
   // ULTRON's own place at the command table.
   drum(0, 0.03, 1.98, 0.31, 0.045, steel);
@@ -455,7 +593,7 @@ function buildCrew(lib, design) {
   soft(lib.world, 0, 0.72, 2.27, 0.07, 0.4, 0.035, 0.012, alloy);
   soft(lib.world, 0, 1.0, 2.29, 0.5, 0.44, 0.05, 0.022, black);
   soft(lib.world, 0, 0.885, 1.42, 1.16, 0.034, 0.4, 0.015, steel);
-  soft(lib.world, 0, 0.88, 1.622, 1.1, 0.012, 0.008, 0.003, neon(0xff4a1c, 2.4));
+  soft(lib.world, 0, 0.88, 1.622, 1.1, 0.012, 0.008, 0.003, neon(0xff0d14, 2.4));
   soft(lib.world, 0, 0.914, 1.45, 0.72, 0.022, 0.21, 0.009, black);
   for (let n = 0; n < 4; n++)
     for (let col = -6; col <= 6; col++)
@@ -468,7 +606,7 @@ function buildCrew(lib, design) {
         0.012,
         0.041,
         0.004,
-        n === 1 && col % 4 === 0 ? neon(0xff4a1c, 1.6) : steel,
+        n === 1 && col % 4 === 0 ? neon(0xff0d14, 1.6) : steel,
       );
   commander.desk = workDesk(lib);
   return AGENTS.filter((a) => a.id !== "ultron").map((a, i) => {
@@ -717,11 +855,11 @@ function workDesk({ T, world, group }) {
 }
 function drawDesk(desk, duty, t) {
   const kind = activityOf(duty),
-    ember = "#ff6a3c",
-    pale = "#ffe3d2";
+    ember = "#ff3448",
+    pale = "#ffe9ea";
   const frame = ({ ctx: c, W, H }, title) => {
     c.clearRect(0, 0, W, H);
-    c.fillStyle = "#1a0709e8";
+    c.fillStyle = "#14060ae8";
     c.fillRect(0, 0, W, H);
     c.strokeStyle = ember;
     c.lineWidth = 5;
@@ -760,7 +898,7 @@ function drawDesk(desk, duty, t) {
     c.font = "24px Segoe UI, sans-serif";
     steps.forEach((s, i) => {
       if (y > p.H - 48) return;
-      c.fillStyle = s.done || i === current ? ember : "#a98b80";
+      c.fillStyle = s.done || i === current ? ember : "#a88a90";
       c.strokeStyle = c.fillStyle;
       c.lineWidth = 3;
       c.beginPath();
@@ -772,7 +910,7 @@ function drawDesk(desk, duty, t) {
         c.arc(40, y - 8, 14, t * 4, t * 4 + 4);
         c.stroke();
       }
-      c.fillStyle = s.done || i === current ? pale : "#a98b80";
+      c.fillStyle = s.done || i === current ? pale : "#a88a90";
       c.fillText(s.t, 66, y);
       y += 35;
     });
@@ -796,13 +934,13 @@ function drawDesk(desk, duty, t) {
       const n = top + r,
         last = r === 8;
       let x = 78 + 30 * Math.floor(noise(n) * 4);
-      c.fillStyle = "#8d6a5f";
+      c.fillStyle = "#8a6069";
       c.font = "19px Consolas, monospace";
       c.fillText(String(n + 1), 28, 107 + r * 35);
       let room = (last ? typed : 1) * 420;
       for (let k = 0; k < 4 && room > 0; k++) {
         const w = Math.min(room, 36 + noise(n * 7 + k) * 105);
-        c.fillStyle = [pale, ember, "#ffb27a", "#c9877a"][Math.floor(noise(n + k * 3) * 4)];
+        c.fillStyle = [pale, ember, "#c9ced8", "#b9606c"][Math.floor(noise(n + k * 3) * 4)];
         c.fillRect(x, 93 + r * 35, w, 13);
         x += w + 12;
         room -= w + 12;
@@ -818,10 +956,10 @@ function drawDesk(desk, duty, t) {
     for (let k = 0; k < 6; k++) {
       const x = 30 + (k % 3) * 196,
         y = 88 + Math.floor(k / 3) * 156;
-      c.fillStyle = k === at ? "#ff6a3c44" : "#ffffff12";
+      c.fillStyle = k === at ? "#ff344844" : "#ffffff12";
       c.fillRect(x, y, 182, 142);
       for (let b = 0; b < 6; b++) {
-        c.fillStyle = k === at ? ember : "#b57a68";
+        c.fillStyle = k === at ? ember : "#a85562";
         const h = 14 + noise(k * 11 + b) * 78;
         c.fillRect(x + 16 + b * 26, y + 122 - h, 17, h);
       }
@@ -850,23 +988,29 @@ function drawDesk(desk, duty, t) {
       }
     }
   } else if (kind === "art") {
-    // A laurel wreath drawn leaf by leaf.
-    const grown = (t * 5) % 34;
-    c.fillStyle = ember;
-    for (let k = 0; k < Math.min(26, grown); k++) {
-      const side = k % 2 ? 1 : -1,
-        a = Math.floor(k / 2) * 0.21 + 0.2;
-      c.save();
-      c.translate(W / 2 + side * 122 * Math.sin(a), 242 + 122 * Math.cos(a));
-      c.rotate(-side * a);
+    // The helmet is drawn line by line.
+    const strokes = [
+      [[-88, 60], [-100, -40], [-80, -110], [-30, -140], [30, -140], [80, -110], [100, -40], [88, 60], [45, 130], [-45, 130], [-88, 60]],
+      [[-104, -10], [-122, -40], [-128, -185], [-100, -80]],
+      [[104, -10], [122, -40], [128, -185], [100, -80]],
+      [[-82, -42], [-16, -4], [-28, 16], [-74, -14], [-82, -42]],
+      [[82, -42], [16, -4], [28, 16], [74, -14], [82, -42]],
+      [[-76, 34], [-50, 62], [-34, 48], [-17, 72], [0, 54], [17, 72], [34, 48], [50, 62], [76, 34], [48, 92], [30, 82], [12, 104], [-12, 104], [-30, 82], [-48, 92], [-76, 34]],
+    ];
+    let left = (t * 9) % 62;
+    c.strokeStyle = ember;
+    c.lineWidth = 6;
+    c.lineJoin = "round";
+    for (const line of strokes) {
+      if (left <= 0) break;
       c.beginPath();
-      c.ellipse(0, 0, 27, 10, side * 0.7, 0, 7);
-      c.fill();
-      c.restore();
+      line.slice(0, Math.ceil(left) + 1).forEach(([x, y]) => c.lineTo(W / 2 + x, 262 + y * 0.95));
+      c.stroke();
+      left -= line.length;
     }
   } else {
     // Commits travel along the branch.
-    c.strokeStyle = "#b57a68";
+    c.strokeStyle = "#a85562";
     c.lineWidth = 6;
     c.beginPath();
     c.moveTo(50, 285);
@@ -891,6 +1035,18 @@ function drawDesk(desk, duty, t) {
   desk.task.map.needsUpdate = desk.live.map.needsUpdate = true;
 }
 
+// Move along a planned path. Returns the heading while walking.
+function follow(v, dt) {
+  v.elapsed += dt;
+  if (v.elapsed < 0) return null;
+  while (v.path.length && v.elapsed >= v.path[0].end)
+    v.root.position.copy(v.path.shift().b);
+  const p = v.path[0];
+  if (!p) return null;
+  v.root.position.lerpVectors(p.a, p.b, (v.elapsed - p.start) / (p.end - p.start));
+  return Math.atan2(p.velocity.x, p.velocity.z);
+}
+
 // ULTRON works seated at the command table. "goal" is true while a task is running.
 function command(v, t, dt, goal, duty) {
   const { desk } = v;
@@ -907,17 +1063,12 @@ function command(v, t, dt, goal, duty) {
     desk.next = t + (compactGPU ? 0.25 : 0.1);
     drawDesk(desk, v.duty, t);
   }
-  const { root, body, spine, head, limbs, crown, seat, side, idle } = v;
+  const { root, body, spine, head, limbs, seat, side } = v;
   const ease = (x) => x * x * (3 - 2 * x);
   const before = root.position.clone();
-  if (v.sit === 0) {
-    // On foot: go beside the chair, or back to the waiting spot.
-    const to = goal ? side : idle;
-    const left = root.position.distanceTo(to);
-    if (left > 0.001)
-      root.position.lerp(to, Math.min(1, (dt * 1.25) / left));
-    else if (goal) v.sit = 0.0001;
-  } else {
+  // On foot the route planner moves him. Beside the chair he sits, or stands up to leave.
+  if (v.path.length) follow(v, dt);
+  else if (v.dest === "desk") {
     v.sit = Math.max(0, Math.min(1, v.sit + (goal ? dt : -dt) / 1.5));
     root.position.lerpVectors(side, seat, ease(v.sit));
   }
@@ -926,17 +1077,15 @@ function command(v, t, dt, goal, duty) {
   const turn =
     step > 0.0001
       ? Math.atan2(heading.x, heading.z)
-      : goal || v.sit
+      : v.dest === "desk"
         ? Math.PI
-        : 0.24 * Math.sin(t * 0.5);
+        : 0.3 + 0.24 * Math.sin(t * 0.5);
   const gap = Math.atan2(
     Math.sin(turn - root.rotation.y),
     Math.cos(turn - root.rotation.y),
   );
   root.rotation.y += gap * (1 - Math.exp(-dt * 9));
   gait(v, t, dt, step / root.scale.x, "idle");
-  crown.rotation.y = 0.12 * Math.sin(t * 0.7);
-  crown.position.y = 0.288 + 0.008 * Math.sin(t * 1.6);
   const s = ease(v.sit);
   if (!s) return;
   const mix = (a, b) => a + (b - a) * s;
@@ -1007,6 +1156,84 @@ function command(v, t, dt, goal, duty) {
   }
 }
 
+// Workshop life: the arms tune the armour while ULTRON waits, and the board lists
+// the latest public deliveries read from GitHub.
+function workshop({ arms, board, boardMap }, t, present) {
+  for (const { s, turn, lower, upper, wrist } of arms) {
+    const q = t * 0.7 + s * 1.3;
+    const ease = 0.03;
+    const go = (part, axis, value) =>
+      (part.rotation[axis] += (value - part.rotation[axis]) * ease);
+    go(turn, "y", present ? -s * (1.1 + 0.16 * Math.sin(q)) : -s * 0.35);
+    go(lower, "x", present ? 0.3 + 0.1 * Math.sin(q * 1.3) : -0.25);
+    go(upper, "x", present ? 1.2 + 0.18 * Math.sin(q * 0.9 + 1) : 2.2);
+    go(wrist, "x", present ? 0.7 + 0.3 * Math.sin(q * 1.7) : 0.6);
+  }
+  if (t < (board.next || 0)) return;
+  board.next = t + 2;
+  const items = PROJECTS.flatMap((p) =>
+    (snapshots.get(p.id) || []).map((e) => ({ ...e, project: p.name })),
+  )
+    .sort((a, b) => b.time - a.time)
+    .slice(0, 6);
+  const key = items.map((e) => e.key).join() + (demo ? "demo" : "");
+  if (key === board.key) return;
+  board.key = key;
+  const c = board.getContext("2d"),
+    k = board.width / 1280,
+    H = 819;
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.fillStyle = "#0d0a0f";
+  c.fillRect(0, 0, 1280, H + 1);
+  c.fillStyle = "#ff3448";
+  c.font = "bold 50px Segoe UI, sans-serif";
+  c.fillText("ENTREGAS", 48, 82);
+  c.font = "26px Segoe UI, sans-serif";
+  c.fillStyle = "#a88a90";
+  c.textAlign = "right";
+  c.fillText("GitHub · mais recentes", 1232, 78);
+  c.textAlign = "left";
+  c.fillStyle = "#ff3448";
+  c.fillRect(48, 108, 1184, 4);
+  if (!items.length) {
+    c.fillStyle = "#ffe9ea";
+    c.font = "34px Segoe UI, sans-serif";
+    c.fillText("Aguardando a leitura do GitHub", 48, 190);
+  }
+  const fit = (text, width) => {
+    if (c.measureText(text).width <= width) return text;
+    while (text && c.measureText(text + "…").width > width) text = text.slice(0, -1);
+    return text + "…";
+  };
+  items.forEach((e, n) => {
+    const y = 172 + n * 110;
+    c.fillStyle = n ? "#ffffff0a" : "#ff344826";
+    c.fillRect(48, y - 44, 1184, 98);
+    c.fillStyle = "#ff3448";
+    c.fillRect(48, y - 44, 7, 98);
+    c.font = "bold 25px Segoe UI, sans-serif";
+    c.fillText(fit(e.project + "  ·  " + e.kind, 760), 78, y - 6);
+    c.fillStyle = "#a88a90";
+    c.font = "24px Segoe UI, sans-serif";
+    c.textAlign = "right";
+    c.fillText(
+      new Date(e.time).toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      1212,
+      y - 6,
+    );
+    c.textAlign = "left";
+    c.fillStyle = "#ffe9ea";
+    c.font = "32px Segoe UI, sans-serif";
+    c.fillText(fit(e.message, 1120), 78, y + 34);
+  });
+  boardMap.needsUpdate = true;
+}
+
 // Render portraits with the same materials and facial geometry as the live rig.
 function portraits(T, renderer, world, crew) {
   const scene = new T.Scene(),
@@ -1024,6 +1251,10 @@ function portraits(T, renderer, world, crew) {
     const clone = body.clone();
     scene.background = new T.Color(a.color).multiplyScalar(0.081);
     scene.add(clone);
+    // ULTRON's fins need a wider frame.
+    cam.fov = a.id === "ultron" ? 41 : 31;
+    cam.updateProjectionMatrix();
+    cam.lookAt(0, a.id === "ultron" ? 1.83 : 1.746, 0);
     renderer.render(scene, cam);
     a.portrait = renderer.domElement.toDataURL();
     scene.remove(clone);

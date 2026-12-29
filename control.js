@@ -22,7 +22,7 @@ const AGENTS = [
     name: "Ultron",
     provider: "Claude",
     role: "Comando",
-    color: "#ff6a45",
+    color: "#ff3346",
   },
   {
     id: "atlas",

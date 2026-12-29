@@ -6,7 +6,8 @@ const src = (name) =>
     require("node:path").resolve(__dirname, "..", name + ".js"),
     "utf8",
   );
-const villa = src("villa");
+const villa = src("villa"),
+  android = src("android");
 const wing = (x, z, yaw) => {
   const g = new T.Group();
   g.position.set(x, 0, z);
@@ -22,7 +23,11 @@ const setup = new Function(
   "lab",
   "studio",
   "top",
-  "const V=T.Vector3,pi=Math.PI;" +
+  "const V=T.Vector3,pi=Math.PI,commander={path:[]};" +
+    android.slice(
+      android.indexOf("function follow("),
+      android.indexOf("// ULTRON works seated at the command table."),
+    ) +
     villa.slice(
       villa.indexOf("function route("),
       villa.indexOf("let demoStart"),

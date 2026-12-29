@@ -47,24 +47,24 @@ function buildVilla(lib) {
       normalScale: new T.Vector2(strength, strength),
     });
   }
-  const brass = mat(0x92694b, 0.25, 0.89),
-    steel = mat(0x66666a, 0.32, 0.72),
-    bronze = mat(0x92694b, 0.33, 0.68),
-    black = mat(0x29292c, 0.43),
-    ivory = mat(0xd8cec0, 0.49);
-  const marble = surface("stone", 0xd8cec0, 0.39, 0.24, 0.24, 0.31),
-    walnut = surface("walnut", 0x5c3829, 0.46, 2, 1),
-    oak = surface("walnut", 0x92694b, 0.36, 1, 1);
-  const deck = surface("tile", 0x726762, 0.245, 0.17, 0.17, 0.12),
-    soffit = surface("walnut", 0xa36544, 0.52, 0.22, 0.21),
+  const brass = mat(0x6a6d76, 0.25, 0.89),
+    steel = mat(0x63666e, 0.32, 0.72),
+    bronze = mat(0x3c3e46, 0.33, 0.68),
+    black = mat(0x1d1e23, 0.43),
+    ivory = mat(0xd6d8dd, 0.49);
+  const marble = surface("stone", 0x8f9fcc, 0.39, 0.24, 0.24, 0.31),
+    walnut = surface("walnut", 0x39343a, 0.46, 2, 1),
+    oak = surface("walnut", 0x5d5a62, 0.36, 1, 1);
+  const deck = surface("tile", 0x565d70, 0.245, 0.17, 0.17, 0.12),
+    soffit = surface("walnut", 0x4d474d, 0.52, 0.22, 0.21),
     basalt = surface("cliff", 0x615d63, 0.81, 2, 1.3, 1.4),
-    wall = surface("stone", 0x4f4847, 0.36);
+    wall = surface("stone", 0x3f4148, 0.36);
   const neon = (color, k) =>
     new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k) });
-  const red = neon(0xe21b38, 2.8),
-    warm = neon(0xffbe72, 2.1),
-    hot = neon(0xffdeb0, 4),
-    aqua = neon(0xe21b38, 2.1);
+  const red = neon(0xec1016, 2.8),
+    warm = neon(0xf01218, 2.3),
+    hot = neon(0xfff0ea, 4),
+    aqua = neon(0xec1016, 2.1);
   const glass = new T.MeshPhysicalMaterial({
     color: 0xb7d5ef,
     roughness: 0.095,
@@ -172,7 +172,7 @@ function buildVilla(lib) {
   const lab = wing(ops, -12, -2, 0.32),
     studio = wing(ops, 12, 0, -0.24);
   const rooms = [
-    ["Jantar", "Lounge", "Piscina"],
+    ["Jantar", "Lounge", "Oficina"],
     ["KLEOS", "Comando", "Clareza"],
     ["Jardim", "Executiva", "Suíte"],
   ];
@@ -193,13 +193,13 @@ function buildVilla(lib) {
       [11, -10],
     ],
   ];
-  const stone = mat(0xd8cec0),
-    graphite = mat(0x29292c),
+  const stone = mat(0xbfc2ca),
+    graphite = mat(0x24252b),
     titanium = mat(0x66666a, 0.32, 0.68);
   const outline = new T.Shape();
   outline.moveTo(-19, 1);
   outline.bezierCurveTo(-20, 12, -10, 16, 2, 16);
-  outline.bezierCurveTo(11, 16, 18, 12, 19, 3);
+  outline.bezierCurveTo(15.5, 16, 20.5, 14.5, 19, 3);
   outline.bezierCurveTo(21, -12, 21, -16, 12, -16);
   outline.bezierCurveTo(5, -16, 3, -14, -4, -14);
   outline.bezierCurveTo(-14, -14, -19, -10, -19, 1);
@@ -290,7 +290,7 @@ function buildVilla(lib) {
     consoleTable(suite, 2.86 * s, -2.8, 0.55, 0.55, 0.66);
     oval(suite, s * 2.86, 1, -2.8, 0.29, 0.29, 0.29, warm);
   }
-  mural(suite, 0, -4.13, "#d8cec0", 0);
+  mural(suite, 0, -4.13, "#ff4a5a", 0);
   // Garden court and an open kitchen adjoining the dining zone.
   const garden = wing(floors[2], -12, -11);
   drum(0, 0.13, 0, 4.2, 0.26, graphite, garden, 0.73);
@@ -361,7 +361,7 @@ function buildVilla(lib) {
     drum(side * 4.12, 2.22, -3.42, 0.32, 4.44, graphite, ops);
     drum(side * 4.12, 1, -3.42, 0.33, 0.04, red, ops);
   }
-  // Built-in planting shields the pool from the workstations.
+  // Built-in planting shields the workshop from the workstations.
   for (const [x, z, yaw] of [
     [-10.65, 5.61, 0.13],
     [14.15, 5.47, -0.09],
@@ -373,12 +373,11 @@ function buildVilla(lib) {
     for (let n = -2; n <= 2; n++)
       furnish(bed, "fern_02", n * 0.51, 0, 0.36 + rand() * 0.21, n, 0.4);
   }
-  const poolShape = contour(10.7, 0.4, 10.1, 6.9, 2.7);
   function label(p, x, y, z, text) {
     const map = texture(1024, 128, (c, w, h) => {
       c.font = "500 54px Segoe UI";
       c.textAlign = "center";
-      c.fillStyle = "#ffdfb5";
+      c.fillStyle = "#ffe4e4";
       c.fillText(text.toUpperCase().split("").join("  "), w / 2, 86);
     });
     obj(
@@ -407,11 +406,11 @@ function buildVilla(lib) {
       drum(X, h + 0.137, Z, 0.054, 0.129, brass, p);
       oval(p, X, h, Z, 0.156, 0.156, 0.156, glass);
       oval(p, X, h, Z, 0.049, 0.091, 0.049, hot);
-      halo(p, X, h, Z, 0.93, 0.93, 0xffb760, 0.35);
+      halo(p, X, h, Z, 0.93, 0.93, 0xffd0c6, 0.35);
     }
   }
   function rug(p, x, z, w, d) {
-    const carpet = surface("leather", 0xddc4a8, 0.9, 3, 3, 0.75);
+    const carpet = surface("leather", 0x80838c, 0.9, 3, 3, 0.75);
     drum(x, 0.017, z, w / 2, 0.027, carpet, p, d / w);
   }
   function consoleTable(p, x, z, r, d, h = 0.8) {
@@ -493,7 +492,7 @@ function buildVilla(lib) {
       let g = ctx.createLinearGradient(0, 0, width, height);
       g.addColorStop(0, "#0d1015");
       g.addColorStop(0.4, "#201c21");
-      g.addColorStop(1, "#423127");
+      g.addColorStop(1, "#3a1b22");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, width, height);
       ctx.strokeStyle = tint;
@@ -531,35 +530,6 @@ function buildVilla(lib) {
       p,
     );
   }
-  // Turquoise infinity edge and independent moving reflections.
-  slab(social, contour(10.7, 0.4, 10.42, 7.21, 2.78), 0.02, 0.12, marble);
-  slab(
-    social,
-    contour(10.7, 0.4, 10.2, 7.01, 2.72),
-    0.14,
-    0.041,
-    titanium,
-    0.007,
-  );
-  mirror(social, poolShape, 0.203, true);
-  for (let i = 0; i < 3; i++) {
-    let x = 9.12 + i * 2.37;
-    soft(social, x, 0.262, -3.31, 2.05, 0.147, 1.19, 0.066, walnut);
-    soft(social, x, 0.43, -3.31, 2.03, 0.242, 1.16, 0.104, ivory);
-    soft(social, x, 0.78, -3.83, 2.04, 0.9, 0.24, 0.089, ivory).rotation.x =
-      -0.26;
-    soft(
-      social,
-      x - 0.53,
-      0.789,
-      -3.58,
-      0.63,
-      0.59,
-      0.29,
-      0.132,
-      oak,
-    ).rotation.z = 0.15;
-  }
   const screens = new Map();
   function display(p, x, y, z, w, h, theme, id = 0, angle = 0) {
     const base = group(p, x, y, z);
@@ -567,9 +537,9 @@ function buildVilla(lib) {
     soft(base, 0, 0, 0, w + 0.096, h + 0.098, 0.077, 0.034, steel);
     const key = theme + ":" + id;
     if (!screens.has(key)) {
-      const color = ["#ffac58", "#e21b38", "#d8cec0"][theme];
+      const color = ["#ff7a5c", "#ff2b45", "#e8ebf2"][theme];
       const map = texture(1024, 512, (c, W, H) => {
-        c.fillStyle = ["#1f130d", "#23060c", "#041518"][theme];
+        c.fillStyle = ["#1d0d0b", "#23060c", "#10131a"][theme];
         c.fillRect(0, 0, W, H);
         c.fillStyle = color;
         c.font = "bold 28px Segoe UI";
@@ -756,7 +726,7 @@ function buildVilla(lib) {
         -1.536,
         2.05,
         1.2,
-        [0xff9236, 0xff143a, 0x92694b][j],
+        [0xff4a36, 0xff143a, 0xb04858][j],
         0.18,
       );
     }
@@ -769,6 +739,138 @@ function buildVilla(lib) {
     furnish(top, "modern_arm_chair_01", s * 4.34, 0.51, 1.16, -s * 1.25);
     furnish(top, "potted_plant_04", s * 4.4, -3.48, 1.52);
   }
+  // Workshop. ULTRON waits on the assembly ring, beside the armour bay and the
+  // board that lists real deliveries from GitHub.
+  const shop = group(social, 10.7, 0, 0.4);
+  const bay = (inset) => contour(0, 0, 10.5 - inset, 7 - inset, 2.7 - inset / 2);
+  slab(shop, bay(0), 0.002, 0.012, titanium, 0);
+  slab(shop, bay(0.16), 0.004, 0.016, deck, 0);
+  mirror(shop, bay(0.5), 0.024);
+  sweep(
+    shop,
+    bay(0.32)
+      .getSpacedPoints(120)
+      .slice(0, -1)
+      .map((v) => new V(v.x, 0.03, -v.y)),
+    0.02,
+    red,
+    true,
+  );
+  const spot = new V(0, 0, 0.5);
+  drum(spot.x, 0.02, spot.z, 1.32, 0.03, graphite, shop);
+  for (const [r, m] of [
+    [1.3, red],
+    [1.02, titanium],
+    [0.62, red],
+  ])
+    ring(shop, spot.x, 0.04, spot.z, r, m, 0.017);
+  for (let k = 0; k < 12; k++) {
+    const a = (k * pi) / 6;
+    box(
+      spot.x + 1.16 * Math.sin(a),
+      0.038,
+      spot.z + 1.16 * Math.cos(a),
+      0.03,
+      0.012,
+      0.17,
+      k % 3 ? steel : red,
+      shop,
+    ).rotation.y = a;
+  }
+  // Assembly arms stay behind the ring, so the way out is clear. They move, so they
+  // live outside the floors, whose repeated meshes are merged into instances.
+  const rig = group(world, 10.7, 0, 10.4);
+  const arms = [-1, 1].map((s) => {
+    const base = group(rig, s * 1.85, 0, -0.42);
+    shadow(shop, s * 1.85, -0.42, 1.5, 1.5);
+    drum(0, 0.11, 0, 0.4, 0.22, graphite, base);
+    drum(0, 0.235, 0, 0.33, 0.03, red, base);
+    const turn = group(base, 0, 0.25, 0);
+    drum(0, 0.13, 0, 0.23, 0.26, titanium, turn);
+    const lower = group(turn, 0, 0.3, 0);
+    const pivot = (p, r, w) => {
+      drum(0, 0, 0, r, w, steel, p).rotation.z = pi / 2;
+      drum(0, 0, 0, r * 0.55, w + 0.02, red, p).rotation.z = pi / 2;
+    };
+    pivot(lower, 0.17, 0.32);
+    soft(lower, 0, 0.55, 0, 0.18, 1.02, 0.22, 0.05, ivory);
+    soft(lower, 0, 0.55, 0.115, 0.05, 0.7, 0.02, 0.008, red);
+    const upper = group(lower, 0, 1.12, 0);
+    pivot(upper, 0.13, 0.27);
+    soft(upper, 0, 0.42, 0, 0.13, 0.76, 0.15, 0.04, ivory);
+    const wrist = group(upper, 0, 0.84, 0);
+    pivot(wrist, 0.09, 0.2);
+    drum(0, 0.13, 0, 0.055, 0.2, steel, wrist);
+    for (const k of [-1, 1])
+      soft(wrist, k * 0.055, 0.29, 0, 0.025, 0.17, 0.06, 0.008, titanium);
+    turn.rotation.y = -s * 0.95;
+    lower.rotation.x = 0.28;
+    upper.rotation.x = 1.25;
+    wrist.rotation.x = 0.75;
+    return { s, turn, lower, upper, wrist };
+  });
+  // Four armour capsules. buildCrew places the prototypes inside.
+  const vitrine = glass.clone();
+  vitrine.opacity = 0.07;
+  const capsules = [0, 1, 2, 3].map((k) => {
+    const x = -3.1 + k * 1.26,
+      z = -2.72;
+    drum(x, 0.09, z, 0.56, 0.18, graphite, shop);
+    drum(x, 0.19, z, 0.5, 0.02, red, shop);
+    drum(x, 2.62, z, 0.56, 0.2, graphite, shop);
+    drum(x, 2.51, z, 0.3, 0.02, hot, shop);
+    drum(x, 1.35, z, 0.53, 2.32, vitrine, shop);
+    box(x, 1.35, z - 0.53, 0.5, 2.4, 0.06, walnut, shop);
+    box(x, 1.35, z - 0.49, 0.03, 2.2, 0.02, red, shop);
+    halo(shop, x, 1.3, z - 0.3, 1.5, 2.9, 0xff1a30, 0.2);
+    return shop.localToWorld(new V(x, 0.2, z));
+  });
+  box(-1.21, 2.79, -2.86, 5.2, 0.14, 0.86, titanium, shop);
+  box(-1.21, 2.78, -2.42, 5.1, 0.03, 0.03, red, shop);
+  // Delivery board.
+  const boardBase = group(shop, 3.05, 0, -2.6);
+  boardBase.rotation.y = -0.16;
+  soft(boardBase, 0, 1.6, -0.06, 3.5, 2.36, 0.12, 0.04, graphite);
+  for (const s of [-1, 1]) box(s * 1.3, 0.24, -0.06, 0.12, 0.48, 0.3, titanium, boardBase);
+  box(0, 0.36, 0.01, 3.3, 0.025, 0.03, red, boardBase);
+  const board = document.createElement("canvas");
+  board.width = compactGPU ? 768 : 1280;
+  board.height = board.width * 0.64;
+  const boardMap = new T.CanvasTexture(board);
+  boardMap.colorSpace = T.SRGBColorSpace;
+  boardMap.anisotropy = 8;
+  obj(
+    new T.PlaneGeometry(3.4, 2.176),
+    new T.MeshBasicMaterial({ map: boardMap, color: new T.Color(1.5, 1.5, 1.5) }),
+    0,
+    1.6,
+    0.012,
+    boardBase,
+  );
+  // Workbench facing the terrace.
+  soft(shop, 3.5, 0.86, 1.2, 2.3, 0.09, 0.95, 0.04, graphite);
+  soft(shop, 3.5, 0.81, 1.69, 2.2, 0.02, 0.02, 0.006, red);
+  for (const s of [-1, 1]) soft(shop, 3.5 + s * 0.85, 0.41, 1.2, 0.3, 0.82, 0.7, 0.04, steel);
+  display(shop, 2.95, 1.32, 0.95, 0.98, 0.55, 1, 1, 0.1);
+  display(shop, 4.05, 1.32, 0.95, 0.98, 0.55, 1, 3, -0.1);
+  // Light lines join every wing to the command table.
+  for (const points of [
+    [[-3.9, -0.4], [-5.4, -0.3], [-7, -0.55]],
+    [[3.9, -0.4], [5.2, 0.1], [7, 0.35]],
+    [[0, -4.05], [0, -5], [0, -6.1]],
+    [[1.6, 2.35], [3.4, 2.75], [5.2, 4], [6.15, 6.4], [6.3, 7.4]],
+  ])
+    for (const s of [-0.09, 0.09])
+      sweep(
+        floors[0],
+        points.map(([x, z], i) => {
+          const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],
+            l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          return new V(x - (s * (b[1] - a[1])) / l, 0.012, z + (s * (b[0] - a[0])) / l);
+        }),
+        0.016,
+        red,
+      );
   // Navigation globe. Coastlines come from Natural Earth's 1:110m land polygons.
   const globe = group(ops, 0, 2.51, -0.709);
   const land = texture(2048, 1024, (c, w, h) => {
@@ -1012,5 +1114,11 @@ function buildVilla(lib) {
     lab,
     studio,
     top,
+    glass,
+    capsules,
+    arms,
+    board,
+    boardMap,
+    spot: shop.localToWorld(spot.clone()),
   };
 }

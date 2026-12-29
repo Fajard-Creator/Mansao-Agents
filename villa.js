@@ -165,28 +165,29 @@ async function mansion(T) {
     m.castShadow = true;
   });
   // Each route reserves space over time, including the approaches to both landings.
+  const commander = architecture.commander;
   function route(v, dest) {
+    const boss = v === commander;
     const { i, root, idle } = v;
     const lane = 3.55 + i * 0.24,
-      origin = root.position.clone();
+      origin = root.position.clone(),
+      pace = boss ? 1.85 : 2.24;
     const station = (id) =>
       id === "executive" ? top : projectBy(id)?.room === "lab" ? lab : studio;
     const at = (id, z) => station(id).localToWorld(new V(i * 2 - 3, 0, z));
-    const goal = dest === "idle" ? idle : at(dest, -0.845);
     let a = origin,
       time = 0;
     const path = [];
-    function to(b, stair = null) {
+    function to(b) {
       const distance = a.distanceTo(b);
       if (distance < 0.0001) return;
-      const duration = stair?.duration || distance / 2.24;
+      const duration = distance / pace;
       path.push({
         a,
         b,
         start: time,
         end: time + duration,
         velocity: b.clone().sub(a).divideScalar(duration),
-        stair,
       });
       time += duration;
       a = b;
@@ -206,9 +207,20 @@ async function mansion(T) {
       const b = at(id, 2.1);
       return [b, new V(b.x, 0, lane)];
     }
-    for (const pt of approach(v.dest)) to(pt);
-    for (const pt of approach(dest).reverse()) to(pt);
-    to(goal);
+    if (boss) {
+      // One track joins the workshop and the chair, so he can also turn back halfway.
+      const { stops } = v,
+        left = v.path.length;
+      const low =
+        v.dest === "idle" ? Math.max(0, left - 1) : stops.length - 1 - Math.max(1, left);
+      const ahead =
+        dest === "idle" ? stops.slice(0, low + 1).reverse() : stops.slice(low + 1);
+      for (const pt of ahead) to(pt);
+    } else {
+      for (const pt of approach(v.dest)) to(pt);
+      for (const pt of approach(dest).reverse()) to(pt);
+      to(dest === "idle" ? idle : at(dest, -0.845));
+    }
     // Minimum distance of two linearly moving points during each overlapping time interval.
     const delta = new V(),
       speed = new V();
@@ -216,6 +228,7 @@ async function mansion(T) {
       let j = 0,
         k = 0;
       const offset = other.elapsed + delay;
+      const room = boss || other === commander ? 1.15 : 0.98;
       while (j < path.length && k < other.path.length) {
         const p = path[j],
           q = other.path[k];
@@ -233,7 +246,7 @@ async function mansion(T) {
             0,
             end - begin,
           );
-          if (delta.addScaledVector(speed, closest).lengthSq() < 0.98 ** 2)
+          if (delta.addScaledVector(speed, closest).lengthSq() < room ** 2)
             return true;
         }
         if (p.end < q.end - offset) j++;
@@ -242,8 +255,10 @@ async function mansion(T) {
       return false;
     }
     let delay = 0;
-    const active = crew.filter((o) => o !== v && o.path.length);
+    const active = [...crew, commander].filter((o) => o !== v && o.path.length);
     while (active.some((o) => conflicts(o, delay))) delay += 0.25;
+    // Turning back is only allowed when the way is clear at once.
+    if (boss && v.path.length && delay) return;
     v.elapsed = -delay;
     v.path = path;
     v.dest = dest;
@@ -257,6 +272,12 @@ async function mansion(T) {
           projectBy(s.project)
         ? s.project
         : "idle";
+  }
+  // ULTRON leaves the workshop when a task starts and returns when it ends.
+  function dispatch(goal) {
+    const v = commander,
+      dest = goal ? "desk" : "idle";
+    if (v.dest !== dest && !v.sit) route(v, dest);
   }
   function animate(v, t, dt) {
     const { root, i } = v;
@@ -282,21 +303,9 @@ async function mansion(T) {
               ? lab.rotation.y
               : studio.rotation.y);
     let step = 0;
-    v.tread = null;
-    if (v.path.length && (v.elapsed += dt) >= 0) {
+    if (v.path.length) {
       const before = root.position.clone();
-      while (v.path.length && v.elapsed >= v.path[0].end)
-        root.position.copy(v.path.shift().b);
-      const p = v.path[0];
-      if (p) {
-        const u = (v.elapsed - p.start) / (p.end - p.start);
-        root.position.lerpVectors(p.a, p.b, u);
-        turn = Math.atan2(p.velocity.x, p.velocity.z);
-        if (p.stair) {
-          const { j, dir, flight } = p.stair;
-          v.tread = { phase: (j + u) / 2 - 0.5, dir, flight, stairPoint };
-        }
-      }
+      turn = follow(v, dt) ?? turn;
       step = before.distanceTo(root.position);
     }
     root.rotation.y += wrap(turn - root.rotation.y) * (1 - Math.exp(-dt * 12));
@@ -434,7 +443,7 @@ async function mansion(T) {
     [70, "Suíte", 2, 11, 1, -10, 14, -0.47, 0.09, 0.51],
     [78, "Átrio central", 1, 0, 1, 0, 29, -0.65, 0.65, 0.91],
     [89, "Jantar", 0, -10, 1, 9, 12, 0.12, -0.56, 0.54],
-    [97, "Terraço", 0, 11, 1, 10, 16, -0.4, -1.2, 0.55],
+    [97, "Oficina", 0, 10.7, 1.2, 9.4, 13, -0.35, 0.45, 0.34],
     [105, "ULTRON", null, 0, 0, 1, 65, 0.1, 0.8, 0.72],
   ];
   function direct(elapsed) {
@@ -596,7 +605,14 @@ async function mansion(T) {
   resize();
   window.addEventListener("resize", resize);
   let previous = 0,
+    touched = -1e9,
+    escort = false,
     lastAgent = null;
+  for (const type of ["pointerdown", "wheel", "keydown"])
+    window.addEventListener(type, () => (touched = performance.now()), {
+      capture: true,
+      passive: true,
+    });
   let meterStart = 0,
     meterFrames = 0;
   $("showFps").onchange = () => {
@@ -663,15 +679,25 @@ async function mansion(T) {
     crew.forEach((v) => animate(v, t, dt));
     const ultron = architecture.commander,
       duty = agentStatus(ultron.a);
-    command(
-      ultron,
-      t,
-      dt,
+    const called =
       duty.state === "working" ||
-        duty.state === "observing" ||
-        (duty.state === "demo" && !!duty.project),
-      duty,
-    );
+      duty.state === "observing" ||
+      (duty.state === "demo" && !!duty.project);
+    const waiting = ultron.dest === "idle";
+    dispatch(called);
+    command(ultron, t, dt, called, duty);
+    // Nobody at the controls: the camera goes along to the desk and lets go at the end.
+    const untouched = !demo && ms - touched > 12000 && !$("panel").open;
+    if (waiting && ultron.dest === "desk" && untouched && !selected && focus === null) {
+      showAgent(ultron.a);
+      escort = true;
+    }
+    if (escort && (selected !== "ultron" || !untouched)) escort = false;
+    if (escort && ultron.dest === "idle" && !ultron.path.length) {
+      escort = false;
+      choose();
+    }
+    workshop(architecture, t, ultron.dest === "idle" && !ultron.path.length);
     let follow = [ultron, ...crew].find((v) => v.a.id === selected);
     if (!selected && lastAgent && !touring) choose(floor, focus, view);
     if (selected !== lastAgent) {
@@ -703,7 +729,8 @@ async function mansion(T) {
                     upright ? 1.95 : 1.3,
                     -0.4 - (upright ? 0 : 0.75 * Math.sin(angle)),
                   )
-                : new V(0, 1.17, 0),
+                : // On a phone the card covers the top, so he walks lower in the frame.
+                  new V(0, upright && follow === ultron ? 2.05 : 1.17, 0),
             )
         : new V(center[0], focus === null ? 0 : 1.22, center[1]).add(pan);
     const radius = shot

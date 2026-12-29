@@ -24,11 +24,17 @@ GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar 
 
 ## Ultron, o agente do comando
 
-O robô da sala Comando é um agente de verdade, com `status/ultron.json` próprio. Livre, ele espera de pé ao lado da mesa. Quando o estado passa a `working`, caminha até a cadeira, senta e digita no console até a tarefa terminar. Clique no retrato **Ultron** para acompanhar de perto e ler a tarefa atual. Clicar no robô abre a Central.
+O androide de metal polido, com visual inspirado no Ultron dos quadrinhos, é um agente de verdade, com `status/ultron.json` próprio. Livre, ele espera no anel de montagem da **Oficina**. Quando o estado passa a `working`, atravessa a casa a pé até o Comando, senta e trabalha até a tarefa terminar. Depois volta. Se ninguém estiver mexendo na página, a câmera acompanha o trajeto sozinha. Clique no retrato **Ultron** para acompanhar de perto e ler a tarefa atual. Clicar no androide abre a Central.
 
 Sentado, ele abre dois painéis holográficos. O da esquerda mostra o projeto, a tarefa e as etapas, com a barra de progresso. O da direita muda conforme o trabalho: código sendo digitado, análise, testes, arte ou envio ao GitHub. Ultron digita no teclado ou mexe no painel com a mão, conforme a atividade. Os dados vêm de dois campos opcionais do status, `activity` (`code`, `review`, `test`, `art` ou `publish`) e `steps` (até cinco itens `{"t":"texto","done":true}`).
 
-O estado chega pelo GitHub, então o movimento pode aparecer com alguns minutos de atraso.
+O estado chega pelo GitHub. A página consulta a cada 15 segundos, e o cache do GitHub às vezes acrescenta atraso.
+
+`tools/ultron-hook.sh` liga a conversa ao personagem. Nos hooks do Claude Code, `UserPromptSubmit` chama `start`, `PostToolUse` chama `beat` e `Stop` chama `stop`. O script não lê nem publica o texto da conversa. A configuração fica na máquina da sessão, em `~/.claude/settings.json`, e precisa ser refeita em cada máquina nova.
+
+## Oficina
+
+Ocupa o lugar da antiga piscina. Tem o anel de montagem, dois braços robóticos, quatro armaduras em cápsulas, uma bancada e o painel **Entregas**, que lista os commits, issues e PRs públicos mais recentes dos projetos monitorados.
 
 ## Panorama do GitHub
 
@@ -54,9 +60,9 @@ A página usa WebGL 2 e uma cópia local do Three.js 0.160.0, com licença em `T
 
 ## Desenvolvimento
 
-`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O cenário costeiro combina uma falésia contínua, ondas procedurais e vegetação em profundidade. A piscina reflete o edifício e o exterior em tempo real. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
+`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O cenário costeiro combina uma falésia contínua, ondas procedurais e vegetação em profundidade. O piso da Oficina reflete o edifício em tempo real nos computadores. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
 
-Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro simula o trânsito com partidas desencontradas a 30, 60, 90 e 120 fps. O segundo simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
+Para uma verificação sem rede, execute `node tools/traffic.cjs`, `node tools/walk.cjs` e `node tools/bridge.cjs`. O primeiro simula o trânsito com partidas desencontradas a 30, 60, 90 e 120 fps. O segundo confere a caminhada do Ultron, sozinho e com a equipe no salão. O terceiro simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
 
 Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, percorre as alas e verifica a distância entre os personagens, os controles de apresentação, o áudio e a central. Não envia tarefas. Execute também `node tools/github.cjs` para verificar descoberta, prioridade, atribuição de issues e expiração com dados simulados. A variável `CHROME` pode indicar o executável do Chromium.
 
