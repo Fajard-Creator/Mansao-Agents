@@ -1,8 +1,7 @@
 {
-  "state": "working",
-  "project": "mansao",
-  "task": "Pesquisa de renda: afiliados e produtos rentáveis",
+  "state": "idle",
+  "project": null,
+  "task": "",
   "activity": "research",
-  "startedAt": "2026-12-29T14:37:40Z",
-  "updatedAt": "2026-12-29T14:37:40Z"
+  "updatedAt": "2026-12-29T14:45:00Z"
 }
