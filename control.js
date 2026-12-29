@@ -170,6 +170,7 @@ function render() {
       " trabalhando";
   const list = $("agents");
   $("team").classList.toggle("many", AGENTS.length > 6);
+  $("team").classList.toggle("crowd", AGENTS.length > 11);
   list.replaceChildren();
   AGENTS.forEach((a) => {
     const s = agentStatus(a),

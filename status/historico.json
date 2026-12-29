@@ -268,6 +268,16 @@
       "result": "Plano de renda aprovado pelo Alessandro. Kit executável pronto: nome/usernames verificados sem perfil público, textos de canal/Instagram, passo a passo de criação e declaração de mídias no Mercado Livre, 10 ofertas para aprovar e calendário da primeira semana. Aguardando Alessandro criar as contas; nada criado ou postado.",
       "start": "2026-12-29T17:46:00Z",
       "end": "2026-12-29T17:47:42Z"
+    },
+    {
+      "id": "ultron-2026-12-29-mansao-nova",
+      "role": "ultron",
+      "project": "mansao",
+      "title": "Mansão nova no ar",
+      "result": "Casa de seis níveis em volta do planeta, com planta própria, móveis, tecnologia em LED vermelho, penhasco e mar. Equipe com aparência realista que anda, senta e circula. Visita em primeira pessoa e pelos olhos dos agentes. Aposentos para Ultron, JARVIS e C3PO.",
+      "start": "2026-12-29T02:00:00Z",
+      "end": "2026-12-29T19:25:43Z",
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/5877fec"
     }
   ]
 }

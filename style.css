@@ -718,6 +718,28 @@ nav,
     min-width: 62px;
   }
 }
+/* The whole house in three narrow columns, clear of the logo and of the footer. */
+@media (min-width: 781px) {
+  #team.crowd #agents {
+    grid-template-columns: repeat(3, 66px);
+  }
+  #team.crowd .agent-row {
+    min-width: 0;
+    padding: 5px 2px;
+    gap: 3px;
+  }
+  #team.crowd .agent-row b {
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10.5px;
+  }
+  #team.crowd .agent-row:not(:first-child):after {
+    right: 11px;
+    top: 30px;
+  }
+}
 @media (max-width: 780px) {
   #team {
     max-width: 96vw;
