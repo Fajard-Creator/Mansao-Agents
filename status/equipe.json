@@ -38,9 +38,9 @@
     {
       "slot": 5,
       "role": "revisao",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T13:31:43Z"
+      "state": "working",
+      "project": "mansao",
+      "updatedAt": "2026-12-29T13:31:55Z"
     },
     {
       "slot": 6,
