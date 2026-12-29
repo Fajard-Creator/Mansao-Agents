@@ -1,13 +1,13 @@
 {
   "state": "working",
   "project": "kleos",
-  "activity": "test",
-  "task": "Verificar deslocamento da equipe para as mesas do KLEOS",
+  "activity": "code",
+  "task": "Combate, cenários e desempenho da Ascensão",
   "team": [
     "arte",
     "combate",
     "desempenho"
   ],
-  "startedAt": "2026-12-29T10:15:06.489Z",
-  "updatedAt": "2026-12-29T10:15:06.490Z"
+  "startedAt": "2026-12-29T10:17:11.731Z",
+  "updatedAt": "2026-12-29T10:17:11.731Z"
 }
