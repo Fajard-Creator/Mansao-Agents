@@ -322,13 +322,7 @@ function renderTasks() {
         );
       a.target = "_blank";
       a.rel = "noopener";
-      if(p.id==="clareza"){
-      const replay=el("button","Rever equipe no estúdio");
-      replay.disabled=!!demo;
-      replay.onclick=()=>{$("panel").close();window.replayFinance?.()};
-      card.append(replay);
-    }
-    card.append(a);
+      card.append(a);
     }
     t.append(card);
   });

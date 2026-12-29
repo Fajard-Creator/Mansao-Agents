@@ -1,8 +1,8 @@
 {
-  "state": "working",
-  "project": "clareza",
-  "activity": "test",
-  "task": "Validar reprodução 3D e publicação do Clareza",
+  "state": "idle",
+  "project": null,
+  "activity": "publish",
+  "task": "",
   "team": [],
   "roster": [
     "agenda",
@@ -10,5 +10,5 @@
     "simulacoes"
   ],
   "startedAt": "2026-12-29T17:18:41.122Z",
-  "updatedAt": "2026-12-29T17:25:38.503Z"
+  "updatedAt": "2026-12-29T17:27:53.980Z"
 }

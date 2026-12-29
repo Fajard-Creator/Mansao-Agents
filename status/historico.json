@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "jarvis-clareza-2-0",
+      "role": "jarvis",
+      "project": "clareza",
+      "title": "Clareza 2.0 beta publicado",
+      "start": "2026-12-29T17:18:41.122Z",
+      "end": "2026-12-29T17:27:53.980Z",
+      "result": "Chat, documentos, agenda e simulações integrados. Testes em Chromium e WebKit concluídos. Reprodução da equipe no estúdio financeiro validada com WebGL.",
+      "link": "https://fajard-creator.github.io/Clareza-Financeira---Teste/"
+    },
+    {
       "name": "Agenda",
       "role": "codigo",
       "id": "clareza-v2-0",

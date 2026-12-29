@@ -13,6 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  console.log(await p.evaluate(()=>[document.querySelector('#agents').innerText,AGENTS.map(a=>a.name),financeCrew.slice(10,14).map(v=>v.job)]))
  await p.waitForFunction(()=>financeCrew.slice(10,14).every(v=>v.job?.startsWith('clareza:')&&(v.path.length||v.sit)),null,{timeout:60000})
  for(const name of ['Agenda','Chat e documentos','Simulações']){
+  assert.ok(await p.getByRole("button",{name:name+" · Simulação",exact:true}).isVisible())
   await p.evaluate(name=>document.querySelector('[aria-label="'+name+' · Simulação"]').click(),name)
   console.log(await p.locator('#detail').innerText())
  }
