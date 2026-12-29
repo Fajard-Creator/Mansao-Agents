@@ -32,6 +32,28 @@
    "end": "2026-12-29T09:23:20Z",
    "score": 8,
    "verdict": "aprovado com ajustes"
+  },
+  {
+   "id": "jarvis-2026-12-29-3",
+   "role": "jarvis",
+   "project": "mansao",
+   "title": "JARVIS chega à Mansão",
+   "result": "Holograma azul e equipe própria, mesas divididas por projeto e câmera que segue quem chega e não solta no arraste. Os testes da casa ficaram para trás e foram ajustados depois.",
+   "start": "2026-12-29T10:04:00Z",
+   "end": "2026-12-29T10:24:09Z",
+   "score": 8,
+   "verdict": "aprovado com ajustes"
+  },
+  {
+   "id": "interface-2026-12-29-4",
+   "role": "interface",
+   "project": "mansao",
+   "title": "Aba Histórico",
+   "result": "Lista simples por dia, com o que cada agente fez, onde o projeto avançou e a nota do Ultron. Filtra por agente e por projeto, e abre por voz.",
+   "start": "2026-12-29T13:12:20Z",
+   "end": "2026-12-29T13:16:30Z",
+   "score": 9,
+   "verdict": "aprovado"
   }
  ]
 }

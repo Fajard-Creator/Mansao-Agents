@@ -767,7 +767,8 @@ nav,
   }
 }
 @media (max-width: 780px) {
-  #tour {
+  #tour,
+  #demo {
     display: none;
   }
 }
@@ -816,3 +817,141 @@ nav,
 font:600 12px system-ui;color:#c9ecff;background:#081621ed;border:1px solid #43baff99;border-radius:18px;padding:8px 14px}
 #presence[hidden],.touring #presence,#presence:empty {display:none}
 @media(max-height:500px){#presence{top:53px;padding:5px 10px}}
+
+/* History panel */
+#journal h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#journal .h-close {
+  float: right;
+  font-size: 20px;
+  padding: 6px 14px;
+}
+#journal .h-lead {
+  margin: 6px 0 18px;
+  color: #b9b4b0;
+}
+.h-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.h-chip {
+  padding: 6px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+}
+.h-chip span {
+  margin-left: 6px;
+  color: #b9b4b0;
+  font-variant-numeric: tabular-nums;
+}
+.h-chip[aria-pressed="true"] {
+  background: #922538;
+  border-color: #e21b38;
+}
+.h-chip[aria-pressed="true"] span {
+  color: #ffdfe3;
+}
+.h-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  margin-top: 14px;
+}
+.h-bar select {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.h-total {
+  margin: 0;
+  color: #b9b4b0;
+  font-size: 12px;
+}
+.h-day {
+  position: sticky;
+  top: -24px;
+  padding: 16px 0 8px;
+  background: #141419;
+  color: #b9b4b0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.h-item {
+  padding: 14px 0 16px;
+  border-top: 1px solid #ffffff1c;
+}
+.h-item :is(h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.h-item h3 {
+  margin-top: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.h-item > p {
+  margin-top: 4px;
+  color: #d3cec9;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.h-top,
+.h-foot,
+.h-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.h-top i {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+.h-top span,
+.h-top time {
+  color: #b9b4b0;
+}
+.h-top time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.h-foot {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.h-mark small {
+  color: #ff6a7b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h-mark b {
+  font-variant-numeric: tabular-nums;
+}
+.h-mark.good span {
+  color: #6fe2ba;
+}
+.h-mark.fix span {
+  color: #ffb954;
+}
+.h-mark.bad span {
+  color: #ff8a97;
+}
+.h-foot a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.h-empty {
+  color: #b9b4b0;
+  line-height: 1.5;
+}

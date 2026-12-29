@@ -467,17 +467,23 @@ let team = [],
   journal = [],
   syncedTeam = false;
 // What each agent did, written by ULTRON when a piece of work ends. Public input: clean it.
+const BOSSES = { ultron: "Ultron", jarvis: "JARVIS" };
 const readJournal = (list) =>
   (Array.isArray(list) ? list : [])
-    .filter((x) => x && typeof x.title === "string" && Object.hasOwn(ROLES, x.role))
+    .filter((x) => x && typeof x.title === "string" && (Object.hasOwn(BOSSES, x.role) || Object.hasOwn(ROLES, x.role)))
     .slice(0, 200)
     .map((x) => ({
       role: x.role,
-      name: typeof x.name === "string" ? x.name.slice(0, 24) : "",
+      name: typeof x.name === "string" && x.name ? x.name.slice(0, 24) : Object.hasOwn(BOSSES, x.role) ? BOSSES[x.role] : "",
       project: knownProject(x.project) ? x.project : null,
       title: x.title.slice(0, 90),
       result: typeof x.result === "string" ? x.result.slice(0, 240) : "",
+      start: Date.parse(x.start) || 0,
       end: Date.parse(x.end) || 0,
+      // ULTRON's rating of the delivery.
+      score: typeof x.score === "number" && x.score >= 0 && x.score <= 10 ? Math.round(x.score * 10) / 10 : null,
+      verdict: typeof x.verdict === "string" ? x.verdict.slice(0, 40) : "",
+      link: typeof x.link === "string" && /^https:\/\/[^\s]{4,300}$/.test(x.link) ? x.link : "",
     }))
     .sort((a, b) => b.end - a.end);
 function readTeam() {
@@ -530,7 +536,10 @@ async function syncRemote() {
     read("historico"),
     syncJarvis(),
   ]);
-  if (past.status === "fulfilled") journal = readJournal(past.value?.entries);
+  if (past.status === "fulfilled") {
+    journal = readJournal(past.value?.entries);
+    document.dispatchEvent(new Event("journal"));
+  }
   if (boss.status === "fulfilled") {
     const d = boss.value;
     if (validStatus(d) && (knownProject(d.project) || d.state !== "working")) external.ultron = d;

@@ -418,6 +418,19 @@ async function mansion(T) {
   function scale(k) {
     zoom = T.MathUtils.clamp(k * zoom, 0.14, 1.45);
   }
+  const author = (x) => x.name || ROLES[x.role]?.[0] || "Apoio";
+  const record = Historico.mount({
+    button: $("history"),
+    entries: () => journal,
+    who: author,
+    project: pName,
+    color: (x) =>
+      AGENTS.find((a) => a.name === author(x))?.color ||
+      (x.role === "ultron" ? "#e21b38" : TEAM_COLORS[Object.keys(ROLES).indexOf(x.role)] || "#8b93a6"),
+  });
+  // The second programmer of the day is "Código 2", but the record may only say "Código".
+  const recordOf = (a) =>
+    !a || a.id === "ultron" ? "" : record.has(a.name) ? a.name : Object.values(ROLES).find((r) => r[1] === a.role)?.[0] || a.name;
   const names = Nomes.mount({ T, cam, rooms, centers, go: (f, j) => choose(f, j) });
   Voz.mount({
     rooms: () =>
@@ -438,7 +451,8 @@ async function mansion(T) {
       else if (want.do === "task") {
         $("open").click();
         $("command").value = want.text.slice(0, 1800);
-      } else if (want.do === "eyes") return false;
+      } else if (want.do === "history") record.open({ who: recordOf(agentBy(want.agent)) });
+      else if (want.do === "eyes") return false;
     },
   });
   $("minus").onclick = () => scale(1.2);

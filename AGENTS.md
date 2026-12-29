@@ -13,3 +13,6 @@ Antes de publicar mudança na página, execute `node tools/versao.cjs`. Ele marc
 
 ## JARVIS (GPT / Codex)
 Nas tarefas autorizadas da Mansão e dos projetos vinculados, publique o próprio andamento pelo GitHub em status/jarvis.json no início, nas mudanças de etapa e no encerramento. Preserve os arquivos do Claude e confira a versão antes de escrever. Use horário UTC atual, resumo público genérico sem texto da conversa e campos state, project (mansao, kleos ou clareza), updatedAt, task e activity (review, code, art, test ou publish). Enquanto working, renove antes de 20 minutos. Encerre com idle e project null ou blocked se houver impedimento. Nunca assuma uma sessão ativa de outro agente. A página lê esse arquivo a cada 15 segundos. Conversas sem acesso ao repositório ou sem um aviso explícito de execução não geram eventos automaticamente.
+
+## Histórico
+Ao concluir uma entrega, acrescente um registro em `status/historico.json`: `id`, `role` (`ultron`, `jarvis` ou uma função da equipe), `project`, `title`, `result` (até 240 caracteres), `start` e `end` em UTC reais e, se houver, `link` https. É público: só o resultado, sem dados pessoais nem o texto do pedido. `score` e `verdict` são a avaliação do Ultron; deixe sem eles até ele avaliar.
