@@ -1,8 +1,8 @@
 {
-  "state": "working",
-  "project": "mansao",
-  "task": "Pesquisa profunda de renda com afiliados e PDF estratégico",
+  "state": "idle",
+  "project": null,
+  "task": "",
   "activity": "build",
-  "startedAt": "2026-12-29T17:29:03Z",
-  "updatedAt": "2026-12-29T17:29:03Z"
+  "startedAt": "2026-12-29T17:28:23Z",
+  "updatedAt": "2026-12-29T17:38:46Z"
 }
