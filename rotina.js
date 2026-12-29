@@ -148,7 +148,9 @@ function buildRoutine(T) {
   spot("cama2", "rest", -7.05, -16.62, 0, "q2", { y: UP, seat: [-7.05, -17.3], h: 0.56 });
   spot("leitura", "rest", 15.95, -15.15, -2.2, "q3", { y: UP, seat: [16.62, -14.66], h: 0.5, act: "read" });
 
-  // Lounge: the sofa faces the sea.
+  // Lounge: the sofa faces the sea. Seat points sit at the front edge of the
+  // cushions, not deep inside them, so thighs and shins stay in front of the
+  // sofa instead of clipping through its base.
   node("l1", -5.2, 8.4);
   node("l2", -5, 11.3);
   node("l3", -5.1, 13.1);
@@ -164,10 +166,10 @@ function buildRoutine(T) {
   node("se", 2.5, 11.45, 0, true);
   link("l2", "sw");
   link("l7", "se");
-  spot("sofa1", "rest", -0.95, 11.5, 0, "sw", { seat: [-0.95, 10.6], h: 0.66 });
-  spot("sofa2", "rest", 0.95, 11.5, 0, "se", { seat: [0.95, 10.6], h: 0.66 });
-  spot("poltrona1", "rest", -2.45, 12.72, 1.3, "sw", { seat: [-3.27, 12.57], h: 0.5, act: "read" });
-  spot("poltrona2", "rest", 2.45, 12.72, -1.3, "se", { seat: [3.27, 12.57], h: 0.5, act: "cup" });
+  spot("sofa1", "rest", -0.95, 11.5, 0, "sw", { seat: [-0.95, 11], h: 0.66 });
+  spot("sofa2", "rest", 0.95, 11.5, 0, "se", { seat: [0.95, 11], h: 0.66 });
+  spot("poltrona1", "rest", -2.45, 12.72, 1.3, "sw", { seat: [-2.84, 12.69], h: 0.5, act: "read" });
+  spot("poltrona2", "rest", 2.45, 12.72, -1.3, "se", { seat: [2.84, 12.69], h: 0.5, act: "cup" });
   spot("mar1", "rest", -1.8, 17, 0.1, "l4", { act: "sea" });
   spot("mar2", "rest", 2.2, 17, -0.1, "l5", { act: "sea" });
 
