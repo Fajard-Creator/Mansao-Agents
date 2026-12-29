@@ -16,6 +16,7 @@ const Voz = (() => {
     Planta: "arquitetura|arquiteto|arquiteta",
     Elenco: "personagens|personagem",
     Código: "programacao|programador|programadora",
+    Engenharia: "engenheiro|engenheira",
     Revisão: "revisor|revisora|critico|critica",
     Pesquisa: "pesquisador|pesquisadora|garimpeiro",
   };

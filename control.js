@@ -41,6 +41,7 @@ const ROLES = {
   revisao: ["Revisão", "Revisão"],
   pesquisa: ["Pesquisa", "Pesquisa"],
   arquitetura: ["Planta", "Arquitetura"],
+  engenharia: ["Engenharia", "Engenharia e tecnologia"],
   dados: ["Dados", "Dados e balanceamento"],
   geral: ["Apoio", "Apoio geral"],
 };

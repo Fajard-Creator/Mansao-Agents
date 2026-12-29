@@ -32,6 +32,7 @@ classifica() {
   while IFS='|' read -r id words; do
     if grep -qE "$words" <<<"$head"; then role=$id; break; fi
   done <<'R'
+engenharia|engenh|tecnolog|automac|instalac
 arte|\barte|grafic|visual|sprite|\banima|design|cenario|paisag
 interface|interface|\btela|menu|progress|naveg|camera|\bhud\b|\bux\b|\bui\b
 combate|combate|golpe|moveset|batalha|luta|habilidade
