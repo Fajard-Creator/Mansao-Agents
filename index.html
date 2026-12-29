@@ -4,13 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <meta name="build" content="9a0d670d8e" />
+    <meta name="build" content="605419144c" />
     <title>ULTRON | Mansão de agentes</title>
-    <link rel="stylesheet" href="style.css?v=eecb4a19ff" />
+    <link rel="stylesheet" href="style.css?v=5d517f79bc" />
   </head>
   <body>
     <div id="loading" role="status">ULTRON &nbsp; / &nbsp; Preparando a mansão…</div>
     <canvas id="world" aria-label="Mansão na falésia"></canvas>
+    <div id="names" aria-hidden="true"></div>
     <header>
       <div class="logo">
         <svg
@@ -125,6 +126,7 @@
         </p>
         <div class="tasklist" id="tasks"></div>
       </div>
+      <label class="meter"><input type="checkbox" id="showNames"> Mostrar o nome das salas</label>
       <label class="meter"><input type="checkbox" id="showFps"> Exibir FPS na cena</label>
       <label class="meter">Qualidade <select id="quality" aria-label="Qualidade gráfica"><option value="high">Alta · notebook</option><option value="light">Leve</option></select></label>
       <form id="connect" hidden class="card">
@@ -167,7 +169,8 @@
     <script src="interiors.js?v=8607970978"></script>
     <script src="android.js?v=0077deead0"></script>
     <script src="control.js?v=8276d1880e"></script>
+    <script src="nomes.js?v=cea3fd4a9d"></script>
     <script src="voz.js?v=7c1eb25939"></script>
-    <script src="villa.js?v=524314a0a4"></script>
+    <script src="villa.js?v=77e16ea78c"></script>
   </body>
 </html>

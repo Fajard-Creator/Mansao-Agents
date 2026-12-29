@@ -416,6 +416,7 @@ async function mansion(T) {
   function scale(k) {
     zoom = T.MathUtils.clamp(k * zoom, 0.14, 1.45);
   }
+  const names = Nomes.mount({ T, cam, rooms, centers, go: (f, j) => choose(f, j) });
   Voz.mount({
     rooms: () =>
       [...$("rooms").options].filter((o) => o.value).map((o) => ({ value: o.value, name: o.textContent })),
@@ -768,6 +769,8 @@ async function mansion(T) {
       innerHeight,
     );
 
+    cam.updateMatrixWorld();
+    names({ far: !follow && !shot && focus === null, floor, focus, upper: upper.visible, under });
     fx.draw(yaw, elevation);
     document.body.classList.add("ready");
     requestAnimationFrame(frame);

@@ -771,3 +771,43 @@ nav,
     display: none;
   }
 }
+
+#names {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#names button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 5px 11px;
+  border: 1px solid #ffffff2e;
+  border-radius: 99px;
+  background: #0e1014c9;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s;
+}
+#names button.on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#names button:hover {
+  border-color: #ff4659;
+  background: #b3152d;
+}
+@media (max-width: 780px) {
+  #names button {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+}
