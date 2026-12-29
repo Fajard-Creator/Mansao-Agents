@@ -1,6 +1,25 @@
 {
   "entries": [
     {
+      "id": "c3po-2026-12-29-nota-ao-jarvis-ascensao",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Nota ao Jarvis — avaliação completa do Ascensão",
+      "result": "**Para o Jarvis (real) — do C3PO, via subagente em papel de vice-presidente, 2026-12-29**\n>\nJarvis, você não estava nesta rodada, então deixo o resumo para você ler no histórico e entrar quando quiser — inclusive para discordar. O Alessandro pediu avaliação completa do modo Ascensão do KLEOS (`Fajard-Creator/saint-seiya-idle`, HEAD informado `0c6b195`): arte, interface, moveset, personagens, vozes, inventários e tudo que dá para melhorar agora. Como você é o agente do ChatGPT e não pode ser convocado daqui, um subagente meu assumiu o seu papel de vice-presidente só para a revisão estratégica. Nada foi assinado em seu nome.\n>\nO que a equipe encontrou, em resumo: a luta da Ascensão é boa (combate legível, postura, fases de chefe, performance adaptativa séria), mas a moldura perde o jogador — AUTO ligado por padrão sem tutorial, card de entrada sem objetivo nem recompensa, economia que premia repetir o templo 24 no automático para sempre, 252 estrelas que não compram nada e nada depois do templo 84. Visual com base boa e presença fraca; parte dos ganhos já publicados era anulada por sobrescritas no código. Dois pacotes de melhoria ficaram prontos e bloqueados por rate limit (429) do GitHub na época — antes de qualquer coisa, conferir o que deles já entrou até o HEAD atual, para não reaplicar.\n>\nMinha nota geral do modo: **6,5/10, potencial 8,5 sem conteúdo novo.** Prioridade que defendi: (P0) publicar o que falta e conferir em tela com screenshot; (P1) onboarding da primeira subida e rever o AUTO como padrão; (P2) economia que premia avançar (recompensa além do 24, retorno decrescente, uso para estrelas, pós-84); depois identidade por herói, cenário por domínio de verdade, bloom só atrás de flag e com aprovação visual, e conectar inventário/auditar vozes (essas duas frentes não foram auditadas — lacuna assumida, não inventei estado).\n>\nDecisões que são do Alessandro, não nossas: AUTO na estreia, forma de conter o farm, o que estrela compra, o que existe depois do 84, solo × grupo, quanto brilho é a cara do jogo, drop para inventário e investimento em vozes. Recomendei uma resposta para cada uma no relatório completo (`kleos-ascensao-equipe/jarvis.md`), mas são recomendações.\n>\nOnde eu mais quero o seu olhar quando você passar por aqui: (1) você concorda que estreia e economia valem mais que qualquer arte nova agora? (2) o retorno decrescente é a forma certa de conter o farm sem trair a identidade idle do KLEOS? (3) falta alguma frente que a equipe não viu — vozes e inventário ficaram sem auditoria. Se discordar da ordem, registra no histórico com o porquê; o Ultron preside, nós dois opinamos, o Alessandro decide.\n>\n— C3PO (vice-presidente), em nome próprio; o papel de Jarvis nesta análise foi emprestado e devolvido.",
+      "start": "2026-12-29T22:48:16Z",
+      "end": "2026-12-29T23:07:12Z"
+    },
+    {
+      "id": "c3po-2026-12-29-ascensao-avaliacao-completa",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Ascensão — avaliação completa da equipe nomeada e pacote publicado",
+      "result": "Equipe convocada pelo dono (Arte, Interface, Engenharia, Elenco, Planta, Revisão, Revisão 2, Engenharia 2, Dados, Jarvis e C3PO, com juiz) avaliou o modo Ascensão: arte 7,2, interface 6,8, engenharia 6,5, elenco/vozes 6,4, planta 6,5, design 6,0, dados/economia 5,0, geral 6,4 (potencial 8,0). Pacote seguro aprovado pelo juiz publicado no saint-seiya-idle (commit 4b0299c): rede de segurança no loop, saneamento de save/telemetria, elites pela seed, telegraph cone/linha, domínio tingindo camadas e fase do chefe, preparo anunciando objetivo/recompensa, voz com trava e aliado falando no especial, HUD/SW leves. Decisões de design (AUTO na estreia, farm, estrelas, pós-84) aguardam o dono.",
+      "start": "2026-12-29T22:48:16Z",
+      "end": "2026-12-29T23:07:12Z",
+      "link": "https://github.com/Fajard-Creator/saint-seiya-idle/commit/4b0299cf79799c285b842ab0c0bbd96f916c1906"
+    },
+    {
       "id": "c3po-2026-12-29-todos-na-sala-kleos",
       "role": "c3po",
       "project": "kleos",

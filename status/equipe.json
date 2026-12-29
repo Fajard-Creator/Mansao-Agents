@@ -3,65 +3,65 @@
     {
       "slot": 0,
       "role": "arte",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 1,
       "role": "interface",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 2,
       "role": "engenharia",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 3,
       "role": "personagens",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 4,
       "role": "arquitetura",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 5,
       "role": "revisao",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 6,
       "role": "revisao",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 7,
       "role": "engenharia",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 8,
       "role": "dados",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T22:57:14Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T23:07:12Z"
     },
     {
       "slot": 9,

@@ -1,20 +1,10 @@
 {
-  "state": "working",
-  "project": "kleos",
+  "state": "idle",
+  "project": null,
   "activity": "review",
-  "task": "Avaliação completa do modo Ascensão do KLEOS com a equipe convocada",
-  "team": [
-    "arte",
-    "combate",
-    "desempenho",
-    "elementos"
-  ],
-  "roster": [
-    "arte",
-    "combate",
-    "desempenho",
-    "elementos"
-  ],
+  "task": "",
+  "team": [],
+  "roster": [],
   "startedAt": "2026-12-29T22:51:09Z",
-  "updatedAt": "2026-12-29T22:57:14Z"
+  "updatedAt": "2026-12-29T23:07:12Z"
 }
