@@ -642,6 +642,7 @@ async function mansion(T) {
       music.hush(on);
       if (sound && $("sound").getAttribute("aria-pressed") === "true") sound[on ? "suspend" : "resume"]();
     },
+    orders: { on: () => bridge, ready: Bridge.ready, has: Bridge.has, send: sendOrder, cancel: Bridge.cancel },
     rooms: () => [...$("rooms").options].filter((o) => o.value).map((o) => ({ value: o.value, name: o.textContent })),
     history: () => journal,
     act(want) {

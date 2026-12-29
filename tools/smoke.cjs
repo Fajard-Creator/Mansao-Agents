@@ -74,7 +74,7 @@ const only = process.argv[2];
       await fly(120);
       now = await read();
       assert.equal(now.crew.length, 9);
-      assert(now.crew.every((c) => c[3] !== "T:kleos"), JSON.stringify(now.crew));
+      assert(now.crew.every((c) => c[6] !== "trabalho"), JSON.stringify(now.crew)); // the armchairs of the room are for resting
       const first = now.crew.map((c) => c[1]).join();
       await fly(120);
       assert.notEqual((await read()).crew.map((c) => c[1]).join(), first, "Ninguém circula");

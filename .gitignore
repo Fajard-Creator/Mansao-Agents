@@ -4,3 +4,4 @@ ultron.local.json
 *.log
 node_modules/
 artifacts/
+ponte.local.key

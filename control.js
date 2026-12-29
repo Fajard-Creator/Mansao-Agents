@@ -370,54 +370,13 @@ $("form").onsubmit = async (e) => {
   if (demo || !task) return;
   const lower = task.toLowerCase();
   if (/kleos/.test(lower)) $("project").value = "kleos";
+  else if (/mans[aã]o/.test(lower) && bridge) $("project").value = "mansao";
   else if (/clareza|financeir/.test(lower)) $("project").value = "clareza";
   for (const p of PROJECTS)
     if (p.extra && lower.includes(p.name.toLowerCase()))
       $("project").value = p.id;
-  const item = {
-    id: crypto.randomUUID?.() || String(Date.now()),
-    project: $("project").value,
-    agent: "ultron",
-    task,
-    status: "Fila local",
-  };
-  msg(task, true);
   $("command").value = "";
-  if (bridge && !projectBy(item.project).extra) {
-    try {
-      const r = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(item),
-      });
-      const data = await r.json();
-      if (!r.ok) throw Error(data.error || "Falha");
-      item.status = "Enviada à ponte";
-      msg(
-        "Tarefa enviada a " +
-          agentBy(item.agent).name +
-          ". Aguardando execução confirmada.",
-      );
-      await syncBridge();
-    } catch (err) {
-      msg(
-        "A ponte não aceitou a tarefa: " +
-          err.message +
-          ". Mantive a tarefa na fila local.",
-      );
-    }
-  } else
-    msg(
-      "Tarefa registrada na fila local para " +
-        agentBy(item.agent).name +
-        ". Abra a issue ou conecte a ponte para realizar o trabalho. Nenhuma IA foi acionada ainda.",
-    );
-  tasks.unshift(item);
-  tasks = tasks.slice(0, 25);
-  try {
-    localStorage.setItem("ultron-tasks-v1", JSON.stringify(tasks));
-  } catch {}
-  renderTasks();
+  await sendOrder($("who").value, $("project").value, task);
 };
 $("mic").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -440,37 +399,123 @@ $("mic").onclick = () => {
     msg("Não foi possível iniciar o microfone.");
   }
 };
-async function syncBridge() {
-  if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
+// The bridge is a program on the owner's computer. Its own page talks to it directly. The public
+// site needs the key that the bridge itself puts in the address when it opens the house.
+const Bridge = (() => {
+  const here = ["127.0.0.1", "localhost"].includes(location.hostname),
+    base = here ? "" : "http://127.0.0.1:8787",
+    KEY = "ultron-ponte-v1",
+    waiting = new Set();
+  let key = "",
+    info = null,
+    busy = null,
+    denied = false;
   try {
-    const r = await fetch("/api/status", {
+    const given = /^#ponte=([a-f0-9]{48})$/.exec(location.hash);
+    if (given) {
+      localStorage.setItem(KEY, given[1]);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    key = localStorage.getItem(KEY) || "";
+  } catch {}
+  const paired = () => here || !!key;
+  async function ask(url, data, time = 4000) {
+    const r = await fetch(base + url, {
+      method: data ? "POST" : "GET",
       cache: "no-store",
-      signal: AbortSignal.timeout(2500),
+      headers: { ...(here ? {} : { Authorization: "Bearer " + key }), ...(data ? { "Content-Type": "application/json" } : {}) },
+      body: data && JSON.stringify(data),
+      signal: AbortSignal.timeout(time),
     });
-    if (!r.ok) throw Error();
-    const data = await r.json();
-    if (data.protocol !== "ultron-v1") throw Error();
-    bridge = true;
+    const got = await r.json();
+    if (!r.ok) throw Object.assign(Error(got.error || "A ponte recusou"), { status: r.status });
+    return got;
+  }
+  async function read() {
+    try {
+      // The first time the browser asks the owner whether the site may reach the computer.
+      const d = await ask("/api/status", null, info || here ? 4000 : 60000);
+      if (d.protocol !== "ultron-v2") throw Error();
+      info = d;
+      denied = false;
+      for (const j of d.jobs) {
+        if (!waiting.has(j.id) || ["queued", "working"].includes(j.state)) continue;
+        waiting.delete(j.id);
+        document.dispatchEvent(new CustomEvent("order", { detail: j }));
+      }
+    } catch (e) {
+      denied = e.status === 401;
+      info = null;
+    }
+    return !!info;
+  }
+  const sync = () => (paired() ? (busy ||= read().finally(() => (busy = null))) : Promise.resolve(false));
+  setInterval(() => waiting.size && sync().then(syncBridge), 2500);
+  return {
+    here, paired, sync,
+    get info() { return info; },
+    get denied() { return denied; },
+    ready: (agent) => !!info?.ready?.[agent],
+    has: (project) => !!info?.projects?.includes(project),
+    async send(agent, project, task) {
+      const r = await ask("/api/tasks", { agent, project, task }, 8000);
+      waiting.add(r.id);
+      return r;
+    },
+    cancel: (agent) => ask("/api/cancel", { agent }, 8000),
+  };
+})();
+async function syncBridge() {
+  const on = await Bridge.sync(),
+    names = ["ultron", "jarvis", "c3po"].filter(Bridge.ready).map((id) => agentBy(id).name);
+  if (on || bridge) {
+    bridge = on;
     for (const { id } of AGENTS) {
-      local[id] = data.agents?.[id];
+      local[id] = Bridge.info?.agents?.[id];
       reconcile(id);
     }
-    $("mode").textContent = "Ponte local conectada";
-    $("hint").textContent =
-      "Ponte local ativa. A execução depende da configuração dos agentes.";
+    readTeam();
     render();
-    return true;
-  } catch {
-    if (bridge) {
-      bridge = false;
-      AGENTS.forEach(({ id }) => reconcile(id));
-      render();
-    }
-    $("mode").textContent = "Central de comando · fila local";
-    $("hint").textContent =
-      "Fila local. Para executar tarefas, conecte a ponte local ou abra uma issue no repositório.";
-    return false;
   }
+  $("mode").textContent = on ? "Ponte ligada · " + (names.join(", ") || "nenhuma IA instalada") : "Central de comando · fila local";
+  $("hint").textContent = on
+    ? "As ordens vão para as IAs do seu computador. Elas não publicam nem instalam nada sem a sua autorização."
+    : Bridge.denied
+      ? "A chave da ponte mudou. Abra a mansão pelo arquivo ligar-ponte.cmd."
+      : "Ponte desligada. Para mandar nas IAs, abra ligar-ponte.cmd no notebook. Sem ela, a tarefa fica só neste navegador.";
+  if (on && !$("project").querySelector('[value="mansao"]')) $("project").prepend(new Option("Mansão", "mansao"));
+  return on;
+}
+// What an AI answered: the whole text stays in the Central.
+document.addEventListener("order", ({ detail: j }) => {
+  const item = tasks.find((t) => t.job === j.id);
+  if (item) item.status = j.state === "completed" ? "Concluída" : "Parou";
+  msg((agentBy(j.agent)?.name || "IA") + ": " + (j.reply || "Sem resposta."));
+  saveTasks();
+});
+function saveTasks() {
+  tasks = tasks.slice(0, 25);
+  try {
+    localStorage.setItem("ultron-tasks-v1", JSON.stringify(tasks));
+  } catch {}
+  renderTasks();
+}
+async function sendOrder(agent, project, task) {
+  const item = { id: crypto.randomUUID?.() || String(Date.now()), project, agent, task, status: "Fila local" };
+  msg(task, true);
+  try {
+    if (!bridge) throw Error("a ponte do notebook está desligada");
+    item.job = (await Bridge.send(agent, project, task)).id;
+    item.status = "Enviada";
+    msg("Ordem entregue a " + agentBy(agent).name + ".");
+    syncBridge();
+  } catch (err) {
+    item.error = err.message;
+    msg("A ordem não foi entregue: " + err.message + ". Ficou guardada só neste navegador.");
+  }
+  tasks.unshift(item);
+  saveTasks();
+  return item;
 }
 const external = {},
   local = {};
@@ -485,7 +530,11 @@ function reconcile(id) {
     (live || !there || localTime >= (Date.parse(there.updatedAt) || 0))
       ? here
       : there;
-  if (latest) remote[id] = checked(latest);
+  if (latest) {
+    remote[id] = checked(latest);
+    // An order of the bridge does not dismiss the crew that JARVIS announced.
+    if (latest === here && there?.roster) remote[id] = { ...remote[id], roster: there.roster };
+  }
   else delete remote[id];
 }
 let team = [],
@@ -570,7 +619,9 @@ function acceptC3po(d) {
   }
 }
 async function syncRemote() {
-  await syncBridge();
+  // The first contact may wait for the owner to allow it: the rest of the house does not wait.
+  if (Bridge.here) await syncBridge();
+  else syncBridge();
   const read = async (file) => {
     const r = await fetch(
       "https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/" +

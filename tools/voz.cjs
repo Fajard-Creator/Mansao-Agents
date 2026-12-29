@@ -7,6 +7,8 @@ const agents = [
   { id: "a0", name: "Arte", role: "Arte e gráficos" },
   { id: "a1", name: "Arte 2", role: "Arte e gráficos" },
   { id: "a4", name: "Planta", role: "Arquitetura" },
+  { id: "jarvis", name: "JARVIS", role: "Vice-presidente", provider: "GPT" },
+  { id: "c3po", name: "C3PO", role: "Vice-presidente", provider: "Muse" },
 ];
 const rooms = [["0:0", "KLEOS"], ["1:2", "Cozinha"], ["1:0", "Sala"], ["2:1", "Suíte master"], ["1:5", "Academia"]].map(
   ([value, name]) => ({ value, name }),
@@ -32,6 +34,12 @@ const cases = [
   ["o que você sabe fazer", "help", null],
   ["pode parar", "stop", null],
   ["xpto blá", "unknown", null],
+  ["confirma", "yes"],
+  ["não", "no"],
+  ["repete", "again"],
+  ["segue o JARVIS", "follow", "jarvis"],
+  ["cadê o Muse", "follow", "c3po"],
+  ["o que o JARVIS está fazendo", "status", "jarvis"],
   ["", "none"],
 ];
 for (const [text, want, agent, more = {}] of cases) {
@@ -42,6 +50,29 @@ for (const [text, want, agent, more = {}] of cases) {
 }
 assert.equal(understand("Arte 2, o que você está fazendo?", { agents, rooms }).speaker, "a1");
 assert.equal(understand("Ultron, segue a Arte", { agents, rooms }).speaker, "ultron");
+const orders = [
+  ["JARVIS, revisa o código do Kleos", "task", "jarvis", "kleos"],
+  ["ei jarbas melhora a tela de batalha", "task", "jarvis", null],
+  ["manda o GPT testar a Clareza", "task", "jarvis", "clareza"],
+  ["pede para o Muse criticar a cozinha da mansão", "task", "c3po", "mansao"],
+  ["C3PO, qual a sua opinião sobre a entrada", "task", "c3po", null],
+  ["pergunta pro Claude o que falta no jogo", "task", "ultron", "kleos"],
+  ["Arte, melhora as cores do Kleos", "task", "ultron", "kleos"],
+  ["todos, analisem o desempenho do Kleos", "task", "ultron,jarvis,c3po", "kleos"],
+  ["Ultron, por que o céu é azul", "talk", "ultron", null],
+  ["interrompe o JARVIS", "halt", "jarvis"],
+  ["cancela a ordem do Muse", "halt", "c3po"],
+];
+for (const [text, want, to, project] of orders) {
+  const got = understand(text, { agents, rooms });
+  assert.equal(got.do, want, text + " → " + JSON.stringify(got));
+  assert.equal(got.to.join(), to, text);
+  if (project !== undefined) assert.equal(got.project, project, text);
+}
+assert.equal(understand("Arte, melhora as cores do Kleos", { agents, rooms }).member, "Arte");
+const { aloud } = require("../voz.js");
+assert.equal(aloud("**Pronto.** Veja [o link](https://x.y/z).\n```js\ncode\n```"), "Pronto. Veja o link.");
+assert(aloud("Frase comum aqui. ".repeat(80)).length < 460);
 const world = {
   agents,
   status: (a) => (a.id === "a0" ? { state: "working", project: "mansao" } : { state: "idle" }),

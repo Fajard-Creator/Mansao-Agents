@@ -1,10 +1,6 @@
 {
-  "enabled": false,
   "projects": {
-    "kleos": "/caminho/absoluto/clone-kleos",
-    "clareza": "/caminho/absoluto/clone-clareza"
-  },
-  "agents": {
-    "ultron": {"command": "claude", "args": ["-p", "{task}"]}
+    "kleos": "C:\\caminho\\da\\pasta\\saint-seiya-idle",
+    "clareza": "C:\\caminho\\da\\pasta\\Clareza-Financeira---Teste"
   }
 }

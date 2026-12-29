@@ -1,5 +1,5 @@
-// Voice control. Everything runs in the page: it understands a fixed set of requests, answers
-// with the real public status and speaks in Portuguese. It never starts an AI by itself.
+// Voice control. The page itself understands the requests about the house and answers with the real
+// public status. Orders to the AIs go through the bridge of the owner's computer, after a "confirma".
 const Voz = (() => {
   const plain = (s) =>
     String(s || "")
@@ -12,7 +12,9 @@ const Voz = (() => {
   const has = (text, words) => new RegExp("\\b(" + words + ")\\b").test(text);
   // What people call each function when they do not remember the short name.
   const NICK = {
-    ultron: "ultron|ultrom|ultrao|altron|ultra",
+    ultron: "ultron|ultrom|ultrao|altron|ultra|claude|clode|claudio",
+    JARVIS: "jarvis|jarves|jarvix|jarbas|djarvis|javis|gpt|chatgpt|chat gpt|codex",
+    C3PO: "c 3 ?po|c 3 p o|c3 po|c3p o|ce tres po|c tres po|muse|mius|miuse",
     Planta: "arquitetura|arquiteto|arquiteta",
     Elenco: "personagens|personagem",
     Código: "programacao|programador|programadora",
@@ -32,6 +34,18 @@ const Voz = (() => {
     ["home", "mansao|casa toda|casa inteira|inicio|visao geral"],
   ];
 
+  // Each member of the team answers to one of the three AIs.
+  const chief = (a) => (a.id === "jarvis" || a.provider === "GPT" ? "jarvis" : a.id === "c3po" || a.provider === "Muse" ? "c3po" : "ultron");
+  const EVERYONE = "todos|todas|todo mundo|as tres|os tres|equipe|pessoal";
+  const TELL = "manda|mande|mandar|pede|peca|pedir|diz|diga|fala|fale|pergunta|pergunte|perguntar|ordena|ordene";
+  function projectOf(text) {
+    const t = plain(text);
+    if (has(t, "kleos|cleos|cleus|kleus|jogo")) return "kleos";
+    if (has(t, "clareza|financeira|financeiro")) return "clareza";
+    if (has(t, "mansao|mansoes|predio")) return "mansao";
+    return null;
+  }
+
   // `agents`: [{id,name}], `rooms`: [{value,name}]. Returns what to do, never does it.
   function understand(heard, { agents = [], rooms = [] } = {}) {
     let text = plain(heard);
@@ -50,7 +64,24 @@ const Voz = (() => {
     const agent = (others[0] || found[0])?.a.id || null;
     const speaker = others.find((x) => x.at === 0)?.a.id || "ultron";
     const said = { agent, speaker };
-    const start = text.replace(new RegExp("^((ei|oi|ola|e ai) )?(" + NICK.ultron + ") ?"), "");
+    // What is left after calling somebody: "Ei JARVIS, revisa o KLEOS" → "revisa o kleos".
+    const calls = [EVERYONE, ...Object.values(NICK), ...agents.map((a) => plain(a.name))].join("|");
+    const start = text.replace(new RegExp("^((ei|oi|ola|e ai|agora|entao) )?(" + calls + ") ?"), "");
+    const all = new RegExp("^((ei|oi|ola|agora) )?((manda|mande|pede|peca|fala|fale|diz|diga) (para |pra |com |a )?)?(" + EVERYONE + ")\\b").test(text);
+    const target = others[0]?.a || agents.find((a) => a.id === "ultron");
+    const order = () => ({
+      ...said, do: "task", text: String(heard).trim(), project: projectOf(heard),
+      to: all ? ["ultron", "jarvis", "c3po"] : [target ? chief(target) : "ultron"],
+      member: !all && target && !["ultron", "jarvis", "c3po"].includes(target.id) ? target.name : "",
+    });
+    // Short answers to "Diga confirma ou cancela".
+    if (/^(ultron )?(confirma|confirmo|confirmado|confirmar|pode mandar|pode enviar|sim|isso mesmo|isso)( ultron)?$/.test(text)) return { ...said, do: "yes" };
+    if (/^(ultron )?(cancela|cancelar|nao|esquece|deixa pra la)( isso| ultron)?$/.test(text)) return { ...said, do: "no" };
+    if (has(text, "interrompe|interrompa|interromper") || (has(text, "cancela|cancele|para|pare") && has(text, "ordem|ordens|tarefa|tarefas|trabalho")))
+      return { ...said, do: "halt", to: order().to };
+    if (/^(repete|repita|fala de novo|diz de novo)/.test(start)) return { ...said, do: "again" };
+    // "Manda o JARVIS…", "Pergunta para o Muse…": always for the AI, whatever comes next.
+    if (new RegExp("^(" + TELL + ")\\b").test(start) && (found.length || all) && start.split(" ").length > 3) return order();
     if (has(text, "para de ouvir|pare de ouvir|desliga o microfone|pode parar|tchau")) return { ...said, do: "stop" };
     if (has(text, "primeira pessoa|pelos olhos|olhos d[aeo]|visao d[aeo]")) return { ...said, do: "eyes" };
     if (has(text, "historico") || (has(text, "que") && has(text, "fez|fizeram"))) return { ...said, do: "history" };
@@ -61,7 +92,10 @@ const Voz = (() => {
       return { ...said, do: "status" };
     if (has(text, "ajuda|que (voce|vc|eu|posso|da para) .*(sabe|pode|consegue|falar|pedir|fazer)")) return { ...said, do: "help" };
     if (new RegExp("^(por favor |quero que (voce )?|preciso que (voce )?)?(" + WORK + ")\\b").test(start) && start.split(" ").length > 2)
-      return { ...said, do: "task", text: String(heard).trim() };
+      return order();
+    // More than a name and a word is a conversation with that AI, not a request to see it.
+    if ((all && start.includes(" ")) || (others.length && !has(text, "segue|seguir|acompanha|cade|onde|mostra|mostrar|ver") && start.split(" ").length > 2))
+      return order();
     if (has(text, "aproxima|aproximar|mais perto|chega perto")) return { ...said, do: "zoom", by: 1 };
     if (has(text, "afasta|afastar|mais longe")) return { ...said, do: "zoom", by: -1 };
     if (has(text, "noite|anoitece|escurece")) return { ...said, do: "light", night: true };
@@ -76,7 +110,7 @@ const Voz = (() => {
     if (others.length || has(text, "segue|seguir|acompanha|cade|onde")) return { ...said, do: "follow", agent: agent || "ultron" };
     if (has(text, "volta|voltar")) return { ...said, do: "view", view: "home" };
     if (has(text, "oi|ola|e ai|bom dia|boa tarde|boa noite|ta ai|esta ai") || start === "") return { ...said, do: "hello" };
-    return { ...said, do: "unknown" };
+    return start.split(" ").length > 2 ? { ...order(), do: "talk" } : { ...said, do: "unknown" };
   }
 
   const list = (names) =>
@@ -88,7 +122,7 @@ const Voz = (() => {
     if (want.do === "hello") return "Estou aqui. O que você quer ver?";
     if (want.do === "stop") return "Certo. É só chamar.";
     if (want.do === "help")
-      return "Peça para ver um cômodo, seguir um agente, saber quem está trabalhando ou o que cada um fez. Também anoto tarefas.";
+      return "Peça para ver um cômodo, seguir um agente ou saber quem está trabalhando. Para dar ordens, diga o nome e o pedido: JARVIS, revisa o KLEOS. Eu repito, e você diz confirma.";
     if (want.do === "status") {
       if (who) {
         const s = status(who);
@@ -103,10 +137,10 @@ const Voz = (() => {
       if (!mine.length) return "Ainda não há registro" + (who ? " de " + who.name : "") + " no histórico.";
       return mine.slice(0, 2).map((h) => (h.name || ROLES[h.role]?.[0] || "Apoio") + ": " + h.title + ". " + (h.result || "")).join(" ");
     }
-    if (want.do === "task") return "Anotei. Confira o texto e toque em Enviar.";
+    if (want.do === "task") return "A ponte do notebook está desligada. Anotei a tarefa na Central.";
     if (want.do === "follow") return want.agent === "ultron" ? "Estou aqui." : (who?.name || "O agente") + " na tela.";
     if (want.do === "room") return want.name + ".";
-    if (want.do === "unknown") return "Não entendi. Diga ajuda para ouvir o que eu sei fazer.";
+    if (want.do === "unknown" || want.do === "talk") return "Não entendi. Diga ajuda para ouvir o que eu sei fazer.";
     return "";
   }
 
@@ -142,13 +176,16 @@ const Voz = (() => {
     listening = () => caption("Ouvindo…", "diga “Ultron, quem está trabalhando?” ou “mostra a cozinha”.");
   function speak(text, id, then) {
     const synth = window.speechSynthesis;
-    if (!text || !synth) return then?.();
+    if (!text || !synth) {
+      talking = false;
+      return then?.();
+    }
     if (synth.speaking || synth.pending) synth.cancel();
     const u = (said = new SpeechSynthesisUtterance(text)),
       voices = synth.getVoices().filter((v) => /^pt/i.test(v.lang)),
       br = voices.filter((v) => /br/i.test(v.lang)),
       pool = br.length ? br : voices,
-      slot = id === "ultron" ? -1 : +id.slice(1) || 0;
+      slot = id === "ultron" ? -1 : +String(id).replace(/\D/g, "") || 0;
     u.lang = "pt-BR";
     // ULTRON gets the deepest male voice there is. The others differ in voice and pitch.
     const deep = pool.find((v) => /daniel|antonio|ant\u00f4nio|ricardo|\bmale\b|masc/i.test(v.name));
@@ -166,16 +203,99 @@ const Voz = (() => {
     synth.speak(u);
     synth.resume();
   }
+  // --- Orders to the AIs ---------------------------------------------------------------------
+  let pending = null, // the order that waits for "confirma"
+    last = null, // the last answer, for "repete"
+    place = "mansao";
+  const WHO = { ultron: "Ultron", jarvis: "JARVIS", c3po: "C3PO" };
+  // The first sentences, without the marks that make no sense aloud.
+  function aloud(text, size = 420) {
+    const t = String(text || "")
+      .replace(/```[\s\S]*?(```|$)/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/^\s*([#>|-]|\d+\.)+\s*/gm, "")
+      .replace(/[*_`#|]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (t.length <= size) return t;
+    const cut = t.slice(0, size),
+      end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+    return (end > 80 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…") + " O resto está na Central.";
+  }
+  // Returns what to say, or null when the request is about the house and not an order.
+  function command(want) {
+    const o = house.orders;
+    if (want.do === "again") return last ? aloud(last.reply) : "Ainda não recebi nenhuma resposta.";
+    if (want.do === "yes" || want.do === "no") {
+      const p = pending;
+      pending = null;
+      if (!p || Date.now() - p.at > 180000) return "Não há nenhuma ordem esperando.";
+      if (want.do === "no") return "Certo, não enviei.";
+      Promise.all(p.to.map((id) => o.send(id, p.project, p.text))).then((sent) => {
+        const bad = sent.filter((x) => x.error);
+        if (bad.length) tell(bad.map((x) => WHO[x.agent] + " não recebeu: " + x.error + ".").join(" "));
+      });
+      return "Enviado. Aviso quando " + (p.to.length > 1 ? "cada um responder." : "o " + WHO[p.to[0]] + " responder.");
+    }
+    if (want.do === "halt") {
+      if (!o?.on()) return "A ponte do notebook está desligada.";
+      want.to.forEach((id) => o.cancel(id).catch(() => {}));
+      return "Mandei parar.";
+    }
+    if (!["task", "talk"].includes(want.do) || !o?.on()) return null;
+    const ready = want.to.filter(o.ready),
+      missing = want.to.filter((id) => !ready.includes(id));
+    if (!ready.length) return "Não achei " + list(missing.map((id) => "o programa do " + WHO[id])) + " neste notebook.";
+    const project = want.project || place;
+    if (!o.has(project)) return "A pasta do projeto " + pName(project) + " não está neste notebook.";
+    place = project;
+    pending = { to: ready, project, at: Date.now(), text: (want.member ? "(Para a função " + want.member + " da equipe.) " : "") + want.text.slice(0, 1700) };
+    return (
+      "Ordem para " + list(ready.map((id) => WHO[id])) + ", em " + pName(project) + ": " + want.text + ". " +
+      (missing.length ? "Sem " + list(missing.map((id) => WHO[id])) + ", que não está no notebook. " : "") +
+      "Diga confirma ou cancela."
+    );
+  }
+  // Something the house says on its own, such as the answer of an AI. It waits for its turn to speak.
+  const later = [];
+  function tell(text, id = "ultron", name = "Ultron") {
+    later.push([text, id, name]);
+    flush();
+  }
+  function flush() {
+    if (talking || !later.length) return;
+    const [text, id, name] = later.shift();
+    caption(name + ":", text, 20000);
+    // The microphone closes meanwhile, or it would hear the house itself.
+    talking = true;
+    try {
+      ear?.abort();
+    } catch {}
+    speak(text, id, after);
+  }
+  const after = () => (later.length ? flush() : listen());
+  function answered({ agent, reply, state }) {
+    last = { agent, reply };
+    const a = agentBy(agent);
+    tell((state === "completed" ? "" : "Não terminei. ") + aloud(reply), agent === "ultron" ? "ultron" : "s" + (a?.slot ?? 1), WHO[agent]);
+  }
+
   function hear(text) {
     const want = understand(text, { agents: AGENTS, rooms: house.rooms() });
     caption("Você:", text);
-    let reply = answer(want, { agents: AGENTS, status: agentStatus, project: pName, history: house.history() });
-    if (house.act(want) === false) reply = "Isso ainda não está pronto na casa.";
-    if (want.do === "stop") stop(true);
-    const name = agentBy(want.speaker)?.name || "Ultron";
+    let reply = command(want),
+      name = agentBy(want.speaker)?.name || "Ultron",
+      voice = want.speaker;
+    if (reply === null) {
+      pending = null;
+      reply = answer(want, { agents: AGENTS, status: agentStatus, project: pName, history: house.history() });
+      if (house.act(want) === false) reply = "Isso ainda não está pronto na casa.";
+      if (want.do === "stop") stop(true);
+    } else (name = "Ultron"), (voice = "ultron");
     // What was heard stays in sight next to the answer: it shows when the browser heard wrong.
-    if (reply) caption(name + ":", reply + (want.do === "unknown" ? " Ouvi: “" + text + "”." : ""));
-    speak(reply, want.speaker, listen);
+    if (reply) caption(name + ":", reply + (["unknown", "talk"].includes(want.do) && !pending ? " Ouvi: “" + text + "”." : ""));
+    speak(reply, voice, after);
     return want;
   }
   function listen() {
@@ -256,6 +376,7 @@ const Voz = (() => {
   }
   function mount(h) {
     house = h;
+    document.addEventListener("order", (e) => answered(e.detail));
     bar = $("speech");
     window.speechSynthesis?.getVoices(); // the list of voices loads late: asked now, ready later
     $("voice").onclick = () => (on ? stop() : begin());
@@ -265,6 +386,6 @@ const Voz = (() => {
       $("voice").click();
     });
   }
-  return { understand, answer, mount, hear, REASON };
+  return { understand, answer, aloud, mount, hear, REASON };
 })();
 if (typeof module !== "undefined") module.exports = Voz;

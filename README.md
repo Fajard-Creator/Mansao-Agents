@@ -20,12 +20,24 @@ Clique em **Falar** ou aperte **V** (Chrome ou Edge). Exemplos: "Ultron, quem es
 
 Clique em **Histórico** para ver o que cada agente entregou, onde o projeto avançou e a nota do Ultron, com filtros por agente e por projeto. Os registros ficam em `status/historico.json`, que é público: nada de dados pessoais nem textos de pedidos. `historico.js` desenha o painel e `tools/historico.cjs` testa.
 
-## Ponte local (execução real)
-1. Tenha os clones locais dos projetos e Node.js 18+.
-2. Instale/autentique por conta própria os CLIs que já usa (por exemplo Codex e Claude Code). Confira a sintaxe do seu CLI e as condições/limites da sua conta. Não há chamadas a APIs pagas neste projeto; a execução por CLI pode consumir sua assinatura ou créditos.
-3. Copie `ultron.local.example.json` para `ultron.local.json` (ignorado pelo Git). Configure caminhos absolutos, executáveis e argumentos. Cada lista de argumentos deve conter exatamente um marcador `{task}` separado. O servidor não usa shell. Não coloque senhas, tokens ou dados financeiros em arquivos públicos.
-4. Após revisar permissões e custos, altere `enabled` para `true`. Execute `node server.mjs`; abra a URL local e envie tarefas. O servidor escuta apenas em 127.0.0.1 e rejeita POSTs de outras origens. As tarefas são serializadas por projeto para evitar trabalho simultâneo no mesmo clone; use branches/worktrees próprios para colaboração paralela.
-5. Veja o resultado no terminal do CLI. Ao iniciar, Ultron ganha status working e vai para o Comando; ao encerrar, volta para o Arsenal. A ponte é volátil: ao fechar, os estados são perdidos.
+## Ponte: mandar nas IAs por voz
+
+O site é público e sozinho não aciona nenhuma IA. Quem faz isso é a ponte, um programa deste repositório que roda no computador do dono e chama os programas oficiais já instalados e com login feito:
+
+| Na casa | Programa | Conta |
+| --- | --- | --- |
+| Ultron | Claude Code (`claude`) | Claude |
+| JARVIS | Codex (`codex`) | ChatGPT |
+| C3PO | Muse Code (`muse`) | Meta |
+
+1. Tenha uma cópia desta pasta no computador e o Node.js 18 ou mais novo.
+2. Abra `ligar-ponte.cmd` (Windows) ou execute `node server.mjs --ligar`. A janela diz quais IAs e projetos foram achados, e a mansão abre já ligada.
+3. Na primeira vez o navegador pergunta se o site pode acessar este computador: permita.
+4. Clique em **Falar** e diga, por exemplo, "JARVIS, revisa o código do KLEOS". A casa repete a ordem e só envia depois de "confirma". Também servem "todos, …", "cancela", "interrompe o JARVIS" e "repete". A resposta é lida em voz alta e fica inteira na Central, onde a ordem também pode ser escrita.
+
+As cópias dos projetos são procuradas ao lado desta pasta. Se estiverem em outro lugar, copie `ultron.local.example.json` para `ultron.local.json` e escreva os caminhos.
+
+Segurança: a ponte só escuta neste computador, só aceita ordens da mansão e exige uma chave guardada em `ponte.local.key`, fora do Git. O que foi falado nunca vira linha de comando. As IAs trabalham com as proteções dos próprios programas e recebem a regra de não publicar, instalar, gastar nem apagar sem autorização. Não há API paga, mas cada ordem consome o limite da assinatura daquela IA. Fechar a janela desliga tudo.
 
 ## A casa
 
@@ -92,7 +104,7 @@ A planta está em `casa/planta.json`; `casa/planta.js` a lê e `casa/casa.js` e 
 
 Depois de mudar `casa/planta.json`, gere os caminhos de novo com `node casa/planta.js casa/planta.json casa/navegacao.json`. Antes de publicar, execute `node tools/versao.cjs`.
 
-Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro confere que todos os lugares têm caminho desde a porta da frente e faz dezesseis pessoas circularem por seis minutos sem ninguém ficar preso. O segundo simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
+Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro confere que todos os lugares têm caminho desde a porta da frente e faz dezesseis pessoas circularem por seis minutos sem ninguém ficar preso. O segundo abre a ponte de verdade com três programas de mentira e confere a chave, a fila, o cancelamento e o texto entregue. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
 
 Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs` (ou só uma parte: `equipe`, `jarvis`, `andares` ou `demo`). O teste usa respostas simuladas do GitHub, cria nove agentes e confere que eles chegam às mesas, descansam depois e não somem. Também passa pelos andares, pela demonstração, pelo tour e pela Central. Execute `node tools/github.cjs` para verificar descoberta, novidades e leitura da equipe com dados simulados. A variável `CHROME` pode indicar o executável do Chromium.
 

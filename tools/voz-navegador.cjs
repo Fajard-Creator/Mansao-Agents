@@ -5,7 +5,7 @@ const { chromium } = require("playwright"),
 const page = `<meta charset="utf-8"><link rel="stylesheet" href="style.css"><button id="voice">Falar</button><output id="speech" hidden></output><dialog id="panel"></dialog>
 <script>
 window.did=[];window.spoke=[];window.starts=0;window.plan=[];
-const $=(i)=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e},AGENTS=[{id:"ultron",name:"Ultron",role:"Comando"}],ROLES={},agentBy=(id)=>AGENTS.find(a=>a.id===id),agentStatus=()=>({state:"working",project:"mansao",task:"Voz"}),pName=()=>"Mansão";
+const $=(i)=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e},AGENTS=[{id:"ultron",name:"Ultron",role:"Comando"},{id:"jarvis",name:"JARVIS",provider:"GPT",slot:10},{id:"c3po",name:"C3PO",provider:"Muse",slot:15}],ROLES={},agentBy=(id)=>AGENTS.find(a=>a.id===id),agentStatus=()=>({state:"working",project:"mansao",task:"Voz"}),pName=()=>"Mansão";
 class Ear{start(){if(this.live)throw Error("InvalidState");this.live=true;starts++;const p=plan.shift()||{};const at=(ms,f)=>setTimeout(()=>this.live&&f(),ms),end=()=>{if(!this.live)return;this.live=false;this.onend?.()};
  this.end=end;if(p.never)return;if(p.error){at(20,()=>{this.onerror({error:p.error});end()});return}
  at(10,()=>this.onstart());if(p.sound)at(20,()=>this.onsoundstart());
@@ -14,7 +14,7 @@ class Ear{start(){if(this.live)throw Error("InvalidState");this.live=true;starts
 window.SpeechRecognition=window.webkitSpeechRecognition=Ear;
 window.SpeechSynthesisUtterance=function(t){this.text=t};
 Object.defineProperty(window,"speechSynthesis",{value:{getVoices:()=>[],cancel(){},resume(){},speak(u){spoke.push(u.text);setTimeout(()=>u.onend(),30)}}});
-</script><script src="voz.js"></script><script>Voz.mount({rooms:()=>[{value:"2:cozinha",name:"Cozinha"}],history:()=>[],hush:(on)=>did.push("hush "+on),act:(w)=>{did.push(w.do+" "+(w.room||w.agent||""))}})</script>`;
+</script><script src="voz.js"></script><script>Voz.mount({rooms:()=>[{value:"2:cozinha",name:"Cozinha"}],history:()=>[],hush:(on)=>did.push("hush "+on),orders:{on:()=>!window.off,ready:(a)=>a!=="c3po",has:(p)=>p!=="clareza",send:async(a,p,t)=>{did.push(["send",a,p,t].join("|"));setTimeout(()=>document.dispatchEvent(new CustomEvent("order",{detail:{agent:a,state:"completed",reply:"**Revisei.** Está tudo certo."}})),200);return{}},cancel:async(a)=>did.push("cancel "+a)},act:(w)=>{did.push(w.do+" "+(w.room||w.agent||""))}})</script>`;
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME }), errors = [];
   try {
@@ -38,6 +38,22 @@ Object.defineProperty(window,"speechSynthesis",{value:{getVoices:()=>[],cancel()
     assert.equal(r.on, "true");
     r = await run([{ say: "xpto blá" }], () => spoke.length);
     assert.match(r.text, /Ouvi: “xpto blá”/);
+    // An order is repeated, waits for "confirma", goes out once and its answer is spoken.
+    r = await run([{ say: "JARVIS, revisa o código do Kleos" }, { say: "confirma" }], () => spoke.some((t) => /^Revisei/.test(t)) && starts >= 4);
+    assert.match(r.spoke[0], /^Ordem para JARVIS, em .*Diga confirma ou cancela\.$/);
+    assert.deepEqual(r.did.filter((d) => d.startsWith("send")), ["send|jarvis|kleos|JARVIS, revisa o código do Kleos"]);
+    assert.equal(r.spoke.at(-1), "Revisei. Está tudo certo.");
+    assert.equal(r.on, "true");
+    // Without the word nothing goes out.
+    for (const [plan, words] of [
+      [[{ say: "JARVIS, revisa o código do Kleos" }, { say: "cancela" }], /não enviei/],
+      [[{ say: "JARVIS, revisa o código do Kleos" }, { say: "mostra a cozinha" }, { say: "confirma" }], /nenhuma ordem esperando/],
+      [[{ say: "Muse, revisa o código do Kleos" }, { say: "confirma" }], /nenhuma ordem esperando/],
+      [[{ say: "JARVIS, revisa a Clareza agora" }, { say: "confirma" }], /nenhuma ordem esperando/],
+    ]) {
+      r = await run(plan, new Function("return spoke.some((t) => " + words + ".test(t))"));
+      assert(!r.did.some((d) => d.startsWith("send")), JSON.stringify(r));
+    }
     const told = async (plan, words, starts) => {
       const r = await run(plan, () => $("voice").getAttribute("aria-pressed") === "false");
       assert.match(r.text, words);
