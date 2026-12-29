@@ -222,7 +222,7 @@ async function mansion(T) {
         const previous = v.job;
         v.job = pick(room) || (previous?.startsWith("mesa:") ? previous : pick("mesa")) || null;
         if (previous === v.job && !fresh) continue;
-        if (v.job && (!arrivals || a === JARVIS)) arrivals = v;
+        if (v.job && (!arrivals || a === JARVIS || a === C3PO)) arrivals = v;
       }
       if (!fresh) continue;
       changed = true;
@@ -705,17 +705,18 @@ async function mansion(T) {
       // Newcomers appear at the door one by one.
       if (v.fresh && v.path.length && v.elapsed >= 0) v.fresh = false;
     }
-    const j = crew[JARVIS.slot];
-    if (demo) $("presence").hidden = true;
-    if (j.a && !demo) {
-      const s = agentStatus(JARVIS);
-      const label = $("presence");
+    if (demo) { $("presence").hidden = true; $("presenceC3po").hidden = true; }
+    for (const [boss, labelId] of [[JARVIS, "presence"], [C3PO, "presenceC3po"]]) {
+      const j = crew[boss.slot];
+      if (!j.a || demo) continue;
+      const s = agentStatus(boss);
+      const label = $(labelId);
       const project = j.job?.split(":")[0];
       const seated = j.dest === j.job && !j.path.length && j.sit > .97;
       const title = s.state === "working"
-        ? "JARVIS · " + (j.job ? (seated ? "Na mesa · " : "A caminho · ") +
+        ? boss.name + " · " + (j.job ? (seated ? "Na mesa · " : "A caminho · ") +
           (project === "mesa" ? "Diretoria" : pName(project)) : "Aguardando mesa")
-        : s.state === "idle" && s.task ? "JARVIS · " + s.task : "";
+        : s.state === "idle" && s.task ? boss.name + " · " + s.task : "";
       if (label.textContent !== title || (title && label.hidden)) {
         label.textContent = title;
         label.hidden = !title;

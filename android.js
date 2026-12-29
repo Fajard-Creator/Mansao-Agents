@@ -616,7 +616,7 @@ function buildCrew(lib, design) {
       shirt = mat(new T.Color(TEAM_COLORS[i]), 0.74),
       pants = mat([0x29292c, 0x353344, 0x333844, 0x3a3230][i % 4], 0.78),
       sole = mat(0xd8cec0),
-      badge = neon(i === JARVIS.slot ? 0x44baff : 0xe21b38, 1.8);
+      badge = neon(i === JARVIS.slot ? 0x44baff : i === C3PO.slot ? 0xf2b705 : 0xe21b38, 1.8);
     shadow(root, 0, 0, 1.2, 0.86);
     plate(body, pants, [
       [-0.097, 0.137, 0.094],
@@ -713,8 +713,10 @@ function buildCrew(lib, design) {
       return { s, hip, knee, foot, arm, elbow, hand };
     });
     weld(body);
-    if (i === JARVIS.slot) {
+    if (i === JARVIS.slot || i === C3PO.slot) {
       // One shared projection for the articulated body. Keep held objects solid.
+      // JARVIS is blue; C3PO, Muse, is the same hologram in gold.
+      const gold = i === C3PO.slot;
       const projection = new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -737,7 +739,7 @@ function buildCrew(lib, design) {
             float rim = pow(1. - clamp(abs(dot(normalize(n), normalize(eye))), 0., 1.), 2.);
             float line = .5 + .5 * sin(height * 158.);
             line = mix(line, .5, smoothstep(.008, .03, fwidth(height)));
-            vec3 tint = mix(vec3(.012,.18,.92), vec3(.24,.88,1.), rim);
+            vec3 tint = mix(${gold ? "vec3(.42,.24,.01)" : "vec3(.012,.18,.92)"}, ${gold ? "vec3(1.,.82,.22)" : "vec3(.24,.88,1.)"}, rim);
             gl_FragColor = vec4(tint * (.79 + .32 * line), .49 + .29 * rim + .13 * line);
             #include <colorspace_fragment>
           }`,

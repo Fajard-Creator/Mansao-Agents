@@ -816,7 +816,10 @@ nav,
 #presence {position:fixed;z-index:4;top:13%;left:50%;transform:translateX(-50%);max-width:68vw;
 font:600 12px system-ui;color:#c9ecff;background:#081621ed;border:1px solid #43baff99;border-radius:18px;padding:8px 14px}
 #presence[hidden],.touring #presence,#presence:empty {display:none}
-@media(max-height:500px){#presence{top:53px;padding:5px 10px}}
+#presenceC3po {position:fixed;z-index:4;top:calc(13% + 46px);left:50%;transform:translateX(-50%);max-width:68vw;
+font:600 12px system-ui;color:#ffe9a8;background:#1d1503ed;border:1px solid #f2b70599;border-radius:18px;padding:8px 14px}
+#presenceC3po[hidden],.touring #presenceC3po,#presenceC3po:empty {display:none}
+@media(max-height:500px){#presence{top:53px;padding:5px 10px}#presenceC3po{top:99px;padding:5px 10px}}
 
 /* History panel */
 #journal h2 {

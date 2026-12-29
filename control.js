@@ -18,6 +18,8 @@ const PROJECTS = [
 ];
 const TEAM_LIMIT = 10;
 const JARVIS = { id: "jarvis", name: "JARVIS", provider: "GPT", role: "Comando", slot: TEAM_LIMIT, color: "#44baff" };
+// Slots: team 0-9, JARVIS 10, GPT crew 11-14, C3PO 15. C3PO is Muse: a golden hologram.
+const C3PO = { id: "c3po", name: "C3PO", provider: "Muse", role: "Comando", slot: TEAM_LIMIT + 5, color: "#f2b705" };
 const AGENTS = [
   {
     id: "ultron",
@@ -27,6 +29,7 @@ const AGENTS = [
     color: "#ff3346",
   },
   JARVIS,
+  C3PO,
 ];
 // The team is whoever was really created. Each member keeps a slot, and so a body.
 // Names come from this fixed list: the file never carries the text of a request.
@@ -37,7 +40,7 @@ const GPT_CREW = [
   ["elementos", "Elementos", "#73c5ec"],
 ].map(([key,name,color],i)=>({id:"gpt-"+key, key, name, role:"Equipe JARVIS", provider:"GPT", slot:TEAM_LIMIT+1+i, color}));
 const TEAM_COLORS = [
-  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color, ...GPT_CREW.map(a=>a.color),
+  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color, ...GPT_CREW.map(a=>a.color), C3PO.color,
 ];
 const ROLES = {
   codigo: ["Código", "Programação"],
@@ -80,7 +83,7 @@ function setTeam(list) {
       : { state:"idle", project:null };
     members.push(a);
   }
-  AGENTS.splice(2, AGENTS.length, ...members);
+  AGENTS.splice(3, AGENTS.length, ...members);
 }
 const $ = (id) => document.getElementById(id),
   el = (tag, txt, cls) => {
@@ -325,7 +328,7 @@ function showAgent(a) {
   );
   if (s.task) d.append(el("div", s.task, "small"));
   else if (a.slot !== undefined) d.append(el("div", a.role, "small"));
-  if ((a.id === "ultron" || a === JARVIS) && s.state === "working") {
+  if ((a.id === "ultron" || a === JARVIS || a === C3PO) && s.state === "working") {
     d.append(el("b", ACTIVITIES[activityOf(s)]));
     for (const step of stepsOf(s))
       d.append(el("div", (step.done ? "✓ " : "○ ") + step.t, "small"));
@@ -467,7 +470,7 @@ let team = [],
   journal = [],
   syncedTeam = false;
 // What each agent did, written by ULTRON when a piece of work ends. Public input: clean it.
-const BOSSES = { ultron: "Ultron", jarvis: "JARVIS" };
+const BOSSES = { ultron: "Ultron", jarvis: "JARVIS", c3po: "C3PO" };
 const readJournal = (list) =>
   (Array.isArray(list) ? list : [])
     .filter((x) => x && typeof x.title === "string" && (Object.hasOwn(BOSSES, x.role) || Object.hasOwn(ROLES, x.role)))
@@ -516,6 +519,34 @@ async function syncJarvis() {
     render();
   }
 }
+let c3poBusy = false;
+async function syncC3po() {
+  if (c3poBusy) return;
+  c3poBusy = true;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/c3po.json?t="+Math.floor(Date.now()/5000),{cache:"no-store",signal:AbortSignal.timeout(4500)});
+    if (r.ok) acceptC3po(await r.json());
+  } catch {} finally {
+    c3poBusy = false;
+    reconcile("c3po");
+    readTeam();
+    render();
+  }
+}
+function acceptC3po(d) {
+  if (validStatus(d)) {
+    const stamp = Date.parse(d.updatedAt);
+    if (Number.isFinite(stamp) && stamp <= Date.now() + 120000 &&
+        stamp >= (Date.parse(external.c3po?.updatedAt) || 0)) {
+      external.c3po = {
+        state: d.state, updatedAt: d.updatedAt,
+        project: knownProject(d.project) ? d.project : null,
+        task: typeof d.task === "string" ? d.task.slice(0, 100) : "",
+        activity: activityOf(d), steps: stepsOf(d),
+      };
+    }
+  }
+}
 async function syncRemote() {
   await syncBridge();
   const read = async (file) => {
@@ -535,6 +566,7 @@ async function syncRemote() {
     read("equipe"),
     read("historico"),
     syncJarvis(),
+    syncC3po(),
   ]);
   if (past.status === "fulfilled") {
     journal = readJournal(past.value?.entries);
@@ -739,8 +771,9 @@ render();
 syncRemote();
 discover().finally(startPolling);
 setInterval(syncRemote, 15000);
-setInterval(() => { if (!document.hidden) syncJarvis(); }, 5000);
+setInterval(() => { if (!document.hidden) { syncJarvis(); syncC3po(); } }, 5000);
 $("presence").onclick = () => showAgent(JARVIS);
+$("presenceC3po").onclick = () => showAgent(C3PO);
 let lastInput = -Infinity;
 const held = new Set();
 window.addEventListener("pointerdown", e => { held.add(e.pointerId); lastInput=performance.now(); },true);
@@ -788,7 +821,7 @@ async function checkBuild() {
 if (location.protocol.startsWith("http") && build) {
   setInterval(checkBuild, 30000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { syncJarvis(); checkBuild(); }
+    if (!document.hidden) { syncJarvis(); syncC3po(); checkBuild(); }
   });
   try {
     // Keep following the same agent after an automatic reload.
