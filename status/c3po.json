@@ -1,1 +1,8 @@
-{"state": "idle", "project": null, "task": "", "activity": "code", "updatedAt": "2026-12-29T14:23:51Z"}
+{
+  "state": "working",
+  "project": "mansao",
+  "task": "Relatório de arquitetura crítica da nova base",
+  "activity": "review",
+  "startedAt": "2026-12-29T14:29:13Z",
+  "updatedAt": "2026-12-29T14:29:13Z"
+}
