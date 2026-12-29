@@ -11,7 +11,7 @@ let request,
 const child = new EventEmitter();
 const settings = {
   enabled: true,
-  agents: { atlas: { command: "test", args: ["{task}"] } },
+  agents: { ultron: { command: "test", args: ["{task}"] } },
   projects: { kleos: __dirname },
 };
 const mockFS = {
@@ -63,7 +63,7 @@ async function call(method, url) {
       },
       async *[Symbol.asyncIterator]() {
         yield JSON.stringify({
-          agent: "atlas",
+          agent: "ultron",
           project: "kleos",
           task: "check",
         });
@@ -83,16 +83,16 @@ const pick = new Function(
   "there",
   "Date",
   `
- const bridge=true,local={atlas:here},external={atlas:there},remote={}
+ const bridge=true,local={ultron:here},external={ultron:there},remote={}
  const validStatus=s=>!!s?.state,projectBy=id=>id==='kleos',knownProject=projectBy
  ${control.slice(control.indexOf("function reconcile"), control.indexOf("async function syncRemote"))}
  ${control.slice(control.indexOf("function checked"), control.indexOf('$("open").onclick'))}
- reconcile("atlas");return remote.atlas
+ reconcile("ultron");return remote.ultron
 `,
 );
 (async () => {
   assert.equal((await call("POST", "/api/tasks")).accepted, true);
-  const status = async () => (await call("GET", "/api/status")).agents.atlas;
+  const status = async () => (await call("GET", "/api/status")).agents.ultron;
   const initial = await status();
   now += 25 * 60 * 1000;
   const long = await status();

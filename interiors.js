@@ -157,222 +157,7 @@ function buildVilla(lib) {
     if (y === 0) shadow(p, x, z, ext.x * scale * 1.9, ext.z * scale * 1.9);
     return holder;
   }
-  // Local axes for the two angled work wings also define the walking targets.
-  const wing = (p, x, z, yaw = 0) => {
-    const g = group(p, x, 0, z);
-    g.rotation.y = yaw;
-    return g;
-  };
-  const floors = [group(), group(), group()],
-    island = group(),
-    roof = group();
-  const social = wing(floors[0], 0, 10),
-    ops = floors[1],
-    top = wing(floors[2], 0, -10);
-  const lab = wing(ops, -12, -2, 0.32),
-    studio = wing(ops, 12, 0, -0.24);
-  const rooms = [
-    ["Jantar", "Lounge", "Oficina"],
-    ["KLEOS", "Comando", "Clareza"],
-    ["Jardim", "Executiva", "Suíte"],
-  ];
-  const centers = [
-    [
-      [-10, 9],
-      [0, 10],
-      [12, 11],
-    ],
-    [
-      [-12, -2],
-      [0, 0],
-      [12, 0],
-    ],
-    [
-      [-12, -11],
-      [0, -10],
-      [11, -10],
-    ],
-  ];
-  const stone = mat(0xbfc2ca),
-    graphite = mat(0x24252b),
-    titanium = mat(0x66666a, 0.32, 0.68);
-  const outline = new T.Shape();
-  outline.moveTo(-19, 1);
-  outline.bezierCurveTo(-20, 12, -10, 16, 2, 16);
-  outline.bezierCurveTo(15.5, 16, 20.5, 14.5, 19, 3);
-  outline.bezierCurveTo(21, -12, 21, -16, 12, -16);
-  outline.bezierCurveTo(5, -16, 3, -14, -4, -14);
-  outline.bezierCurveTo(-14, -14, -19, -10, -19, 1);
-  slab(floors[0], outline, -0.94, 0.44, graphite);
-  slab(floors[0], outline, -0.48, 0.39, stone, 0.025);
-  slab(floors[0], outline, -0.075, 0.065, marble, 0);
-  const edge = outline.getSpacedPoints(180).map((v) => new V(v.x, -0.55, -v.y));
-  sweep(floors[0], edge, 0.045, red);
-  for (let i = 0; i < edge.length - 1; i++) {
-    const a = edge[i],
-      b = edge[i + 1];
-    if (a.z < 4) continue;
-    for (const [y, h, m] of [
-      [0.55, 1.1, glass],
-      [1.11, 0.042, titanium],
-      [0.07, 0.07, brass],
-    ])
-      box(
-        (a.x + b.x) / 2,
-        y,
-        (a.z + b.z) / 2,
-        a.distanceTo(b) + 0.01,
-        h,
-        0.045,
-        m,
-        floors[0],
-      ).rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
-  }
-  // Pavilion walls, deep reveals, fins, and separate roofs that retract in plan.
-  function pavilion(p, w, h, title, side) {
-    // Recessed flooring marks the threshold without a step in the circulation.
-    slab(p, contour(0, -1.49, w - 0.25, 6.1, 1.27), -0.005, 0.011, brass, 0);
-    slab(
-      p,
-      contour(0, -1.49, w - 0.42, 5.93, 1.2),
-      0.007,
-      0.008,
-      side === -1 ? deck : side === 0 ? soffit : wall,
-      0,
-    );
-    box(0, h / 2, -4.57, w, h, 0.48, walnut, p);
-    box(0, h / 2, -4.29, w * 0.66, h - 0.28, 0.12, graphite, p);
-    box(0, h - 0.2, -4.15, w - 0.36, 0.06, 0.15, warm, p);
-    for (let s of [-1, 1]) {
-      for (let j = 0; j < 8; j++)
-        box(
-          s * (w * 0.5 - 0.16 - j * 0.19),
-          h / 2,
-          -4.17,
-          0.09,
-          h,
-          0.29,
-          j % 4 ? oak : brass,
-          p,
-        );
-      furnish(p, "potted_plant_04", s * (w / 2 - 0.8), -3.38, 1.7);
-      if (!side || s === side) {
-        box((s * w) / 2, h / 2, -0.86, 0.06, h, 7.4, glass, p);
-        for (let z = -4.5; z <= 3; z += 2.45)
-          box((s * w) / 2, h / 2, z, 0.12, h, 0.12, titanium, p);
-      }
-    }
-    if (title) label(p, 0, h - 0.68, -4.12, title);
-    const canopy = wing(roof, p.position.x, p.position.z, p.rotation.y);
-    slab(canopy, contour(0, -0.9, w + 1.5, 9.8, 2.4), h, 0.34, stone);
-    slab(
-      canopy,
-      contour(0, -0.9, w + 1.24, 9.57, 2.33),
-      h - 0.11,
-      0.09,
-      soffit,
-    );
-    slab(canopy, contour(0, -0.9, w + 0.7, 9.1, 2.2), h + 0.35, 0.05, graphite);
-    slab(canopy, contour(0, -0.9, w - 1.3, 7.1, 2), h + 0.41, 0.03, titanium);
-  }
-  pavilion(lab, 11, 4.25, "KLEOS", -1);
-  pavilion(studio, 11, 4.05, "CLAREZA", 1);
-  pavilion(top, 11.4, 4.9, "DIRETORIA", 0);
-  const suite = wing(floors[2], 11, -9.7, -0.14);
-  pavilion(suite, 10, 3.7, "", 1);
-  rug(suite, 0, -0.2, 7.6, 5);
-  soft(suite, 0, 0.84, -3.82, 6.2, 1.63, 0.53, 0.15, walnut);
-  soft(suite, 0, 0.28, -1.33, 4.4, 0.49, 4.73, 0.21, graphite);
-  soft(suite, 0, 0.65, -1.33, 4.2, 0.38, 4.56, 0.16, ivory);
-  soft(suite, 0, 0.87, -0.46, 4.24, 0.21, 2.89, 0.1, wall);
-  for (const s of [-1, 1]) {
-    soft(suite, s, 1, -2.81, 1.81, 0.32, 0.94, 0.15, stone);
-    consoleTable(suite, 2.86 * s, -2.8, 0.55, 0.55, 0.66);
-    oval(suite, s * 2.86, 1, -2.8, 0.29, 0.29, 0.29, warm);
-  }
-  mural(suite, 0, -4.13, "#ff4a5a", 0);
-  // Garden court and an open kitchen adjoining the dining zone.
-  const garden = wing(floors[2], -12, -11);
-  drum(0, 0.13, 0, 4.2, 0.26, graphite, garden, 0.73);
-  drum(0, 0.28, 0, 4, 0.06, wall, garden, 0.72);
-  for (let k = 0; k < 10; k++)
-    furnish(
-      garden,
-      "fern_02",
-      Math.cos(k * 2.4) * 2.8,
-      Math.sin(k * 2.4) * 1.7,
-      1 + rand(),
-      k,
-      0.3,
-    );
-  for (let i = 0; i < 7; i++)
-    box(-5.2, 0.035, -3 + i * 1.1, 2.1, 0.09, 0.9, stone, garden);
-  const kitchen = wing(floors[0], -15, 4.9, 1.36);
-  soft(kitchen, 0, 0.52, 0, 6, 1.04, 1.35, 0.16, walnut);
-  soft(kitchen, 0, 1.1, 0, 6.3, 0.16, 1.6, 0.08, stone);
-  box(-1.2, 1.2, 0, 1.43, 0.04, 1, graphite, kitchen);
-  bouquet(kitchen, 1.7, 1.2, 0);
-  for (let j = -1; j <= 1; j++)
-    consoleTable(kitchen, j * 1.5, 1.46, 0.42, 0.42, 0.72);
-  // Sweeping loggia wraps the seaward elevation. The high atrium stays open.
-  const arc = (a, y, r = 1) =>
-    new V(17 * r * Math.sin(a) - 1, y, 4 + 10.9 * r * Math.cos(a));
-  function band(a, b, y, h, width, m) {
-    const s = new T.Shape();
-    for (const [start, end, r] of [
-      [a, b, 1],
-      [b, a, 1 - width],
-    ]) {
-      for (let j = 0; j <= 64; j++) {
-        const v = arc(start + ((end - start) * j) / 64, 0, r);
-        if (!j && r === 1) s.moveTo(v.x, -v.z);
-        else s.lineTo(v.x, -v.z);
-      }
-    }
-    slab(roof, s, y, h, m, 0.01);
-  }
-  band(-1.85, 0.48, 4.45, 0.44, 0.43, stone);
-  band(-1.85, 0.48, 4.35, 0.09, 0.43, soffit);
-  band(-1.85, 0.48, 4.91, 0.08, 0.4, titanium);
-  for (let a of [-1.74, -1.25, -0.82, -0.32, 0.32]) {
-    const v = arc(a, 0, 0.91);
-    drum(v.x, 2.21, v.z, 0.15, 4.42, titanium, floors[0]);
-    drum(v.x, 0.29, v.z, 0.19, 0.58, brass, floors[0]);
-  }
-  for (let r of [0.6, 0.96])
-    sweep(
-      roof,
-      Array.from({ length: 40 }, (_, j) =>
-        arc(-1.84 + (2.29 * j) / 39, 4.34, r),
-      ),
-      0.035,
-      warm,
-    );
-  chandelier(roof, -10, 8.8, 9);
-  // The oculus ties the wings together above the command hub.
-  const annulus = new T.Shape();
-  annulus.absarc(0, 0.72, 5.92, 0, 2 * pi, false);
-  const eye = new T.Path();
-  eye.absarc(0, 0.72, 3.84, 0, 2 * pi, true);
-  annulus.holes.push(eye);
-  slab(roof, annulus, 4.52, 0.42, stone);
-  slab(roof, annulus, 4.43, 0.08, walnut);
-  for (const side of [-1, 1]) {
-    drum(side * 4.12, 2.22, -3.42, 0.32, 4.44, graphite, ops);
-    drum(side * 4.12, 1, -3.42, 0.33, 0.04, red, ops);
-  }
-  // Built-in planting shields the workshop from the workstations.
-  for (const [x, z, yaw] of [
-    [-10.65, 5.61, 0.13],
-    [14.15, 5.47, -0.09],
-    [9.75, 5.47, -0.09],
-  ]) {
-    const bed = wing(floors[0], x, z, yaw);
-    slab(bed, contour(0, 0, 3.2, 0.94, 0.46), 0, 0.4, stone);
-    slab(bed, contour(0, 0, 3, 0.85, 0.4), 0.41, 0.025, graphite, 0);
-    for (let n = -2; n <= 2; n++)
-      furnish(bed, "fern_02", n * 0.51, 0, 0.36 + rand() * 0.21, n, 0.4);
-  }
+  const screens = new Map();
   function label(p, x, y, z, text) {
     const map = texture(1024, 128, (c, w, h) => {
       c.font = "500 54px Segoe UI";
@@ -443,48 +228,6 @@ function buildVilla(lib) {
         ).rotation.x = j * 0.74;
     }
   }
-  rug(social, 0, -1.38, 8.5, 4.51);
-  furnish(social, "sofa_02", 0.07, -2.72, 1.485);
-  for (let s of [-1, 1])
-    furnish(
-      social,
-      "mid_century_lounge_chair",
-      s * 3.21,
-      -1.06,
-      1.21,
-      -s * 1.12,
-    );
-  consoleTable(social, 0, -0.61, 1.49, 0.75, 0.46);
-  bouquet(social, 0.41, 0.515, -0.64);
-  for (let j = 0; j < 3; j++)
-    box(
-      -0.58,
-      0.567 + 0.059 * j,
-      -0.64,
-      0.62,
-      0.056,
-      0.403,
-      [brass, ivory, steel][j],
-      social,
-    ).rotation.y = j * 0.13;
-  consoleTable(social, -10.17, -1.21, 3.03, 1.21);
-  for (let i = 0; i < 8; i++) {
-    let a = (i * pi) / 4;
-    furnish(
-      social,
-      "dining_chair_02",
-      -10.17 + 3.56 * Math.sin(a),
-      -1.21 + 1.88 * Math.cos(a),
-      1.34,
-      a + pi,
-    );
-    let X = -10.17 + 2.36 * Math.sin(a),
-      Z = -1.21 + 0.94 * Math.cos(a);
-    box(X, 0.852, Z, 0.53, 0.016, 0.339, black, social).rotation.y = a;
-    drum(X + 0.33, 0.954, Z, 0.067, 0.21, glass, social);
-  }
-  bouquet(social, -10.17, 0.84, -1.21);
-  // Backlit sculptural panels in the reception spaces.
   function mural(p, x, z, tint, kind) {
     const w = 4.96,
       h = 1.56;
@@ -530,7 +273,6 @@ function buildVilla(lib) {
       p,
     );
   }
-  const screens = new Map();
   function display(p, x, y, z, w, h, theme, id = 0, angle = 0) {
     const base = group(p, x, y, z);
     base.rotation.y = angle;
@@ -660,219 +402,191 @@ function buildVilla(lib) {
     obj(new T.PlaneGeometry(w, h), screens.get(key), 0, 0, 0.042, base);
     return base;
   }
-  for (let [p, x, j] of [
-    [lab, 0, 0],
-    [studio, 0, 2],
-    [top, 0, 1],
-  ]) {
-    shadow(p, x, -1.81, 11, 4);
-    const c = j === 0 ? warm : j === 1 ? red : aqua;
-    if (j === 1) {
-      slab(p, contour(x, -2.4, 8.66, 2.55, 1.2), 0.871, 0.11, walnut);
-      slab(p, contour(x, -2.4, 8.64, 2.55, 1.2), 0.825, 0.032, brass);
-      for (let s of [-1, 1])
-        drum(x + 2.33 * s, 0.427, -2.37, 0.62, 0.84, bronze, p, 1.22);
-      bouquet(p, 0, 1.02, -2.54);
-    } else {
-      for (let side of [-1, 1]) {
-        const X = x + side * 2;
-        soft(
-          p,
-          X,
-          0.921,
-          -1.8,
-          3.938,
-          0.167,
-          1.347,
-          0.072,
-          j === 2 ? marble : steel,
-        );
-        soft(p, X, 0.846, -1.131, 3.905, 0.022, 0.037, 0.009, c);
-        if (j === 2) soft(p, X, 0.42, -1.89, 1.34, 0.83, 0.79, 0.15, marble);
+  function ring(p, x, y, z, r, m, thickness = 0.017) {
+    let o = obj(
+      new T.TorusGeometry(
+        r,
+        thickness,
+        compactGPU ? 4 : 8,
+        compactGPU ? 72 : 144,
+      ),
+      m,
+      x,
+      y,
+      z,
+      p,
+    );
+    o.rotation.x = pi / 2;
+    return o;
+  }
+  // Local axes for the angled work wings also define the walking targets.
+  const wing = (p, x, z, yaw = 0) => {
+    const g = group(p, x, 0, z);
+    g.rotation.y = yaw;
+    return g;
+  };
+  const curve = (points, closed = true) =>
+    new T.CatmullRomCurve3(points.map(([x, z]) => new V(x, 0, z)), closed, "centripetal");
+  const shapeOf = (points, n = 160) =>
+    new T.Shape(curve(points).getSpacedPoints(n).slice(0, -1).map((v) => new T.Vector2(v.x, -v.z)));
+  const stone = mat(0xbfc2ca),
+    white = mat(0xdfe1e6, 0.42),
+    graphite = mat(0x24252b),
+    titanium = mat(0x66666a, 0.32, 0.68);
+
+  // Three levels. Ground and command share a floor, the upper floor and the
+  // arsenal can be shown or hidden on their own.
+  const UP = LEVEL.upper,
+    DOWN = LEVEL.cellar;
+  const ground = group(),
+    ops = group(),
+    upper = group(world, 0, UP, 0),
+    cellar = group(world, 0, DOWN, 0),
+    // Meshes that move, or that must not be merged with the floor.
+    cellarLive = group(world, 0, DOWN, 0),
+    fittings = group(),
+    island = group(),
+    roof = group();
+  const placed = (p, id) => wing(p, ...WINGS[id].slice(0, 3));
+  const [lab, studio, lounge, dining, kitchen, terrace, games, gym] = [
+    "lab", "studio", "lounge", "dining", "kitchen", "terrace", "games", "gym",
+  ].map((id) => placed(ground, id));
+  const top = placed(upper, "top");
+  const rooms = [
+    ["KLEOS", "Comando", "Clareza"],
+    ["Cozinha", "Jantar", "Sala", "Terraço", "Jogos", "Academia"],
+    ["Diretoria", "Suíte master", "Quarto 1", "Quarto 2", "Banheiros"],
+    ["Arsenal"],
+  ];
+  const levels = ["Trabalho", "Casa · térreo", "Casa · andar superior", "Subsolo"];
+  // x, z, floor height, framing distance and, for covered rooms, hide the floor above.
+  const centers = [
+    [[-15.6, -0.6, 0, 16.5], [0, 0.6, 0, 15], [15, -0.8, 0, 13.5]],
+    [[-15.2, 9.2, 0, 11], [-9.8, 11.8, 0, 11], [0, 12, 0, 12], [13, 11, 0, 11.5], [-6.7, -15.6, 0, 13, true], [6.7, -15.6, 0, 13, true]],
+    [[0, -16, UP, 13], [13.1, -16, UP, 13], [-15.2, -16, UP, 11], [-7, -16, UP, 11], [-10.9, -16, UP, 10]],
+    [[0, 0.4, DOWN, 23]],
+  ];
+
+  // Ground slab: one continuous curve over the cliff.
+  const plan = [
+    [-24.5, -2], [-23.2, 6], [-18, 12.5], [-9, 16.6], [1, 17.6], [11, 16.6], [19, 12.5],
+    [23, 6], [24, -3], [23, -12], [19.5, -19], [11, -21.3], [0, -21.6], [-11, -21.3],
+    [-19, -19], [-23, -11],
+  ];
+  const outline = shapeOf(plan, 220);
+  slab(ground, outline, -0.94, 0.44, graphite);
+  slab(ground, outline, -0.48, 0.39, white, 0.025);
+  slab(ground, outline, -0.075, 0.065, marble, 0);
+  const edge = curve(plan).getSpacedPoints(200);
+  sweep(ground, edge.slice(0, -1).map((v) => new V(v.x, -0.55, v.z)), 0.045, red, true);
+  // Glass guard: a sheet, a rail and a base along any line.
+  function guard(p, points, from = () => true) {
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i],
+        b = points[i + 1];
+      if (!from(a, b)) continue;
+      const l = a.distanceTo(b) + 0.01,
+        turn = -Math.atan2(b.z - a.z, b.x - a.x);
+      for (const [y, h, m] of [[0.55, 1.1, glass], [1.11, 0.042, titanium], [0.05, 0.07, brass]])
+        box((a.x + b.x) / 2, a.y + y, (a.z + b.z) / 2, l, h, 0.045, m, p).rotation.y = turn;
+    }
+  }
+  guard(ground, edge, (a) => a.z > 4.5);
+
+  // Work pavilions: deep back wall, fins, glass on the outer side and their own roof.
+  function pavilion(p, { w, h, title, side = 0, front = 1.56, floor = wall, canopy = true }) {
+    const depth = front + 4.55,
+      mid = (front - 4.55) / 2;
+    slab(p, contour(0, mid, w - 0.1, depth, 0.9), -0.005, 0.011, brass, 0);
+    slab(p, contour(0, mid, w - 0.28, depth - 0.18, 0.84), 0.007, 0.008, floor, 0);
+    box(0, h / 2, -4.57, w, h, 0.48, walnut, p);
+    box(0, h / 2, -4.29, w * 0.7, h - 0.28, 0.12, graphite, p);
+    box(0, h - 0.2, -4.15, w - 0.36, 0.06, 0.15, warm, p);
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 7; j++)
+        box(s * (w * 0.5 - 0.16 - j * 0.19), h / 2, -4.17, 0.09, h, 0.29, j % 4 ? oak : brass, p);
+      if (!side || s === side) {
+        const l = depth - 0.4;
+        box((s * w) / 2, h / 2, mid, 0.06, h, l, glass, p);
+        for (let k = 0; k <= 3; k++)
+          box((s * w) / 2, h / 2, mid - l / 2 + (l * k) / 3, 0.12, h, 0.12, titanium, p);
       }
     }
-    for (let k = 0; k < 4; k++) {
-      let X = x - 3 + 2 * k;
-      if (j === 0) soft(p, X, 0.412, -2.03, 0.562, 0.819, 0.831, 0.045, steel);
-      box(X, 1.23, -1.792, 0.081, 0.48, 0.081, brass, p);
-      box(X, 1.012, -1.78, 0.51, 0.022, 0.27, steel, p);
-      display(
-        p,
-        X,
-        j === 1 ? 1.42 : 1.63,
-        -1.68,
-        j === 1 ? 1.08 : 1.571,
-        j === 1 ? 0.53 : 0.774,
-        j,
-        k,
-      );
-      box(X, 1.023, -1.297, 0.714, 0.047, 0.252, steel, p);
-      for (let n = 0; n < 4; n++)
-        for (let col = -6; col <= 6; col++)
-          box(
-            X + col * 0.049,
-            1.05,
-            -1.377 + n * 0.056,
-            0.043,
-            0.013,
-            0.041,
-            j === 2 ? ivory : bronze,
-            p,
-          );
-      halo(
-        p,
-        X,
-        1.42,
-        -1.536,
-        2.05,
-        1.2,
-        [0xff4a36, 0xff143a, 0xb04858][j],
-        0.18,
-      );
-    }
-    if (p === lab && j === 0)
-      for (let s of [-1, 1])
-        display(p, x + 1.46 * s, 2.28, -4.238, 2.5, 1.18, j, s + 6);
-    if (j === 2) display(p, x + 0.24, 2.37, -4.02, 3.64, 1.011, 2, 6);
+    if (title) label(p, 0, h - 0.62, -4.12, title);
+    if (!canopy) return;
+    const cover = wing(roof, p.position.x, p.position.z, p.rotation.y);
+    slab(cover, contour(0, mid, w + 1.9, depth + 2.6, 3), h, 0.42, white, 0.09);
+    slab(cover, contour(0, mid, w + 1.5, depth + 2.2, 2.8), h - 0.1, 0.09, soffit);
+    slab(cover, contour(0, mid, w - 0.6, depth + 0.2, 2.2), h + 0.43, 0.06, titanium);
+    sweep(
+      cover,
+      contour(0, mid, w + 1.94, depth + 2.64, 3).getSpacedPoints(100).slice(0, -1).map((v) => new V(v.x, h + 0.02, -v.y)),
+      0.035, red, true,
+    );
   }
-  for (let s of [-1, 1]) {
-    furnish(top, "modern_arm_chair_01", s * 4.34, 0.51, 1.16, -s * 1.25);
-    furnish(top, "potted_plant_04", s * 4.4, -3.48, 1.52);
+  // A place to work seated: desk, screen, keyboard and chair. z is the seat.
+  function chair(p, x, z, yaw, seat = black) {
+    const g = wing(p, x, z, yaw);
+    drum(0, 0.03, 0, 0.27, 0.04, steel, g);
+    drum(0, 0.22, 0, 0.035, 0.38, steel, g);
+    soft(g, 0, 0.42, 0.02, 0.48, 0.07, 0.46, 0.03, seat);
+    soft(g, 0, 0.8, 0.26, 0.44, 0.56, 0.05, 0.022, seat);
+    soft(g, 0, 0.6, 0.27, 0.06, 0.4, 0.03, 0.012, titanium);
+    return g;
   }
-  // Workshop. ULTRON waits on the assembly ring, beside the armour bay and the
-  // board that lists real deliveries from GitHub.
-  const shop = group(social, 10.7, 0, 0.4);
-  const bay = (inset) => contour(0, 0, 10.5 - inset, 7 - inset, 2.7 - inset / 2);
-  slab(shop, bay(0), 0.002, 0.012, titanium, 0);
-  slab(shop, bay(0.16), 0.004, 0.016, deck, 0);
-  mirror(shop, bay(0.5), 0.024);
-  sweep(
-    shop,
-    bay(0.32)
-      .getSpacedPoints(120)
-      .slice(0, -1)
-      .map((v) => new V(v.x, 0.03, -v.y)),
-    0.02,
-    red,
-    true,
-  );
-  const spot = new V(0, 0, 0.5);
-  drum(spot.x, 0.02, spot.z, 1.32, 0.03, graphite, shop);
-  for (const [r, m] of [
-    [1.3, red],
-    [1.02, titanium],
-    [0.62, red],
-  ])
-    ring(shop, spot.x, 0.04, spot.z, r, m, 0.017);
-  for (let k = 0; k < 12; k++) {
-    const a = (k * pi) / 6;
-    box(
-      spot.x + 1.16 * Math.sin(a),
-      0.038,
-      spot.z + 1.16 * Math.cos(a),
-      0.03,
-      0.012,
-      0.17,
-      k % 3 ? steel : red,
-      shop,
-    ).rotation.y = a;
+  function workplace(p, x, z, theme, id) {
+    const accent = theme === 2 ? hot : red;
+    const d = z - 0.72;
+    soft(p, x, 0.69, d, 1.82, 0.055, 0.84, 0.025, theme === 2 ? white : graphite);
+    soft(p, x, 0.655, d + 0.4, 1.74, 0.014, 0.014, 0.004, accent);
+    for (const s of [-1, 1]) soft(p, x + s * 0.8, 0.33, d, 0.05, 0.66, 0.7, 0.02, steel);
+    box(x, 0.83, d - 0.22, 0.05, 0.28, 0.05, steel, p);
+    soft(p, x, 0.722, d - 0.2, 0.34, 0.012, 0.2, 0.004, steel);
+    display(p, x, 1.14, d - 0.17, 1.2, 0.58, theme, id);
+    soft(p, x, 0.727, d + 0.32, 0.52, 0.018, 0.17, 0.006, theme === 2 ? steel : black);
+    soft(p, x, 0.738, d + 0.32, 0.47, 0.006, 0.12, 0.002, theme === 2 ? ivory : steel);
+    chair(p, x, z, 0);
   }
-  // Assembly arms stay behind the ring, so the way out is clear. They move, so they
-  // live outside the floors, whose repeated meshes are merged into instances.
-  const rig = group(world, 10.7, 0, 10.4);
-  const arms = [-1, 1].map((s) => {
-    const base = group(rig, s * 1.85, 0, -0.42);
-    shadow(shop, s * 1.85, -0.42, 1.5, 1.5);
-    drum(0, 0.11, 0, 0.4, 0.22, graphite, base);
-    drum(0, 0.235, 0, 0.33, 0.03, red, base);
-    const turn = group(base, 0, 0.25, 0);
-    drum(0, 0.13, 0, 0.23, 0.26, titanium, turn);
-    const lower = group(turn, 0, 0.3, 0);
-    const pivot = (p, r, w) => {
-      drum(0, 0, 0, r, w, steel, p).rotation.z = pi / 2;
-      drum(0, 0, 0, r * 0.55, w + 0.02, red, p).rotation.z = pi / 2;
-    };
-    pivot(lower, 0.17, 0.32);
-    soft(lower, 0, 0.55, 0, 0.18, 1.02, 0.22, 0.05, ivory);
-    soft(lower, 0, 0.55, 0.115, 0.05, 0.7, 0.02, 0.008, red);
-    const upper = group(lower, 0, 1.12, 0);
-    pivot(upper, 0.13, 0.27);
-    soft(upper, 0, 0.42, 0, 0.13, 0.76, 0.15, 0.04, ivory);
-    const wrist = group(upper, 0, 0.84, 0);
-    pivot(wrist, 0.09, 0.2);
-    drum(0, 0.13, 0, 0.055, 0.2, steel, wrist);
-    for (const k of [-1, 1])
-      soft(wrist, k * 0.055, 0.29, 0, 0.025, 0.17, 0.06, 0.008, titanium);
-    turn.rotation.y = -s * 0.95;
-    lower.rotation.x = 0.28;
-    upper.rotation.x = 1.25;
-    wrist.rotation.x = 0.75;
-    return { s, turn, lower, upper, wrist };
-  });
-  // Four armour capsules. buildCrew places the prototypes inside.
-  const vitrine = glass.clone();
-  vitrine.opacity = 0.07;
-  const capsules = [0, 1, 2, 3].map((k) => {
-    const x = -3.1 + k * 1.26,
-      z = -2.72;
-    drum(x, 0.09, z, 0.56, 0.18, graphite, shop);
-    drum(x, 0.19, z, 0.5, 0.02, red, shop);
-    drum(x, 2.62, z, 0.56, 0.2, graphite, shop);
-    drum(x, 2.51, z, 0.3, 0.02, hot, shop);
-    drum(x, 1.35, z, 0.53, 2.32, vitrine, shop);
-    box(x, 1.35, z - 0.53, 0.5, 2.4, 0.06, walnut, shop);
-    box(x, 1.35, z - 0.49, 0.03, 2.2, 0.02, red, shop);
-    halo(shop, x, 1.3, z - 0.3, 1.5, 2.9, 0xff1a30, 0.2);
-    return shop.localToWorld(new V(x, 0.2, z));
-  });
-  box(-1.21, 2.79, -2.86, 5.2, 0.14, 0.86, titanium, shop);
-  box(-1.21, 2.78, -2.42, 5.1, 0.03, 0.03, red, shop);
-  // Delivery board.
-  const boardBase = group(shop, 3.05, 0, -2.6);
-  boardBase.rotation.y = -0.16;
-  soft(boardBase, 0, 1.6, -0.06, 3.5, 2.36, 0.12, 0.04, graphite);
-  for (const s of [-1, 1]) box(s * 1.3, 0.24, -0.06, 0.12, 0.48, 0.3, titanium, boardBase);
-  box(0, 0.36, 0.01, 3.3, 0.025, 0.03, red, boardBase);
-  const board = document.createElement("canvas");
-  board.width = compactGPU ? 768 : 1280;
-  board.height = board.width * 0.64;
-  const boardMap = new T.CanvasTexture(board);
-  boardMap.colorSpace = T.SRGBColorSpace;
-  boardMap.anisotropy = 8;
-  obj(
-    new T.PlaneGeometry(3.4, 2.176),
-    new T.MeshBasicMaterial({ map: boardMap, color: new T.Color(1.5, 1.5, 1.5) }),
-    0,
-    1.6,
-    0.012,
-    boardBase,
-  );
-  // Workbench facing the terrace.
-  soft(shop, 3.5, 0.86, 1.2, 2.3, 0.09, 0.95, 0.04, graphite);
-  soft(shop, 3.5, 0.81, 1.69, 2.2, 0.02, 0.02, 0.006, red);
-  for (const s of [-1, 1]) soft(shop, 3.5 + s * 0.85, 0.41, 1.2, 0.3, 0.82, 0.7, 0.04, steel);
-  display(shop, 2.95, 1.32, 0.95, 0.98, 0.55, 1, 1, 0.1);
-  display(shop, 4.05, 1.32, 0.95, 0.98, 0.55, 1, 3, -0.1);
-  // Light lines join every wing to the command table.
-  for (const points of [
-    [[-3.9, -0.4], [-5.4, -0.3], [-7, -0.55]],
-    [[3.9, -0.4], [5.2, 0.1], [7, 0.35]],
-    [[0, -4.05], [0, -5], [0, -6.1]],
-    [[1.6, 2.35], [3.4, 2.75], [5.2, 4], [6.15, 6.4], [6.3, 7.4]],
-  ])
-    for (const s of [-0.09, 0.09])
-      sweep(
-        floors[0],
-        points.map(([x, z], i) => {
-          const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],
-            l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          return new V(x - (s * (b[1] - a[1])) / l, 0.012, z + (s * (b[0] - a[0])) / l);
-        }),
-        0.016,
-        red,
-      );
-  // Navigation globe. Coastlines come from Natural Earth's 1:110m land polygons.
-  const globe = group(ops, 0, 2.51, -0.709);
+  // KLEOS: ten places, six at the back and four at the front, with an aisle between.
+  pavilion(lab, { w: 12.6, h: 4.3, title: "KLEOS", side: -1, front: 4.9, floor: deck });
+  DESKS.kleos.forEach(([x, z], k) => workplace(lab, x, z, 0, k % 8));
+  for (const s of [-1, 1]) display(lab, s * 2.4, 2.55, -4.2, 4.2, 1.5, 0, s + 6);
+  furnish(lab, "potted_plant_04", -5.7, 4.1, 1.5);
+  furnish(lab, "potted_plant_04", 5.4, 4.2, 1.3);
+  // Clareza: four places and a small sitting corner.
+  pavilion(studio, { w: 10, h: 4.1, title: "CLAREZA", side: 1, front: 3.4, floor: wall });
+  DESKS.clareza.forEach(([x, z], k) => workplace(studio, x, z, 2, k));
+  display(studio, 0, 2.45, -4.18, 4.4, 1.3, 2, 6);
+  furnish(studio, "potted_plant_04", 4.4, 2.6, 1.45);
+  rug(studio, 2.1, 2, 3.6, 2);
+  consoleTable(studio, 2.1, 2, 0.6, 0.5, 0.46);
+  for (const s of [-1, 1]) furnish(studio, "mid_century_lounge_chair", 2.1 + s * 1.35, 2, 1.1, (-s * pi) / 2);
+
+  // Command: the round heart of the house. Every wing opens to this circle.
+  drum(0, -0.002, 0, 5.95, 0.025, graphite, ops);
+  mirror(ops, contour(0, 0, 11.86, 11.86, 5.92), 0.024);
+  ring(ops, 0, 0.026, 0, 5.9, red, 0.032);
+  ring(ops, 0, 0.026, 0, 5.62, titanium, 0.02);
+  ring(ops, 0, 0.022, 0, 7.75, brass, 0.02);
+  for (let k = 0; k < 48; k++) {
+    const a = (k * pi) / 24;
+    box(5.76 * Math.sin(a), 0.016, 5.76 * Math.cos(a), 0.035, 0.012, 0.2, k % 4 ? steel : red, ops).rotation.y = a;
+  }
+  consoleTable(ops, 0, 0, 4.4, 2.9, 0.824);
+  for (const r of [1.5, 1.95, 2.25]) ring(ops, 0, 0.885, 0, r, red);
+  for (let j = 0; j < 12; j++) {
+    const a = (j - 5.5) * 0.36;
+    if (Math.abs(a) < 0.8) continue;
+    display(ops, Math.sin(a) * 3.75, 1.16, 2.38 * Math.cos(a), 0.86, 0.46, 1, j % 8, a * 0.74).rotation.x = -0.34;
+  }
+  for (const s of [-1, 1]) {
+    furnish(ops, "modern_arm_chair_01", s * 4.95, 1.3, 1.157, -s * 1.97);
+    for (const [y, r] of [[2.5, 5.05], [3.4, 5.15]])
+      display(ops, s * 3.3, y, -Math.sqrt(r * r - 10.9), 1.75, 0.8, 1, s + (y > 3 ? 4 : 2), -s * 0.4);
+  }
+    // Navigation globe. Coastlines come from Natural Earth's 1:110m land polygons.
+  const globe = group(ops, 0, 3.05, 0);
+  globe.scale.setScalar(1.42);
   const land = texture(2048, 1024, (c, w, h) => {
     c.fillStyle = "#fff";
     c.beginPath();
@@ -909,64 +623,553 @@ function buildVilla(lib) {
     0,
     globe,
   );
-  function ring(p, x, y, z, r, m, thickness = 0.017) {
-    let o = obj(
-      new T.TorusGeometry(
-        r,
-        thickness,
-        compactGPU ? 4 : 8,
-        compactGPU ? 72 : 144,
-      ),
-      m,
-      x,
-      y,
-      z,
-      p,
-    );
-    o.rotation.x = pi / 2;
-    return o;
-  }
+
   ring(globe, 0, 0, 0, 1.67, red, 0.009).rotation.y = 0.18;
-  ring(globe, 0, 0, 0, 1.925, red, 0.007).rotation.y = -0.15;
-  ring(roof, 0, 4.443, -0.72, 3.84, red, 0.041);
-  ring(roof, 0, 4.449, -0.72, 3.96, red, 0.03);
-  ring(ops, 0, 0.025, -0.73, 3.925, red, 0.023).scale.y = 0.78;
-  consoleTable(ops, 0, -0.73, 3.361, 2.01, 0.824);
-  ring(ops, 0, 0.88, -0.73, 1.571, red);
-  ring(ops, 0, 0.88, -0.73, 1.411, red);
-  for (let j = 0; j < 8; j++) {
-    let a = (j - 3.5) * 0.383;
-    display(
-      ops,
-      Math.sin(a) * 2.79,
-      1.14,
-      -0.73 + 1.55 * Math.cos(a),
-      0.747,
-      0.399,
-      1,
-      j,
-      a * 0.67,
-    ).rotation.x = -0.37;
-  }
-  for (let s of [-1, 1]) {
-    display(ops, s * 2.41, 2.47, -2.64, 1.38, 0.778, 1, s + 2, -s * 0.23);
-    display(ops, s * 2.39, 3.45, -2.84, 1.36, 0.69, 1, s + 3, -s * 0.23);
-    furnish(ops, "modern_arm_chair_01", s * 3.37, 0.515, 1.157, -s * 1.97);
-  }
-  // Flush stone medallion below the holographic table.
-  drum(0, -0.002, -0.73, 3.97, 0.025, graphite, ops, 0.79);
-  ring(ops, 0, 0.028, -0.73, 4.11, brass, 0.027).scale.y = 0.78;
-  const core = new T.PointLight(0xff1423, 14, 6.3);
-  core.position.set(0, 2.3, -0.39);
+  ring(globe, 0, 0, 0, 1.86, red, 0.007).rotation.y = -0.15;
+  const core = new T.PointLight(0xff1423, 24, 9);
+  core.position.set(0, 2.6, 0.4);
   ops.add(core);
-  halo(ops, 0, 2.39, -1.01, 7, 6, 0xff1527, 0.37);
-  // One continuous headland. Shared profile for the plateau, strata and foot of the cliff.
+  halo(ops, 0, 3, -0.6, 10, 8.4, 0xff1527, 0.36);
+  // Light lines run from the circle to every wing.
+  for (const points of [
+    [[-5.9, 1.3], [-7.2, 1.7], [-8.6, 1.9]],
+    [[5.9, 0.9], [7.4, 1], [9.2, 0.8]],
+    [[0, 5.95], [0, 7.2], [0, 9]],
+    [[-3.9, 4.5], [-5.8, 6.6], [-7.6, 8.8]],
+    [[3.9, 4.5], [6.6, 7], [9.6, 9]],
+    [[0, -5.95], [0, -6.8], [0, -7.7]],
+  ])
+    for (const s of [-0.09, 0.09])
+      sweep(
+        ground,
+        points.map(([x, z], i) => {
+          const a = points[Math.max(0, i - 1)],
+            b = points[Math.min(points.length - 1, i + 1)],
+            l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          return new V(x - (s * (b[1] - a[1])) / l, 0.012, z + (s * (b[0] - a[0])) / l);
+        }),
+        0.016, red,
+      );
+
+  // Lift: a glass drum through the three levels, open on the sides people use.
+  function shaft(p, h, openings) {
+    const [x, z] = SHAFT;
+    drum(x, 0.022, z, 1.22, 0.03, graphite, p);
+    ring(p, x, 0.04, z, 1.16, red, 0.026);
+    ring(p, x, 0.04, z, 0.62, titanium, 0.014);
+    ring(p, x, h - 0.06, z, 1.18, red, 0.03);
+    ring(p, x, h, z, 1.18, titanium, 0.06);
+    const gap = 0.56;
+    openings.forEach((a, k) => {
+      const next = openings[(k + 1) % openings.length] + (k === openings.length - 1 ? pi * 2 : 0);
+      const start = a + gap,
+        span = next - a - 2 * gap;
+      const pane = obj(
+        new T.CylinderGeometry(1.15, 1.15, h, compactGPU ? 10 : 28, 1, true, start, span),
+        glass, x, h / 2, z, p,
+      );
+      pane.renderOrder = 1;
+      for (const b of [start, start + span])
+        box(x + 1.15 * Math.sin(b), h / 2, z + 1.15 * Math.cos(b), 0.07, h, 0.07, titanium, p).rotation.y = b;
+    });
+  }
+  shaft(ops, UP - 0.55, [-pi / 2, pi / 2]);
+
+  // Lounge.
+  rug(lounge, 0, 0.15, 9.4, 5.6);
+  furnish(lounge, "sofa_02", 0, -2.1, 1.485);
+  for (const s of [-1, 1]) furnish(lounge, "mid_century_lounge_chair", s * 3.35, 0.35, 1.21, -s * 1.3);
+  consoleTable(lounge, 0, 0.82, 1.35, 0.62, 0.46);
+  bouquet(lounge, 0.41, 0.515, 0.8);
+  for (let j = 0; j < 3; j++)
+    box(-0.58, 0.567 + 0.059 * j, 0.8, 0.62, 0.056, 0.403, [brass, ivory, steel][j], lounge).rotation.y = j * 0.13;
+  // Dining for eight.
+  rug(dining, 0, 0, 8, 5.4);
+  consoleTable(dining, 0, 0, 2.7, 1.12);
+  bouquet(dining, 0, 0.84, 0);
+  for (const [x, z, yaw] of CHAIRS) furnish(dining, "dining_chair_02", x, z, 1.34, yaw);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * pi) / 4 + 0.3,
+      X = 2 * Math.sin(a),
+      Z = 0.75 * Math.cos(a);
+    drum(X, 0.852, Z, 0.17, 0.014, ivory, dining);
+    drum(X + 0.27, 0.93, Z, 0.045, 0.17, glass, dining);
+  }
+  // Kitchen: island with stools, and a tall wall with fridge and oven.
+  soft(kitchen, 0, 0.47, 0, 4.4, 0.94, 1.1, 0.07, walnut);
+  soft(kitchen, 0, 0.97, 0.08, 4.7, 0.09, 1.42, 0.035, white);
+  soft(kitchen, 0, 0.05, 0.56, 4.3, 0.02, 0.02, 0.006, red);
+  box(-1.1, 1.02, -0.05, 1.05, 0.015, 0.62, black, kitchen);
+  for (const [x, z] of [[-1.35, -0.2], [-0.85, -0.2], [-1.35, 0.1], [-0.85, 0.1]]) ring(kitchen, x, 1.03, z, 0.09, red, 0.007);
+  box(1.05, 1.02, 0, 0.75, 0.02, 0.45, steel, kitchen);
+  sweep(kitchen, [new V(1.05, 1.02, -0.32), new V(1.05, 1.42, -0.32), new V(1.05, 1.45, -0.1), new V(1.05, 1.33, -0.06)], 0.018, titanium);
+  for (let j = -1; j <= 1; j++) {
+    drum(j * 1.35, 0.36, 1.12, 0.035, 0.7, steel, kitchen);
+    drum(j * 1.35, 0.03, 1.12, 0.22, 0.04, steel, kitchen);
+    drum(j * 1.35, 0.72, 1.12, 0.21, 0.07, black, kitchen);
+  }
+  soft(kitchen, 0, 0.47, -2.45, 5.2, 0.94, 0.7, 0.04, graphite);
+  soft(kitchen, 0, 0.965, -2.43, 5.24, 0.05, 0.76, 0.02, white);
+  soft(kitchen, 2.15, 1.1, -2.45, 0.95, 2.2, 0.74, 0.04, titanium);
+  box(2.15, 1.1, -2.07, 0.012, 2.05, 0.02, black, kitchen);
+  soft(kitchen, 2.3, 1.15, -2.06, 0.03, 0.8, 0.04, 0.01, red);
+  soft(kitchen, -2.15, 1.1, -2.45, 0.9, 2.2, 0.74, 0.04, graphite);
+  box(-2.15, 1.42, -2.07, 0.62, 0.44, 0.02, black, kitchen);
+  box(-2.15, 1.42, -2.058, 0.5, 0.02, 0.01, hot, kitchen);
+  drum(0.5, 1.15, -2.4, 0.12, 0.3, steel, kitchen);
+  // Terrace: fire pit and a round bench, open towards the house.
+  drum(0, 0.018, 0, 3.6, 0.03, deck, terrace);
+  ring(terrace, 0, 0.034, 0, 3.55, red, 0.022);
+  drum(0, 0.2, 0, 0.86, 0.4, graphite, terrace);
+  ring(terrace, 0, 0.41, 0, 0.8, titanium, 0.05);
+  drum(0, 0.4, 0, 0.72, 0.03, neon(0xff2a08, 1.5), terrace);
+  for (let k = 0; k < 14; k++)
+    oval(terrace, 0.52 * Math.sin(k * 2.4) * (0.4 + rand() * 0.8), 0.44, 0.52 * Math.cos(k * 2.4) * (0.4 + rand() * 0.8), 0.1, 0.07, 0.1, black);
+  halo(terrace, 0, 0.9, 0, 3.4, 2.9, 0xff4a18, 0.45);
+  const flame = new T.ShaderMaterial({
+    uniforms: { clock },
+    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+    vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: `varying vec2 st;uniform float clock;
+      float h(vec2 p){return fract(sin(dot(p,vec2(41.7,289.1)))*41343.71);}
+      float n(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(h(a),h(a+vec2(1,0)),b.x),mix(h(a+vec2(0,1)),h(a+1.),b.x),b.y);}
+      void main(){vec2 p=st;float w=n(vec2(p.x*4.,p.y*3.-clock*2.4))+.5*n(vec2(p.x*9.,p.y*6.-clock*4.));
+      float body=smoothstep(.5,.05,abs(p.x-.5+.16*(w-.7)*p.y)/(1.04-p.y));float a=body*smoothstep(1.,.15,p.y+.42*w*p.y)*smoothstep(0.,.08,p.y);
+      gl_FragColor=vec4(mix(vec3(2.6,.25,.05),vec3(3.,1.5,.5),a*a),a);}`,
+  });
+  for (let k = 0; k < 3; k++) {
+    const f = obj(new T.PlaneGeometry(1.25, 1.35), flame, 0, 1.05, 0, terrace);
+    f.rotation.y = (k * pi) / 3 + 0.2;
+    f.renderOrder = 4;
+  }
+  function bench(y, h, r0, r1, m, a = 2.45) {
+    const s = new T.Shape();
+    s.absarc(0, 0, r1, -a, a, false);
+    s.absarc(0, 0, r0, a, -a, true);
+    const g = slab(terrace, s, y, h, m, 0.03);
+    return g;
+  }
+  bench(0.03, 0.36, 2.02, 2.86, graphite);
+  bench(0.4, 0.09, 2.0, 2.72, ivory);
+  bench(0.4, 0.52, 2.74, 2.92, walnut);
+  for (const a of [0.2, 1.5, 2.6]) furnish(terrace, "potted_plant_04", 3.95 * Math.sin(a), 3.95 * Math.cos(a), 1.35);
+  // Planting beside the work wings.
+  for (const [x, z, yaw] of [[-20.6, 7.2, 0.5], [19.6, 6.4, -0.4], [21.6, -8.6, 1.35], [-21.2, -9.6, -1.2]]) {
+    const bed = wing(ground, x, z, yaw);
+    slab(bed, contour(0, 0, 3.6, 1.1, 0.5), 0, 0.4, white);
+    slab(bed, contour(0, 0, 3.4, 0.95, 0.44), 0.41, 0.025, graphite, 0);
+    for (let n = -2; n <= 2; n++) furnish(bed, "fern_02", n * 0.6, 0, 0.6 + rand() * 0.4, n, 0.4);
+  }
+
+  // Under the upper floor: games on the left, gym on the right, front door between.
+  pavilion(games, { w: 10.4, h: 4.5, title: "JOGOS", floor: soffit, canopy: false });
+  const table = wing(games, -1.9, -0.9);
+  soft(table, 0, 0.72, 0, 2.75, 0.2, 1.5, 0.05, walnut);
+  soft(table, 0, 0.825, 0, 2.5, 0.02, 1.26, 0.006, mat(0x7a1220, 0.95));
+  for (const x of [-1.15, 1.15]) for (const z of [-0.5, 0.5]) drum(x, 0.31, z, 0.08, 0.62, titanium, table);
+  for (const [x, z, m] of [[0.7, 0, ivory], [-0.6, 0.1, red], [-0.5, -0.25, black], [0.1, 0.35, hot], [-0.9, -0.05, steel]]) oval(table, x, 0.87, z, 0.035, 0.035, 0.035, m);
+  box(0, 2.9, -0.9, 1.9, 0.05, 0.16, hot, wing(games, -1.9, 0));
+  for (const [k, x] of [[0, 2], [1, 3.55]]) {
+    soft(games, x, 0.95, -3.55, 0.9, 1.9, 0.8, 0.05, graphite);
+    soft(games, x, 0.88, -3.02, 0.86, 0.07, 0.42, 0.02, steel);
+    display(games, x, 1.4, -3.12, 0.74, 0.5, 0, k + 1).rotation.x = -0.16;
+    box(x, 1.82, -3.13, 0.8, 0.12, 0.02, red, games);
+    for (const s of [-1, 1]) box(x + s * 0.46, 0.95, -3.14, 0.02, 1.8, 0.02, red, games);
+    for (const s of [-1, 0, 1]) oval(games, x + s * 0.16, 0.94, -2.95, 0.035, 0.03, 0.035, s ? red : hot);
+  }
+  mural(games, 2.75, -4.21, "#ff4a5a", 1);
+  pavilion(gym, { w: 10.4, h: 4.5, title: "ACADEMIA", floor: deck, canopy: false });
+  for (const x of TREADMILLS) {
+    soft(gym, x, 0.1, -1.3, 0.86, 0.16, 1.9, 0.04, graphite);
+    box(x, 0.185, -1.3, 0.62, 0.012, 1.75, black, gym);
+    for (const s of [-1, 1]) {
+      box(x + s * 0.4, 0.65, -2.1, 0.05, 1.1, 0.05, titanium, gym);
+      box(x + s * 0.4, 1.05, -1.85, 0.05, 0.05, 0.6, titanium, gym);
+      box(x + s * 0.4, 0.19, -1.3, 0.02, 0.01, 1.7, red, gym);
+    }
+    display(gym, x, 1.38, -2.08, 0.62, 0.36, 1, 2);
+  }
+  display(gym, -0.4, 2.6, -4.2, 3.6, 1.25, 1, 5);
+  const rack = wing(gym, 3.3, -3.4);
+  for (const y of [0.45, 0.95]) {
+    box(0, y, 0, 2.3, 0.05, 0.4, steel, rack);
+    for (let k = 0; k < 5; k++) {
+      const x = -0.92 + k * 0.46;
+      for (const s of [-1, 1]) drum(x, y + 0.11, s * 0.13, 0.085, 0.1, k % 2 ? graphite : titanium, rack).rotation.x = pi / 2;
+      drum(x, y + 0.11, 0, 0.02, 0.2, titanium, rack).rotation.x = pi / 2;
+    }
+  }
+  for (const s of [-1, 1]) box(s * 1.12, 0.55, 0, 0.06, 1.1, 0.42, graphite, rack);
+  soft(gym, 3.3, 0.44, -0.7, 0.42, 0.1, 1.5, 0.04, mat(0x7a1220, 0.7));
+  for (const z of [-1.25, -0.15]) box(3.3, 0.2, z, 0.4, 0.4, 0.06, steel, gym);
+  // Front door, where the road arrives.
+  for (const s of [-1, 1]) {
+    box(s * 1.42, 2.25, -19.4, 0.16, 4.5, 0.3, titanium, ground);
+    box(s * 1.28, 2.2, -19.4, 0.03, 4.3, 0.05, red, ground);
+    box(s * 0.62, 2.1, -19.55, 1.2, 4.2, 0.06, glass, ground);
+  }
+  box(0, 4.4, -19.4, 3, 0.2, 0.34, titanium, ground);
+  soft(ground, 0, 0.012, -16.6, 2.1, 0.014, 5.2, 0.005, surface("leather", 0x7a1220, 0.95, 1, 3, 0.7));
+
+  // Upper floor: a crescent that embraces the circle, with rooms side by side.
+  const crescent = (r, tip, back, wide) => {
+    const s = new T.Shape(),
+      a = 0.99;
+    s.moveTo(-wide, back - 1.2);
+    s.lineTo(-wide, 9.9);
+    s.quadraticCurveTo(-wide + 0.2, 9.1, -wide + 2, 8.9);
+    s.lineTo(-11.8, 8.7);
+    s.quadraticCurveTo(-10.2, 8.4, -tip, 5.7);
+    s.quadraticCurveTo(-tip + 0.6, 4.5, -r * Math.sin(a), r * Math.cos(a));
+    s.absarc(0, 0, r, pi / 2 + a, pi / 2 - a, true);
+    s.quadraticCurveTo(tip - 0.6, 4.5, tip, 5.7);
+    s.quadraticCurveTo(10.2, 8.4, 11.8, 8.7);
+    s.lineTo(wide - 2, 8.9);
+    s.quadraticCurveTo(wide - 0.2, 9.1, wide, 9.9);
+    s.lineTo(wide, back - 1.2);
+    s.quadraticCurveTo(wide, back, wide - 1.2, back);
+    s.lineTo(-wide + 1.2, back);
+    s.quadraticCurveTo(-wide, back, -wide, back - 1.2);
+    return s;
+  };
+  const loft = crescent(8.35, 8.9, 20.2, 18.6);
+  slab(upper, loft, -0.52, 0.3, white, 0.06);
+  slab(upper, loft, -0.2, 0.12, graphite, 0.02);
+  slab(upper, loft, -0.06, 0.05, marble, 0);
+  const rim = loft.getSpacedPoints(260).map((v) => new V(v.x, 0, -v.y));
+  const front = (v) => v.z > -9.5;
+  // The run of the front edge starts and ends at the back corners.
+  const run = [];
+  {
+    const first = rim.findIndex(front);
+    for (let k = first; k < rim.length && front(rim[k]); k++) run.push(rim[k]);
+  }
+  sweep(upper, run.map((v) => new V(v.x, -0.36, v.z)), 0.045, red);
+  guard(upper, run, (a, b) => Math.hypot((a.x + b.x) / 2 - SHAFT[0], (a.z + b.z) / 2 - SHAFT[1]) > 1.28);
+  shaft(upper, 3.6, [pi]);
+  for (const s of [-1, 1]) {
+    drum(s * 8.05, UP / 2 - 0.26, -5.35, 0.27, UP - 0.52, white, ops);
+    drum(s * 8.05, 1, -5.35, 0.285, 0.04, red, ops);
+    drum(s * 13, UP / 2 - 0.26, -10.4, 0.22, UP - 0.52, white, ops);
+  }
+  // Partitions. Rooms stay open to the gallery, as in a cutaway model.
+  const H = 3.15;
+  box(0, H / 2, -19.75, 36.6, H, 0.2, graphite, upper);
+  for (const x of [-18.3, -12.3, -9.4, -4.7, 4.7, 8.3, 18.3]) {
+    box(x, H / 2, -16.2, 0.16, H, 7.1, Math.abs(x) > 18 ? glass : white, upper);
+    box(x, H + 0.02, -16.2, 0.18, 0.04, 7.1, red, upper);
+    box(x, H / 2, -12.62, 0.2, H, 0.08, titanium, upper);
+  }
+  // Tall windows on the back wall and one floor per room.
+  for (const [a, b, m] of [
+    [-18.2, -12.4, soffit], [-12.2, -9.5, deck], [-9.3, -4.8, soffit],
+    [-4.6, 4.6, wall], [4.8, 8.2, deck], [8.4, 18.2, soffit],
+  ]) {
+    box((a + b) / 2, 0.006, -16.15, b - a, 0.014, 7, m, upper);
+    box((a + b) / 2, 0.012, -12.7, b - a, 0.016, 0.04, red, upper);
+  }
+  // Meeting room with ten seats.
+  soft(top, 0, 0.7, 0, 6.6, 0.09, 1.5, 0.04, walnut);
+  soft(top, 0, 0.64, 0, 6.4, 0.02, 1.36, 0.006, red);
+  for (const s of [-1, 1]) soft(top, s * 2, 0.33, 0, 0.7, 0.64, 0.7, 0.06, bronze);
+  for (const x of MEETING) for (const s of [-1, 1]) chair(top, x, s * 1.32, s > 0 ? 0 : pi, mat(0x7a1220, 0.7));
+  for (const x of [-2.6, 0, 2.6]) drum(x, 0.752, 0, 0.12, 0.014, steel, top);
+  display(top, 0, 1.95, -3.6, 5.4, 1.9, 1, 0);
+  for (const s of [-1, 1]) furnish(top, "potted_plant_04", s * 4.15, -3.05, 1.4);
+  // Bedrooms share a bed built from soft blocks.
+  function bed(p, x, z, w, accent) {
+    const g = wing(p, x, z);
+    soft(g, 0, 0.85, -1.28, w + 1.3, 1.5, 0.16, 0.05, walnut);
+    box(0, 1.62, -1.24, w + 1.1, 0.025, 0.03, red, g);
+    soft(g, 0, 0.17, 0, w + 0.1, 0.26, 2.3, 0.06, graphite);
+    soft(g, 0, 0.41, 0, w, 0.26, 2.2, 0.1, ivory);
+    soft(g, 0, 0.535, 0.32, w + 0.05, 0.1, 1.6, 0.045, accent);
+    for (const s of w > 1.7 ? [-1, 1] : [0]) soft(g, s * w * 0.25, 0.62, -0.82, Math.min(0.8, w * 0.44), 0.17, 0.46, 0.08, white);
+    for (const s of [-1, 1]) {
+      soft(g, s * (w / 2 + 0.38), 0.24, -0.95, 0.46, 0.46, 0.42, 0.03, graphite);
+      drum(s * (w / 2 + 0.38), 0.62, -0.95, 0.05, 0.3, titanium, g);
+      oval(g, s * (w / 2 + 0.38), 0.83, -0.95, 0.12, 0.12, 0.12, hot);
+    }
+    return g;
+  }
+  const cloth = mat(0x7a1220, 0.92),
+    slate = mat(0x4a4e5a, 0.92);
+  rug(upper, 13.2, -16.4, 5.6, 4.6);
+  bed(upper, 13.2, -18.2, 2.3, cloth);
+  mural(upper, 13.2, -19.58, "#ff4a5a", 0);
+  furnish(upper, "mid_century_lounge_chair", 16.7, -14.6, 1.21, -2.2);
+  furnish(upper, "potted_plant_04", 17.4, -18.7, 1.6);
+  soft(upper, 9.1, 1.05, -17.6, 0.62, 2.1, 3.2, 0.04, walnut);
+  bed(upper, -15.35, -18.2, 1.7, slate);
+  soft(upper, -17.7, 1.05, -15.3, 0.6, 2.1, 1.9, 0.04, walnut);
+  workplace(upper, -13.55, -14.6, 1, 3);
+  bed(upper, -7.05, -18.2, 1.5, cloth);
+  soft(upper, -9.0, 1.05, -15.1, 0.6, 2.1, 1.8, 0.04, graphite);
+  furnish(upper, "potted_plant_04", -5.2, -14.2, 1.2);
+  // Two bathrooms: basin with a lit mirror, shower and toilet.
+  for (const [x, w] of [[-10.85, 2.7], [6.5, 3.4]]) {
+    soft(upper, x - 0.35, 0.78, -19.35, w - 1.2, 0.14, 0.55, 0.05, white);
+    soft(upper, x - 0.35, 0.4, -19.4, w - 1.3, 0.6, 0.42, 0.03, walnut);
+    box(x - 0.35, 1.65, -19.62, w - 1.3, 1.1, 0.03, titanium, upper);
+    box(x - 0.35, 2.24, -19.6, w - 1.3, 0.03, 0.04, hot, upper);
+    box(x, 1.1, -15.4, w - 0.5, 2.2, 0.04, glass, upper);
+    drum(x, 2.35, -14.6, 0.17, 0.03, titanium, upper);
+    box(x, 0.02, -14.6, w - 0.5, 0.02, 1.4, graphite, upper);
+    soft(upper, x + w / 2 - 0.42, 0.22, -17.4, 0.4, 0.42, 0.58, 0.12, white);
+    soft(upper, x + w / 2 - 0.2, 0.62, -17.4, 0.16, 0.5, 0.44, 0.04, white);
+  }
+
+  // Arsenal: rock hall below the house with the assembly ring at its centre.
+  const hall = (k) => {
+    const s = new T.Shape();
+    s.absellipse(0, 0, 12.6 + k, 11 + k, 0, pi * 2, false, 0);
+    return s;
+  };
+  drum(0, -0.42, 0, 60, 0.2, mat(0x07080b, 1), cellar);
+  slab(cellar, hall(1.3), -0.3, 0.28, basalt, 0.05);
+  slab(cellar, hall(0), -0.02, 0.03, deck, 0);
+  mirror(cellar, hall(-0.1), 0.024);
+  sweep(cellar, hall(-0.35).getSpacedPoints(140).slice(0, -1).map((v) => new V(v.x, 0.03, -v.y)), 0.026, red, true);
+  {
+    const s = new T.Shape();
+    s.absellipse(0, 0, 13.8, 12.2, -0.42, pi + 0.42, false, 0);
+    s.absellipse(0, 0, 12.6, 11, pi + 0.42, -0.42, true, 0);
+    slab(cellar, s, 0, 4.4, basalt, 0.05);
+    const top = new T.Shape();
+    top.absellipse(0, 0, 13.95, 12.35, -0.42, pi + 0.42, false, 0);
+    top.absellipse(0, 0, 12.5, 10.9, pi + 0.42, -0.42, true, 0);
+    slab(cellar, top, 4.4, 0.16, titanium, 0.02);
+  }
+  for (const y of [0.35, 4.25])
+    sweep(
+      cellar,
+      Array.from({ length: 60 }, (_, k) => {
+        const a = -0.42 + ((pi + 0.84) * k) / 59;
+        return new V(12.5 * Math.cos(a), y, -10.9 * Math.sin(a));
+      }),
+      0.035, red,
+    );
+  shaft(cellar, 4.6, [0]);
+  const spot = new V(0, 0, 1.5);
+  drum(spot.x, 0.02, spot.z, 1.62, 0.03, graphite, cellar);
+  for (const [r, m] of [[1.6, red], [1.25, titanium], [0.72, red]]) ring(cellar, spot.x, 0.04, spot.z, r, m, 0.02);
+  for (let k = 0; k < 16; k++) {
+    const a = (k * pi) / 8;
+    box(spot.x + 1.42 * Math.sin(a), 0.038, spot.z + 1.42 * Math.cos(a), 0.035, 0.012, 0.2, k % 4 ? steel : red, cellar).rotation.y = a;
+  }
+  const arms = [-1, 1].map((s) => {
+    const x = s * 2.15,
+      z = spot.z - 0.95;
+    shadow(cellar, x, z, 1.5, 1.5);
+    const base = group(cellarLive, x, 0, z);
+    drum(0, 0.11, 0, 0.4, 0.22, graphite, base);
+    drum(0, 0.235, 0, 0.33, 0.03, red, base);
+    const turn = group(base, 0, 0.25, 0);
+    drum(0, 0.13, 0, 0.23, 0.26, titanium, turn);
+    const lower = group(turn, 0, 0.3, 0);
+    const pivot = (p, r, w) => {
+      drum(0, 0, 0, r, w, steel, p).rotation.z = pi / 2;
+      drum(0, 0, 0, r * 0.55, w + 0.02, red, p).rotation.z = pi / 2;
+    };
+    pivot(lower, 0.17, 0.32);
+    soft(lower, 0, 0.55, 0, 0.18, 1.02, 0.22, 0.05, ivory);
+    soft(lower, 0, 0.55, 0.115, 0.05, 0.7, 0.02, 0.008, red);
+    const reach = group(lower, 0, 1.12, 0);
+    pivot(reach, 0.13, 0.27);
+    soft(reach, 0, 0.42, 0, 0.13, 0.76, 0.15, 0.04, ivory);
+    const wrist = group(reach, 0, 0.84, 0);
+    pivot(wrist, 0.09, 0.2);
+    drum(0, 0.13, 0, 0.055, 0.2, steel, wrist);
+    for (const k of [-1, 1]) soft(wrist, k * 0.055, 0.29, 0, 0.025, 0.17, 0.06, 0.008, titanium);
+    turn.rotation.y = -s * 0.95;
+    lower.rotation.x = 0.28;
+    reach.rotation.x = 1.25;
+    wrist.rotation.x = 0.75;
+    return { s, turn, lower, upper: reach, wrist };
+  });
+  // Armour bays follow the wall. buildCrew places the prototypes inside.
+  const vitrine = glass.clone();
+  vitrine.opacity = 0.07;
+  const capsules = [];
+  for (const s of [-1, 1])
+    for (let k = 0; k < 6; k++) {
+      const a = 0.62 + k * 0.3,
+        x = s * 10.6 * Math.sin(a),
+        z = 0.2 - 9 * Math.cos(a),
+        yaw = Math.atan2(-x, 1.5 - z);
+      const bay = wing(cellar, x, z, yaw);
+      drum(0, 0.1, 0, 0.72, 0.2, graphite, bay);
+      drum(0, 0.21, 0, 0.64, 0.02, red, bay);
+      drum(0, 3.02, 0, 0.72, 0.24, graphite, bay);
+      drum(0, 2.89, 0, 0.36, 0.02, hot, bay);
+      drum(0, 1.55, 0, 0.68, 2.68, vitrine, bay);
+      box(0, 1.5, -0.7, 0.9, 3, 0.1, graphite, bay);
+      for (const e of [-1, 1]) box(e * 0.4, 1.5, -0.64, 0.035, 2.7, 0.02, red, bay);
+      halo(cellar, x, 1.4, z, 1.9, 3.2, 0xff1a30, 0.16);
+      capsules.push({ x, z, yaw });
+    }
+  // Light rings and lamps of the hall.
+  for (const [x, z, power, color, y] of [
+    [-5.6, 6.6, 60, 0xfff0e6, 3.6], [5.6, 6.6, 60, 0xfff0e6, 3.6], [0, 1.5, 16, 0xffe2dc, 4],
+    [-7, -3.5, 45, 0xff5a5a, 3.4], [7, -3.5, 45, 0xff5a5a, 3.4],
+  ]) {
+    const l = new T.PointLight(color, power, 11);
+    l.position.set(x, y, z);
+    if (!compactGPU) cellar.add(l);
+  }
+  // Delivery board, left of the lift, and the workbench on its right.
+  const boardBase = wing(cellar, -3.55, -8, 0.2);
+  soft(boardBase, 0, 1.75, -0.06, 3.7, 2.5, 0.12, 0.04, graphite);
+  for (const s of [-1, 1]) box(s * 1.35, 0.26, -0.06, 0.12, 0.52, 0.3, titanium, boardBase);
+  box(0, 0.44, 0.01, 3.5, 0.025, 0.03, red, boardBase);
+  const board = document.createElement("canvas");
+  board.width = compactGPU ? 768 : 1280;
+  board.height = board.width * 0.64;
+  const boardMap = new T.CanvasTexture(board);
+  boardMap.colorSpace = T.SRGBColorSpace;
+  boardMap.anisotropy = 8;
+  obj(new T.PlaneGeometry(3.6, 2.304), new T.MeshBasicMaterial({ map: boardMap, color: new T.Color(1.5, 1.5, 1.5) }), 0, 1.75, 0.012, boardBase);
+  const work = wing(cellar, 3.6, -7.8, -0.2);
+  soft(work, 0, 0.9, 0, 3, 0.09, 0.95, 0.04, graphite);
+  soft(work, 0, 0.85, 0.48, 2.9, 0.02, 0.02, 0.006, red);
+  for (const s of [-1, 1]) soft(work, s * 1.15, 0.43, 0, 0.35, 0.86, 0.75, 0.04, steel);
+  display(work, -0.75, 1.42, -0.25, 1.2, 0.66, 1, 1);
+  display(work, 0.75, 1.42, -0.25, 1.2, 0.66, 1, 3);
+  soft(work, 0.1, 0.97, 0.2, 0.5, 0.05, 0.3, 0.015, titanium);
+  // Two sports cars, only for the owner's eyes.
+  car(-5.6, 6.6, 0.62, 0xb00d16);
+  car(5.6, 6.6, -0.62, 0x202228);
+  function car(x, z, yaw, colour) {
+    const g = wing(cellar, x, z, yaw);
+    drum(0, 0.022, 0, 2.75, 0.02, graphite, g);
+    ring(g, 0, 0.036, 0, 2.7, red, 0.02);
+    const paint = mat(colour, 0.2, 0.55, { envMapIntensity: 1.5 }),
+      window = mat(0x05070b, 0.06, 0.6, { envMapIntensity: 1.6 }),
+      tyre = mat(0x0c0c0e, 0.85);
+    // Cross sections along the length: z, half width, bottom, top, squareness.
+    function hull(rows, m, n = compactGPU ? 14 : 32) {
+      const pos = [],
+        uv = [],
+        idx = [];
+      rows.forEach(([d, w, low, high, e = 0.62], j) => {
+        for (let k = 0; k < n; k++) {
+          const a = (2 * pi * k) / n,
+            q = (v) => Math.sign(v) * Math.pow(Math.abs(v), e);
+          pos.push(w * q(Math.sin(a)), (low + high) / 2 + ((high - low) / 2) * q(Math.cos(a)), d);
+          uv.push(k / n, j / rows.length);
+          if (j) {
+            const b = j * n + k,
+              c = j * n + ((k + 1) % n);
+            idx.push(b - n, b, c - n, c - n, b, c);
+          }
+        }
+      });
+      for (let k = 1; k < n - 1; k++) {
+        idx.push(0, k, k + 1);
+        const l = (rows.length - 1) * n;
+        idx.push(l, l + k + 1, l + k);
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return obj(geo, m, 0, 0, 0, g);
+    }
+    // Low wedge nose, wide hips, short tail.
+    hull([
+      [2.27, 0.62, 0.24, 0.36], [2.18, 0.82, 0.2, 0.46], [1.95, 0.95, 0.18, 0.6], [1.45, 0.99, 0.17, 0.72],
+      [0.9, 0.95, 0.17, 0.8], [0.2, 0.92, 0.17, 0.82], [-0.5, 0.95, 0.17, 0.85], [-1.1, 1.01, 0.18, 0.88],
+      [-1.6, 1.02, 0.2, 0.88], [-2.0, 0.95, 0.27, 0.85], [-2.18, 0.84, 0.36, 0.78],
+    ], paint);
+    hull([
+      [1.18, 0.6, 0.66, 0.74], [0.75, 0.68, 0.64, 0.93], [0.25, 0.7, 0.64, 1.1], [-0.25, 0.69, 0.66, 1.14],
+      [-0.75, 0.64, 0.68, 1.09], [-1.35, 0.54, 0.7, 0.97], [-1.8, 0.4, 0.72, 0.86],
+    ], window);
+    hull([[0.12, 0.6, 1.0, 1.125], [-0.2, 0.62, 1.02, 1.165], [-0.62, 0.57, 1.0, 1.125], [-0.95, 0.5, 0.96, 1.06]], paint);
+    soft(g, 0, 0.17, 2.12, 1.66, 0.03, 0.3, 0.01, black);
+    soft(g, 0, 0.27, -2.1, 1.6, 0.16, 0.2, 0.03, black);
+    soft(g, 0, 1.03, -1.98, 1.86, 0.035, 0.3, 0.012, black);
+    for (const s of [-1, 1]) {
+      soft(g, s * 0.62, 0.93, -1.95, 0.05, 0.2, 0.18, 0.012, black);
+      soft(g, s * 0.98, 0.42, -0.62, 0.06, 0.26, 0.62, 0.02, black);
+      soft(g, s * 0.96, 0.22, 0, 0.06, 0.07, 2.3, 0.02, black);
+      soft(g, s * 0.83, 0.85, 0.6, 0.24, 0.022, 0.05, 0.008, black);
+      soft(g, s * 0.95, 0.89, 0.6, 0.17, 0.1, 0.09, 0.03, paint);
+      // Fenders swell over the wheels.
+      oval(g, s * 0.8, 0.47, 1.38, 0.235, 0.325, 0.52, paint);
+      oval(g, s * 0.8, 0.52, -1.34, 0.245, 0.365, 0.6, paint);
+      soft(g, s * 0.62, 0.52, 2.0, 0.42, 0.028, 0.1, 0.01, hot).rotation.set(0.35, s * 0.5, 0);
+      drum(s * 0.35, 0.34, -2.17, 0.07, 0.1, titanium, g).rotation.x = pi / 2;
+      for (const d of [1.38, -1.32]) {
+        const wheel = group(g, s * 0.9, 0.345, d);
+        const roll = (r, w, m, off = 0) => {
+          const c = drum(s * off, 0, 0, r, w, m, wheel);
+          c.rotation.z = pi / 2;
+          return c;
+        };
+        roll(0.4, 0.2, black, -0.06);
+        roll(0.345, 0.27, tyre);
+        roll(0.255, 0.28, steel);
+        roll(0.225, 0.285, black);
+        roll(0.055, 0.3, titanium);
+        for (let k = 0; k < 5; k++) {
+          const spoke = box(s * 0.143, 0, 0, 0.012, 0.44, 0.045, titanium, wheel);
+          spoke.rotation.x = (k * pi) / 5;
+        }
+        box(s * 0.12, 0.1, -0.17, 0.05, 0.14, 0.07, red, wheel);
+      }
+    }
+    box(0, 0.66, -2.165, 1.5, 0.028, 0.03, red, g);
+  }
+
+  // Roofs. They appear from low angles, when the house is seen from outside.
+  const topRoof = group(roof, 0, UP, 0);
+  const lid = crescent(7.7, 9.3, 20.9, 19.4);
+  slab(topRoof, lid, 3.62, 0.42, white, 0.12);
+  slab(topRoof, crescent(7.95, 9.1, 20.5, 19), 3.52, 0.09, soffit);
+  slab(topRoof, crescent(8.8, 8.7, 19.6, 17.6), 4.06, 0.08, titanium);
+  sweep(topRoof, lid.getSpacedPoints(240).slice(0, -1).map((v) => new V(v.x, 3.6, -v.y)), 0.04, red, true);
+  // Front loggia: a white crescent over lounge, dining and kitchen.
+  function sector(r0, r1, a0, a1) {
+    const s = new T.Shape();
+    s.absarc(0, 0, r1, a0 - pi / 2, a1 - pi / 2, false);
+    s.absarc(0, 0, r0, a1 - pi / 2, a0 - pi / 2, true);
+    return s;
+  }
+  const from = -1.22,
+    to = 0.5;
+  slab(roof, sector(8.6, 16.4, from, to), 4.42, 0.46, white, 0.1);
+  slab(roof, sector(8.8, 16.2, from + 0.02, to - 0.02), 4.32, 0.09, soffit);
+  slab(roof, sector(9.6, 15.2, from + 0.08, to - 0.08), 4.9, 0.07, titanium);
+  for (const r of [8.6, 16.42])
+    sweep(roof, Array.from({ length: 70 }, (_, k) => {
+      const a = from + ((to - from) * k) / 69;
+      return new V(r * Math.sin(a), 4.4, r * Math.cos(a));
+    }), 0.04, red);
+  for (const [x, z] of COLUMNS) {
+    drum(x, 2.2, z, 0.15, 4.4, white, ground);
+    drum(x, 0.25, z, 0.18, 0.5, brass, ground);
+  }
+  chandelier(roof, 0, 12.4, 9);
+  // Glass dome over the command circle.
+  const dome = obj(new T.SphereGeometry(9.2, compactGPU ? 24 : 48, 12, 0, pi * 2, 0, 1.02), glass, 0, 0.35, 0, roof);
+  dome.scale.y = 0.98;
+  dome.position.y = 0.2;
+  for (let k = 0; k < 12; k++) {
+    const a = (k * pi) / 6;
+    sweep(roof, Array.from({ length: 12 }, (_, j) => {
+      const b = 1.02 - j * 0.085;
+      return new V(9.2 * Math.sin(b) * Math.sin(a), 0.2 + 9.2 * 0.98 * Math.cos(b), 9.2 * Math.sin(b) * Math.cos(a));
+    }), 0.05, white);
+  }
+    // One continuous headland. Shared profile for the plateau, strata and foot of the cliff.
   const shore = (x) =>
     -22 +
-    33 * Math.exp(-((x / 25) ** 2)) +
+    36 * Math.exp(-((x / 32) ** 2)) +
     3 * Math.sin(x * 0.097 + 0.34) +
     2 * Math.sin(x * 0.32);
-  const ground = surface("cliff", 0x57553e, 0.96, 3, 4);
+  const soil = surface("cliff", 0x57553e, 0.96, 3, 4);
   function strip(rows, material) {
     const pos = [],
       uv = [],
@@ -1001,12 +1204,12 @@ function buildVilla(lib) {
     [
       (x) => [10 + 5 * Math.sin(x * 0.127) + 2 * Math.sin(x * 0.41), -130],
       (x) => [
-        -1 + Math.max(0, Math.abs(x) - 26) * 0.05 * (1.3 + Math.sin(0.34 * x)),
+        -1 + Math.max(0, Math.abs(x) - 32) * 0.05 * (1.3 + Math.sin(0.34 * x)),
         -43,
       ],
       lip,
     ],
-    ground,
+    soil,
   );
   strip(
     [
@@ -1018,9 +1221,9 @@ function buildVilla(lib) {
     ],
     basalt,
   );
-  box(0, -0.54, -39, 5, 0.89, 53, graphite, island);
+  box(0, -0.54, -47.5, 5, 0.89, 53, graphite, island);
   for (let s of [-1, 1])
-    box(s * 2.42, -0.08, -39, 0.12, 0.06, 53, stone, island);
+    box(s * 2.42, -0.08, -47.5, 0.12, 0.06, 53, stone, island);
   const sea = new T.ShaderMaterial({
     uniforms: { clock, night },
     vertexShader: `
@@ -1031,7 +1234,7 @@ function buildVilla(lib) {
     float noise(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);}
     void main(){
       float x=p.x;
-      float d=p.y+22.-33.*exp(-x*x/625.)-3.*sin(x*.097+.34)-2.*sin(x*.32)-3.;
+      float d=p.y+22.-36.*exp(-x*x/1024.)-3.*sin(x*.097+.34)-2.*sin(x*.32)-3.;
       float n=noise(p*vec2(.5,1.4)+clock*.31)+.45*noise(p*vec2(1.8,4.)-clock*.41);
       float f=sin(d*2.6+clock*1.75+n*4.);
       vec3 c=mix(vec3(.019,.063,.095),vec3(.058,.29,.29),exp(-abs(d)*.067))*(.46+n*.75);
@@ -1065,9 +1268,9 @@ function buildVilla(lib) {
   const foliage = mat(0x374634, 0.9),
     sage = mat(0x627055, 0.9);
   for (let i = 0; i < 450; i++) {
-    const x = rand() * 105 - 52,
+    const x = rand() * 116 - 58,
       z = shore(x) - rand() * 45;
-    if (z < -45 || Math.abs(x) < 3 || (Math.abs(x) < 22 && z > -19 && z < 19))
+    if (z < -45 || Math.abs(x) < 3 || (Math.abs(x) < 29 && z > -26 && z < 19))
       continue;
     const h = 1 + rand() * 3;
     const m = obj(crag, i % 3 ? foliage : sage, x, -1, z, island);
@@ -1096,29 +1299,10 @@ function buildVilla(lib) {
         );
     }
   }
+
   return {
-    rooms,
-    centers,
-    floors,
-    roof,
-    globe,
-    island,
-    mat,
-    soft,
-    brass,
-    steel,
-    bronze,
-    black,
-    neon,
-    sweep,
-    lab,
-    studio,
-    top,
-    glass,
-    capsules,
-    arms,
-    board,
-    boardMap,
-    spot: shop.localToWorld(spot.clone()),
+    rooms, levels, centers, roof, globe, island, ground, ops, upper, cellar, cellarLive, fittings,
+    mat, soft, brass, steel, bronze, black, neon, sweep, lab, studio, top, glass, capsules, arms,
+    board, boardMap,
   };
 }

@@ -24,35 +24,46 @@ const AGENTS = [
     role: "Comando",
     color: "#ff3346",
   },
-  {
-    id: "atlas",
-    name: "Atlas",
-    provider: "GPT / Codex",
-    role: "Engenharia",
-    color: "#7bdde5",
-  },
-  {
-    id: "nyx",
-    name: "Nyx",
-    provider: "Claude",
-    role: "Arquitetura de código",
-    color: "#c4a1ed",
-  },
-  {
-    id: "forge",
-    name: "Forge",
-    provider: "GPT / Codex",
-    role: "Game dev",
-    color: "#edb57c",
-  },
-  {
-    id: "iris",
-    name: "Iris",
-    provider: "Claude",
-    role: "Testes e revisão",
-    color: "#a0dfb3",
-  },
 ];
+// The team is whoever was really created. Each member keeps a slot, and so a body.
+// Names come from this fixed list: the file never carries the text of a request.
+const TEAM_LIMIT = 10;
+const TEAM_COLORS = [
+  "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0",
+];
+const ROLES = {
+  codigo: ["Código", "Programação"],
+  arte: ["Arte", "Arte e gráficos"],
+  interface: ["Interface", "Telas e progressão"],
+  combate: ["Combate", "Golpes e batalha"],
+  personagens: ["Elenco", "Personagens"],
+  testes: ["Testes", "Testes"],
+  revisao: ["Revisão", "Revisão"],
+  pesquisa: ["Pesquisa", "Pesquisa"],
+  arquitetura: ["Planta", "Arquitetura"],
+  dados: ["Dados", "Dados e balanceamento"],
+  geral: ["Apoio", "Apoio geral"],
+};
+function setTeam(list) {
+  const members = [],
+    count = {};
+  for (const x of Array.isArray(list) ? list : []) {
+    const slot = x?.slot;
+    if (!Number.isInteger(slot) || slot < 0 || slot >= TEAM_LIMIT) continue;
+    if (members.some((m) => m.slot === slot)) continue;
+    const role = Object.hasOwn(ROLES, x.role) ? x.role : "geral",
+      n = (count[role] = (count[role] || 0) + 1);
+    const id = "a" + slot;
+    const old = AGENTS.find((a) => a.id === id);
+    members.push(
+      Object.assign(old || { id, slot, provider: "Claude", color: TEAM_COLORS[slot] }, {
+        name: ROLES[role][0] + (n > 1 ? " " + n : ""),
+        role: ROLES[role][1],
+      }),
+    );
+  }
+  AGENTS.splice(1, AGENTS.length, ...members);
+}
 const $ = (id) => document.getElementById(id),
   el = (tag, txt, cls) => {
     const x = document.createElement(tag);
@@ -97,25 +108,24 @@ const agentStatus = (a) =>
     ? {
         state: "demo",
         project: demo[a.id],
-        task: "Roteiro de apresentação · sem execução",
+        task: demo[a.id] ? "Roteiro de apresentação · sem execução" : "",
       }
     : observedStatus(a);
 const statusText = (s) =>
   ({
-    observing: "Evento GitHub",
     working: "Trabalhando",
-    idle: "Disponível",
+    idle: "Descansando",
     queued: "Na fila",
     blocked: "Bloqueado",
     completed: "Concluído",
     demo: "Simulação",
-  })[s.state] || "Disponível";
+  })[s.state] || "Descansando";
 const pName = (id) =>
   id === "executive"
-    ? "Sala executiva"
+    ? "Diretoria"
     : id === "mansao"
       ? "Mansão"
-      : projectBy(id)?.name || "Lounge";
+      : projectBy(id)?.name || "Tempo livre";
 const msg = (t, me = false) => {
   const box = $("messages");
   box.append(el("div", t, "msg" + (me ? " me" : "")));
@@ -128,6 +138,7 @@ function render() {
     : AGENTS.filter((a) => agentStatus(a).state === "working").length +
       " trabalhando";
   const list = $("agents");
+  $("team").classList.toggle("many", AGENTS.length > 6);
   list.replaceChildren();
   AGENTS.forEach((a) => {
     const s = agentStatus(a),
@@ -164,7 +175,7 @@ function render() {
       el("h2", p.name),
       el(
         "div",
-        p.room === "lab" ? "Laboratório de games" : "Estúdio financeiro",
+        { lab: "Laboratório de games", studio: "Estúdio financeiro" }[p.room] || "Diretoria",
         "sub",
       ),
     );
@@ -186,10 +197,7 @@ function render() {
     const assigned = AGENTS.filter(
       (a) => remote[a.id]?.project === p.id && remote[a.id].state !== "idle",
     );
-    card.append(
-      top,
-      el("div", "Monitor · " + agentBy(observers[p.id]).name, "small"),
-    );
+    card.append(top);
     for (const a of assigned) {
       const status = remote[a.id];
       card.append(
@@ -285,7 +293,6 @@ function renderTasks() {
 function showAgent(a) {
   if (!a) return;
   selected = a.id;
-  $("agent").value = a.id;
   const s = agentStatus(a),
     d = $("detail");
   d.replaceChildren(
@@ -299,33 +306,11 @@ function showAgent(a) {
     ),
   );
   if (s.task) d.append(el("div", s.task, "small"));
+  else if (a.slot !== undefined) d.append(el("div", a.role, "small"));
   if (a.id === "ultron" && s.state === "working") {
     d.append(el("b", ACTIVITIES[activityOf(s)]));
     for (const step of stepsOf(s))
       d.append(el("div", (step.done ? "✓ " : "○ ") + step.t, "small"));
-  }
-  if (!demo) {
-    const last = historyByAgent.get(a.id);
-    if (!last && !s.task)
-      d.append(
-        el("div", "Sem atividade registrada para este agente.", "small"),
-      );
-    if (last) {
-      const link = el("a", last.kind + " · " + last.date + " ↗", "small");
-      link.href = last.url;
-      link.target = "_blank";
-      link.rel = "noopener";
-      d.append(el("b", "GitHub · " + pName(last.project)), link);
-      if (last.message !== s.task) d.append(el("div", last.message, "small"));
-    }
-    if (s.state === "observing")
-      d.append(
-        el(
-          "div",
-          "Acompanhando atualização pública. Execução não confirmada.",
-          "small",
-        ),
-      );
   }
   const b = el("button", "Fechar");
   b.onclick = () => {
@@ -336,10 +321,6 @@ function showAgent(a) {
   d.classList.add("show");
 }
 PROJECTS.forEach((p) => $("project").append(new Option(p.name, p.id)));
-AGENTS.forEach((a) =>
-  $("agent").append(new Option(a.name + " · " + a.provider, a.id)),
-);
-$("agent").value = "atlas";
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const task = $("command").value.trim();
@@ -350,13 +331,10 @@ $("form").onsubmit = async (e) => {
   for (const p of PROJECTS)
     if (p.extra && lower.includes(p.name.toLowerCase()))
       $("project").value = p.id;
-  for (const a of AGENTS)
-    if (new RegExp("\\b" + a.name.toLowerCase() + "\\b").test(lower))
-      $("agent").value = a.id;
   const item = {
     id: crypto.randomUUID?.() || String(Date.now()),
     project: $("project").value,
-    agent: $("agent").value,
+    agent: "ultron",
     task,
     status: "Fila local",
   };
@@ -467,51 +445,61 @@ function reconcile(id) {
   if (latest) remote[id] = checked(latest);
   else delete remote[id];
 }
+let team = [],
+  syncedTeam = false;
+function readTeam() {
+  if (demo) return;
+  setTeam(team);
+  const seen = new Set();
+  for (const x of Array.isArray(team) ? team : []) {
+    const a = agentBy("a" + x?.slot);
+    if (!a || seen.has(a)) continue;
+    seen.add(a);
+    // Without news for 45 minutes the work is over, and the agent rests.
+    const live =
+      x.state === "working" &&
+      knownProject(x.project) &&
+      Date.now() - Date.parse(x.updatedAt) < 2700000;
+    remote[a.id] = { state: live ? "working" : "idle", project: live ? x.project : null };
+  }
+}
 async function syncRemote() {
   await syncBridge();
-  await Promise.all(
-    AGENTS.map(async (a) => {
-      try {
-        const r = await fetch(
-          "https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/" +
-            a.id +
-            ".json?t=" +
-            Math.floor(Date.now() / 15e3),
-          { cache: "no-store", signal: AbortSignal.timeout(5000) },
-        );
-        if (!r.ok) throw Error();
-        const d = await r.json();
-        if (
-          !validStatus(d) ||
-          (!knownProject(d.project) && d.state === "working")
-        )
-          throw Error();
-        external[a.id] = d;
-      } catch {
-        // Keep the last confirmed status subject to the usual expiry.
-      }
-      reconcile(a.id);
-    }),
-  );
+  const read = async (file) => {
+    const r = await fetch(
+      "https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/" +
+        file +
+        ".json?t=" +
+        Math.floor(Date.now() / 15e3),
+      { cache: "no-store", signal: AbortSignal.timeout(5000) },
+    );
+    if (!r.ok) throw Error();
+    return r.json();
+  };
+  // After a failed read, the last confirmed status stays, subject to the usual expiry.
+  const [boss, crew] = await Promise.allSettled([read("ultron"), read("equipe")]);
+  if (boss.status === "fulfilled") {
+    const d = boss.value;
+    if (validStatus(d) && (knownProject(d.project) || d.state !== "working")) external.ultron = d;
+  }
+  reconcile("ultron");
+  if (crew.status === "fulfilled") team = crew.value?.agents;
+  readTeam();
+  syncedTeam = true;
   render();
 }
-// GitHub activity is an observation, never proof of a running model.
-for (const a of AGENTS) $("observer").add(new Option(a.name, a.id));
-const observers = { kleos: "forge", clareza: "iris" };
-const inbox = new Map(),
-  historyByAgent = new Map(),
-  snapshots = new Map();
+// GitHub activity is news for the boards, never proof of a running model.
+const snapshots = new Map();
 const bindingsKey = "ultron-public-repos-v1";
 const owner = "Fajard-Creator";
 const validName = (name) =>
   typeof name === "string" &&
   /^[\w.-]{1,100}$/.test(name) &&
   !/^\.+$/.test(name);
-function bind(name, agent) {
+function bind(name) {
   const repository = owner + "/" + name;
   if (
     !validName(name) ||
-    !agentBy(agent) ||
     PROJECTS.some(
       (p) => p.repository.toLowerCase() === repository.toLowerCase(),
     )
@@ -522,58 +510,17 @@ function bind(name, agent) {
     id,
     name,
     repository,
-    room: ["atlas", "forge"].includes(agent) ? "lab" : "studio",
+    room: "top",
     icon: "◇",
     extra: true,
   });
-  observers[id] = agent;
   $("project").add(new Option(name, id));
 }
 try {
-  for (const [name, agent] of JSON.parse(
-    localStorage.getItem(bindingsKey) || "[]",
-  ))
-    bind(name, agent);
+  for (const [name] of JSON.parse(localStorage.getItem(bindingsKey) || "[]"))
+    bind(name);
 } catch {}
-function observedStatus(a) {
-  const live = remote[a.id],
-    item = inbox.get(a.id);
-  if (
-    item &&
-    item.until > Date.now() &&
-    !["working", "queued", "blocked"].includes(live?.state)
-  )
-    return item;
-  return live || { state: "idle" };
-}
-function receive(p, entries) {
-  const prev = snapshots.get(p.id);
-  snapshots.set(p.id, entries);
-  for (const item of entries.slice().reverse()) {
-    const match = item.message.match(
-      /^\[ULTRON\s*\/\s*(ultron|atlas|nyx|forge|iris)\]/i,
-    );
-    const id = match?.[1].toLowerCase() || observers[p.id];
-    const old = historyByAgent.get(id);
-    if (!old || old.time <= item.time)
-      historyByAgent.set(id, { ...item, project: p.id });
-    // First read is the baseline. Also catch a new command shortly before opening the page.
-    if (
-      prev
-        ? prev.some((e) => e.key === item.key)
-        : Date.now() - item.time > 120000
-    )
-      continue;
-    if (inbox.get(id)?.time > item.time) continue;
-    inbox.set(id, {
-      state: "observing",
-      task: item.message,
-      project: p.id,
-      until: Date.now() + 45000,
-      time: item.time,
-    });
-  }
-}
+const observedStatus = (a) => remote[a.id] || { state: "idle" };
 async function github(path) {
   const res = await fetch("https://api.github.com/" + path, {
     headers: { Accept: "application/vnd.github+json" },
@@ -622,7 +569,7 @@ async function readProject(p) {
     .filter((x) => Number.isFinite(x.time))
     .sort((a, b) => b.time - a.time);
   for (const e of sorted) e.date = new Date(e.time).toLocaleString("pt-BR");
-  receive(p, sorted);
+  snapshots.set(p.id, sorted);
   activity[p.id] = sorted[0];
 }
 let polling = false;
@@ -673,9 +620,7 @@ async function discover() {
         repo.name.toLowerCase() === "mansao-agents"
       )
         continue;
-      if (/n[uú]cleus/i.test(repo.name)) bind(repo.name, "atlas");
-      else if (/(^|[-_.])(ia|ai)($|[-_.])|appia$|aiapp$/i.test(repo.name))
-        bind(repo.name, "nyx");
+      if (/n[uú]cleus|(^|[-_.])(ia|ai)($|[-_.])|appia$|aiapp$/i.test(repo.name)) bind(repo.name);
       if (
         !PROJECTS.some(
           (p) => p.repository.toLowerCase() === repo.full_name.toLowerCase(),
@@ -690,14 +635,14 @@ $("connect").onsubmit = (e) => {
   e.preventDefault();
   const name = $("repository").value;
   if (!name) return;
-  bind(name, $("observer").value);
+  bind(name);
   $("repository").selectedOptions[0].remove();
   $("connect").hidden = !$("repository").options.length;
   try {
     localStorage.setItem(
       bindingsKey,
       JSON.stringify(
-        PROJECTS.filter((p) => p.extra).map((p) => [p.name, observers[p.id]]),
+        PROJECTS.filter((p) => p.extra).map((p) => [p.name]),
       ),
     );
   } catch {}

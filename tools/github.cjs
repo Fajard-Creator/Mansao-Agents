@@ -60,39 +60,28 @@ const assert = require("node:assert/strict");
     await page.goto("https://test.invalid/");
     await page.waitForFunction(() => snapshots.size === 4);
     assert.equal(await page.locator("#repository option").count(), 1);
-    assert.equal(await page.evaluate(() => inbox.size), 0);
     refresh = true;
     await page.evaluate(() => syncGithub());
-    assert.deepEqual(
-      await page.evaluate(() => [
-        agentStatus(agentBy("nyx")).state,
-        agentStatus(agentBy("nyx")).project,
-      ]),
-      ["observing", "repo-nucleus"],
-    );
-    await page.locator(".agent-row").nth(1).click();
-    assert.match(
-      await page.locator("#detail").textContent(),
-      /Rever navegação/,
-    );
-    await page.evaluate(() => {
-      remote.nyx = { state: "working", project: "kleos" };
+    // News shows up in the Central. It never makes anybody look busy.
+    assert.match(await page.locator("#events").textContent(), /Rever navegação/);
+    assert.deepEqual(await page.evaluate(() => AGENTS.map((a) => agentStatus(a).state)), ["idle"]);
+    // Only valid members of the public file become agents, and old work expires.
+    const states = await page.evaluate(() => {
+      const now = new Date().toISOString();
+      team = [
+        { slot: 0, role: "arte", state: "working", project: "kleos", updatedAt: now },
+        { slot: 1, role: "constructor", state: "working", project: "kleos", updatedAt: "2020-01-01T00:00:00Z" },
+        { slot: 99, role: "arte", state: "working" },
+        { slot: 0, role: "testes" },
+        null,
+      ];
+      readTeam();
+      return AGENTS.map((a) => [a.name, agentStatus(a).state]);
     });
-    assert.equal(
-      await page.evaluate(() => agentStatus(agentBy("nyx")).project),
-      "kleos",
-    );
-    await page.evaluate(() => {
-      delete remote.nyx;
-      inbox.get("nyx").until = 0;
-    });
-    assert.equal(
-      await page.evaluate(() => agentStatus(agentBy("nyx")).state),
-      "idle",
-    );
+    assert.deepEqual(states, [["Ultron", "idle"], ["Arte", "working"], ["Apoio", "idle"]]);
     assert.deepEqual(errors, []);
     console.log(
-      "OK: discovery, baseline, issue routing, agent report, execution priority, expiry",
+      "OK: discovery, news, team file, expiry",
     );
   } finally {
     await browser.close();

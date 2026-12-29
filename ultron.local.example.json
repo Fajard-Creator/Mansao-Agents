@@ -5,9 +5,6 @@
     "clareza": "/caminho/absoluto/clone-clareza"
   },
   "agents": {
-    "atlas": {"command": "codex", "args": ["exec", "{task}"]},
-    "nyx": {"command": "claude", "args": ["-p", "{task}"]},
-    "forge": {"command": "codex", "args": ["exec", "{task}"]},
-    "iris": {"command": "claude", "args": ["-p", "{task}"]}
+    "ultron": {"command": "claude", "args": ["-p", "{task}"]}
   }
 }

@@ -529,44 +529,29 @@ function buildCrew(lib, design) {
   design.commander = Object.assign(commander, {
     a: agentBy("ultron"),
     i: 0,
+    boss: true,
     phase: 0,
     path: [],
+    elapsed: 0,
     moving: 0,
     work: 0,
     sit: 0,
-    seat: new V(0, 0, 1.93),
-    side: new V(0.78, 0, 1.93),
-    idle: design.spot,
-    dest: "idle",
-    // From the workshop to the chair, across the hall.
-    stops: new T.CatmullRomCurve3(
-      [
-        design.spot,
-        new V(8.9, 0, 11.75),
-        new V(6.9, 0, 10.7),
-        new V(6.2, 0, 8.2),
-        new V(5.9, 0, 5.4),
-        new V(3.6, 0, 3),
-        new V(1.6, 0, 2.6),
-        new V(0.78, 0, 1.93),
-      ],
-      false,
-      "centripetal",
-    ).getSpacedPoints(24),
+    dest: "anel",
   });
-  // Earlier armours stand in the workshop capsules. Baked, since they never move.
+  // Earlier armours fill the arsenal. Each look is baked once and repeated.
   {
-    const parts = new Map();
     const past = [
       { shell: 0x7c6a58, trim: 0x2f2a28 },
       { shell: 0xd9dce2, trim: 0x8b1626 },
       { shell: 0x25262c, trim: 0x6a6d76 },
       { shell: 0x7d1522, trim: 0x23242a },
+      { shell: 0x9c7b3c, trim: 0x5a1019 },
+      { shell: 0x3c4658, trim: 0x9aa2b0 },
     ];
-    design.capsules.forEach((at, k) => {
-      const v = robot({ name: "" }, 0, { ...past[k], glow: 1.5 });
-      v.root.position.copy(at);
-      v.root.scale.setScalar(1.04);
+    past.forEach((look, n) => {
+      const parts = new Map(),
+        bays = design.capsules.filter((_, k) => k % past.length === n);
+      const v = robot({ name: "" }, 0, { ...look, glow: 1.5 });
       for (const { s, arm, elbow } of v.limbs) {
         arm.rotation.z = s * 0.13;
         elbow.rotation.x = -0.16;
@@ -580,25 +565,36 @@ function buildCrew(lib, design) {
         parts.get(m.material).push(g);
       });
       v.root.removeFromParent();
+      const pose = new T.Object3D();
+      pose.scale.setScalar(1.12);
+      for (const [material, geos] of parts) {
+        const m = new T.InstancedMesh(VillaKit.mergeGeometries(geos), material, bays.length);
+        bays.forEach(({ x, z, yaw }, k) => {
+          pose.position.set(x, 0.22, z);
+          pose.rotation.y = yaw;
+          pose.updateMatrix();
+          m.setMatrixAt(k, pose.matrix);
+        });
+        m.frustumCulled = false;
+        design.cellarLive.add(m);
+      }
     });
-    for (const [material, geos] of parts)
-      lib.world.add(new T.Mesh(VillaKit.mergeGeometries(geos), material));
   }
-  commander.root.position.copy(commander.idle);
   // ULTRON's own place at the command table.
-  drum(0, 0.03, 1.98, 0.31, 0.045, steel);
-  drum(0, 0.26, 1.98, 0.045, 0.44, alloy);
-  soft(lib.world, 0, 0.5, 1.96, 0.56, 0.085, 0.52, 0.035, black);
-  soft(lib.world, 0, 0.549, 1.96, 0.5, 0.022, 0.46, 0.01, mat(0x8e1626, 0.7));
-  soft(lib.world, 0, 0.72, 2.27, 0.07, 0.4, 0.035, 0.012, alloy);
-  soft(lib.world, 0, 1.0, 2.29, 0.5, 0.44, 0.05, 0.022, black);
-  soft(lib.world, 0, 0.885, 1.42, 1.16, 0.034, 0.4, 0.015, steel);
-  soft(lib.world, 0, 0.88, 1.622, 1.1, 0.012, 0.008, 0.003, neon(0xff0d14, 2.4));
-  soft(lib.world, 0, 0.914, 1.45, 0.72, 0.022, 0.21, 0.009, black);
+  const place = group(design.fittings, 0, 0, ULTRON_SEAT - 1.93);
+  drum(0, 0.03, 1.98, 0.31, 0.045, steel, place);
+  drum(0, 0.26, 1.98, 0.045, 0.44, alloy, place);
+  soft(place, 0, 0.5, 1.96, 0.56, 0.085, 0.52, 0.035, black);
+  soft(place, 0, 0.549, 1.96, 0.5, 0.022, 0.46, 0.01, mat(0x8e1626, 0.7));
+  soft(place, 0, 0.72, 2.27, 0.07, 0.4, 0.035, 0.012, alloy);
+  soft(place, 0, 1.0, 2.29, 0.5, 0.44, 0.05, 0.022, black);
+  soft(place, 0, 0.885, 1.42, 1.16, 0.034, 0.4, 0.015, steel);
+  soft(place, 0, 0.88, 1.622, 1.1, 0.012, 0.008, 0.003, neon(0xff0d14, 2.4));
+  soft(place, 0, 0.914, 1.45, 0.72, 0.022, 0.21, 0.009, black);
   for (let n = 0; n < 4; n++)
     for (let col = -6; col <= 6; col++)
       soft(
-        lib.world,
+        place,
         col * 0.051,
         0.93,
         1.375 + n * 0.05,
@@ -608,16 +604,17 @@ function buildCrew(lib, design) {
         0.004,
         n === 1 && col % 4 === 0 ? neon(0xff0d14, 1.6) : steel,
       );
-  commander.desk = workDesk(lib);
-  return AGENTS.filter((a) => a.id !== "ultron").map((a, i) => {
+  commander.desk = workDesk({ T, group, world: place });
+  // Bodies wait unseen until an agent is created. Ten different people.
+  return Array.from({ length: TEAM_LIMIT }, (_, i) => {
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
       head = group(spine, 0, 0.581, 0);
-    const skin = mat([0xc17a51, 0xe2ac85, 0x814933, 0xb96b42][i], 0.78),
-      hair = mat([0x271b19, 0x46241c, 0x181419, 0x271b17][i], 0.9),
-      shirt = mat([0xd8cec0, 0x84334a, 0x92694b, 0x566270][i], 0.74),
-      pants = mat([0x29292c, 0x353344, 0x333844, 0x29292c][i], 0.78),
+    const skin = mat([0xc17a51, 0xe2ac85, 0x814933, 0xb96b42, 0x5b3324, 0xd9a07a][(i * 5) % 6], 0.78),
+      hair = mat([0x271b19, 0x46241c, 0x181419, 0x8a5a33, 0x9a9aa2][(i * 2) % 5], 0.9),
+      shirt = mat(new T.Color(TEAM_COLORS[i]), 0.74),
+      pants = mat([0x29292c, 0x353344, 0x333844, 0x3a3230][i % 4], 0.78),
       sole = mat(0xd8cec0),
       badge = neon(0xe21b38, 1.8);
     shadow(root, 0, 0, 1.2, 0.86);
@@ -658,9 +655,9 @@ function buildCrew(lib, design) {
     oval(head, 0, 0.078, -0.075, 0.129, 0.142, 0.084, hair);
     oval(head, -0.039, 0.166, 0.068, 0.116, 0.057, 0.068, hair).rotation.z =
       0.29;
-    if (i === 1) oval(head, 0, 0.182, -0.144, 0.093, 0.094, 0.09, hair);
-    if (i === 3) oval(head, 0, 0.008, -0.132, 0.118, 0.22, 0.064, hair);
-    if (i === 2) oval(head, 0, -0.042, 0.03, 0.098, 0.061, 0.093, hair);
+    if (i % 4 === 1) oval(head, 0, 0.182, -0.144, 0.093, 0.094, 0.09, hair);
+    if (i % 4 === 3) oval(head, 0, 0.008, -0.132, 0.118, 0.22, 0.064, hair);
+    if (i % 8 === 2) oval(head, 0, -0.042, 0.03, 0.098, 0.061, 0.093, hair);
     oval(head, 0, 0.031, 0.128, 0.018, 0.034, 0.024, skin);
     oval(head, 0, -0.012, 0.126, 0.036, 0.005, 0.006, mat(0x693127));
     const limbs = [-1, 1].map((s) => {
@@ -668,7 +665,7 @@ function buildCrew(lib, design) {
       oval(head, s * 0.05, 0.059, 0.123, 0.013, 0.014, 0.009, rubber);
       oval(head, s * 0.052, 0.092, 0.12, 0.031, 0.006, 0.007, hair).rotation.z =
         -s * 0.1;
-      if (i === 3)
+      if (i % 4 === 3)
         oval(head, s * 0.119, 0.007, 0.011, 0.01, 0.014, 0.011, brass);
       const hip = group(body, 0.098 * s, -0.003, 0),
         knee = group(hip, 0, -0.449, 0),
@@ -716,26 +713,32 @@ function buildCrew(lib, design) {
       return { s, hip, knee, foot, arm, elbow, hand };
     });
     weld(body);
-    const idle = new V(
-      [-3.56, -1.44, 1.32, 3.38][i],
-      0,
-      [11.6, 11.8, 11.8, 11.6][i],
-    );
-    root.position.copy(idle);
+    // Things to hold, one set per activity.
+    const [left, right] = limbs.map((l) => l.hand);
+    const props = {
+      cup: group(right, 0, -0.085, 0.06),
+      read: group(body, 0, 0.3, 0.37),
+      play: group(right, 0, -0.07, 0.03),
+      lift: group(right, 0, -0.08, 0.02),
+      lift2: group(left, 0, -0.08, 0.02),
+      cook: group(right, 0, -0.08, 0.03),
+    };
+    drum(0, 0, 0, 0.034, 0.1, mat(0xf0e9e2, 0.3), props.cup);
+    drum(0, 0.049, 0, 0.029, 0.006, mat(0x2a130b, 0.2), props.cup);
+    soft(props.read, 0, 0, 0, 0.25, 0.17, 0.012, 0.005, black);
+    soft(props.read, 0, 0, -0.008, 0.225, 0.146, 0.004, 0.001, neon(0xff5560, 1.1));
+    props.read.rotation.x = 0.75;
+    drum(0, 0.12, 0, 0.011, 1.5, mat(0xc08a58, 0.4), props.play);
+    for (const g of [props.lift, props.lift2]) {
+      axle(g, 0, 0, 0, 0.013, 0.2, alloy);
+      for (const s of [-1, 1]) axle(g, s * 0.095, 0, 0, 0.055, 0.055, steel);
+    }
+    drum(0, -0.09, 0, 0.009, 0.26, brass, props.cook);
+    for (const g of Object.values(props)) g.visible = false;
+    root.visible = false;
     return {
-      a,
-      i,
-      root,
-      body,
-      spine,
-      head,
-      limbs,
-      idle,
-      phase: i,
-      path: [],
-      dest: "idle",
-      moving: 0,
-      work: 0,
+      a: null, i, root, body, spine, head, limbs, props,
+      phase: i, path: [], elapsed: 0, dest: "porta", sit: 0, moving: 0, work: 0,
     };
   });
 }
@@ -1035,20 +1038,121 @@ function drawDesk(desk, duty, t) {
   desk.task.map.needsUpdate = desk.live.map.needsUpdate = true;
 }
 
-// Move along a planned path. Returns the heading while walking.
-function follow(v, dt) {
-  v.elapsed += dt;
-  if (v.elapsed < 0) return null;
-  while (v.path.length && v.elapsed >= v.path[0].end)
-    v.root.position.copy(v.path.shift().b);
-  const p = v.path[0];
-  if (!p) return null;
-  v.root.position.lerpVectors(p.a, p.b, (v.elapsed - p.start) / (p.end - p.start));
-  return Math.atan2(p.velocity.x, p.velocity.z);
+// One solution for both arms and legs: put the wrist in front of the shoulder.
+// "reach" is ahead of the hip and "height" above the ground, both in body units.
+function armTo(v, limb, reach, height, amount, bend = 0.1) {
+  const { body, spine } = v,
+    { s, arm, elbow, hand } = limb;
+  const tilt = spine.rotation.x;
+  const far = reach - Math.sin(tilt) * 0.396,
+    down = body.position.y + 0.095 + 0.396 * Math.cos(tilt) - height;
+  const flex = Math.acos(
+    Math.max(-1, Math.min(1, (far ** 2 + down ** 2 - 0.312 ** 2 - 0.279 ** 2) / (2 * 0.312 * 0.279))),
+  );
+  const shoulder =
+    -Math.atan2(far, down) +
+    Math.atan2(0.279 * Math.sin(flex), 0.312 + 0.279 * Math.cos(flex)) -
+    tilt;
+  const mix = (part, axis, to) => (part.rotation[axis] += (to - part.rotation[axis]) * amount);
+  mix(arm, "x", shoulder);
+  mix(arm, "z", -s * bend);
+  mix(elbow, "x", -flex);
+  mix(hand, "x", -Math.PI / 2 - shoulder + flex - tilt + 0.1);
+  mix(hand, "z", -s * 1.37);
+}
+function sitDown(v, height, amount) {
+  const { body, spine, limbs } = v;
+  body.position.x *= 1 - amount;
+  body.position.y += (height + 0.1 - body.position.y) * amount;
+  spine.rotation.y *= 1 - 0.8 * amount;
+  for (const { s, hip, knee, foot } of limbs) {
+    // On a high stool the feet hang.
+    const drop = Math.min(0.86, body.position.y - 0.099),
+      ahead = Math.min(0.43, Math.sqrt(0.8 - drop * drop));
+    const forward = 0.036 * s + (ahead - 0.036 * s) * amount;
+    const bend = 2 * Math.acos(Math.min(1, Math.hypot(forward, drop) / 0.898));
+    hip.rotation.x = -Math.atan2(forward, drop) - bend / 2;
+    knee.rotation.x = bend;
+    foot.rotation.x = -hip.rotation.x - bend;
+  }
+}
+// Moves somebody along the plan, onto the seat and off it again.
+function live(v, spots, work, t, dt) {
+  const { root } = v,
+    s = spots.get(v.dest),
+    before = root.position.clone();
+  let turn = follow(v, dt);
+  const there = !v.path.length;
+  if (there && s) {
+    const stay = s.seat && !v.leaving && (!work || work === v.dest);
+    v.sit = Math.max(0, Math.min(1, v.sit + (stay ? dt : -dt) / 1.3));
+    if (s.seat) root.position.lerpVectors(s.at, s.seat, v.sit * v.sit * (3 - 2 * v.sit));
+    turn = s.yaw + (s.seat || s.act ? 0 : 0.24 * Math.sin(t * 0.5 + v.i));
+  }
+  const step = v.lifting || (there && v.sit) ? 0 : before.distanceTo(root.position);
+  if (turn !== null) {
+    const gap = Math.atan2(Math.sin(turn - root.rotation.y), Math.cos(turn - root.rotation.y));
+    root.rotation.y += gap * (1 - Math.exp(-dt * 10));
+  }
+  return { spot: there ? s : null, step };
+}
+// Everyday poses of the team, at work and at rest.
+function daily(v, spots, work, t, dt) {
+  const { spot, step } = live(v, spots, work, t, dt);
+  const act = spot?.act,
+    run = act === "run";
+  if (spot?.lift) v.root.position.y = spot.lift;
+  gait(v, t, dt, run ? dt * 2.5 : step, "idle");
+  const at = spot && (!spot.seat || v.sit > 0.98) ? 1 : 0;
+  v.busy = (v.busy || 0) + (at - (v.busy || 0)) * (1 - Math.exp(-dt * 5));
+  const s = v.sit * v.sit * (3 - 2 * v.sit),
+    busy = act || spot?.seat ? v.busy : 0;
+  for (const [id, g] of Object.entries(v.props)) g.visible = busy > 0.3 && id.replace("2", "") === act;
+  if (s) {
+    sitDown(v, spot.h, s);
+    v.spine.rotation.x += ((act === "type" ? 0.1 : -0.06) - v.spine.rotation.x) * s;
+  }
+  if (!busy || run) return;
+  const { head, spine, limbs, i } = v,
+    q = t + i * 1.7,
+    hip = v.body.position.y;
+  const wave = (speed, k = 0) => Math.sin(q * speed + k);
+  for (const limb of limbs) {
+    const k = limb.s,
+      right = k === 1;
+    if (act === "type") {
+      armTo(v, limb, 0.37 + 0.02 * wave(2.3, k), 0.772 + 0.022 * wave(9, k * 2), busy);
+    } else if (act === "talk") {
+      const speak = Math.max(0, wave(0.35)) * (right ? 1 : 0.4);
+      armTo(v, limb, 0.4 + 0.05 * wave(2.1, k), 0.79 + speak * (0.24 + 0.07 * wave(3.1)), busy);
+    } else if (act === "cup" && right) {
+      const sip = Math.pow(Math.max(0, wave(0.55)), 3);
+      armTo(v, limb, 0.36 - 0.13 * sip, hip + 0.2 + 0.36 * sip, busy, 0.1 + 0.25 * sip);
+      limb.hand.rotation.z *= 1 - busy;
+      limb.hand.rotation.x += (0.5 * sip - limb.arm.rotation.x - limb.elbow.rotation.x - spine.rotation.x - limb.hand.rotation.x) * busy;
+    } else if (act === "read") armTo(v, limb, 0.35, hip + 0.29, busy, -0.02);
+    else if (act === "arcade") armTo(v, limb, 0.39 + 0.02 * wave(7, k), 0.985 + 0.012 * wave(13, k * 2), busy);
+    else if (act === "cook")
+      armTo(v, limb, (right ? 0.44 : 0.36) + (right ? 0.05 * wave(4) : 0), right ? 1.24 + 0.02 * wave(4, 1.6) : 1.05, busy);
+    else if (act === "sea") armTo(v, limb, 0.36, 1.13, busy, 0.16);
+    else if (act === "play") {
+      if (right) {
+        armTo(v, limb, 0.34, 1.12, busy, 0.1);
+        limb.hand.rotation.z *= 1 - busy;
+        limb.hand.rotation.x += (-limb.arm.rotation.x - limb.elbow.rotation.x - spine.rotation.x - limb.hand.rotation.x) * busy;
+      }
+    } else if (act === "lift") {
+      const curl = 0.5 + 0.5 * wave(2.2, right ? 0 : Math.PI);
+      limb.arm.rotation.x += (-0.1 - limb.arm.rotation.x) * busy;
+      limb.elbow.rotation.x += (-0.25 - 1.75 * curl - limb.elbow.rotation.x) * busy;
+    } else if (spot?.seat) armTo(v, limb, 0.31, hip + 0.15, busy, 0.04);
+  }
+  if (act === "read" || act === "type" || act === "cook")
+    head.rotation.x += ((act === "read" ? 0.36 : 0.12) - head.rotation.x) * busy;
 }
 
 // ULTRON works seated at the command table. "goal" is true while a task is running.
-function command(v, t, dt, goal, duty) {
+function command(v, spots, t, dt, goal, duty) {
   const { desk } = v;
   // The panels open once ULTRON is seated and close before the chair is left.
   const open = Math.max(0, v.sit * 4 - 3);
@@ -1063,29 +1167,13 @@ function command(v, t, dt, goal, duty) {
     desk.next = t + (compactGPU ? 0.25 : 0.1);
     drawDesk(desk, v.duty, t);
   }
-  const { root, body, spine, head, limbs, seat, side } = v;
+  const { root, body, spine, head, limbs } = v;
   const ease = (x) => x * x * (3 - 2 * x);
-  const before = root.position.clone();
-  // On foot the route planner moves him. Beside the chair he sits, or stands up to leave.
-  if (v.path.length) follow(v, dt);
-  else if (v.dest === "desk") {
-    v.sit = Math.max(0, Math.min(1, v.sit + (goal ? dt : -dt) / 1.5));
-    root.position.lerpVectors(side, seat, ease(v.sit));
-  }
-  const step = v.sit ? 0 : before.distanceTo(root.position);
-  const heading = root.position.clone().sub(before);
-  const turn =
-    step > 0.0001
-      ? Math.atan2(heading.x, heading.z)
-      : v.dest === "desk"
-        ? Math.PI
-        : 0.3 + 0.24 * Math.sin(t * 0.5);
-  const gap = Math.atan2(
-    Math.sin(turn - root.rotation.y),
-    Math.cos(turn - root.rotation.y),
-  );
-  root.rotation.y += gap * (1 - Math.exp(-dt * 9));
+  const { spot, step } = live(v, spots, goal ? "desk" : null, t, dt);
   gait(v, t, dt, step / root.scale.x, "idle");
+  if (spot?.act === "bench")
+    for (const limb of limbs)
+      armTo(v, limb, 0.42 + 0.04 * Math.sin(3 * t + limb.s), 0.83 + 0.02 * Math.sin(8 * t + 2 * limb.s), 1);
   const s = ease(v.sit);
   if (!s) return;
   const mix = (a, b) => a + (b - a) * s;
@@ -1247,16 +1335,18 @@ function portraits(T, renderer, world, crew) {
   renderer.setSize(128, 128, false);
   cam.position.set(-0.235, 1.837, 0.712);
   cam.lookAt(0, 1.746, 0);
-  for (let { a, body } of crew) {
-    const clone = body.clone();
-    scene.background = new T.Color(a.color).multiplyScalar(0.081);
+  for (const v of crew) {
+    const boss = v.boss,
+      clone = v.body.clone();
+    scene.background = new T.Color(boss ? v.a.color : TEAM_COLORS[v.i]).multiplyScalar(0.081);
     scene.add(clone);
     // ULTRON's fins need a wider frame.
-    cam.fov = a.id === "ultron" ? 41 : 31;
+    cam.fov = boss ? 41 : 31;
     cam.updateProjectionMatrix();
-    cam.lookAt(0, a.id === "ultron" ? 1.83 : 1.746, 0);
+    cam.lookAt(0, boss ? 1.83 : 1.746, 0);
     renderer.render(scene, cam);
-    a.portrait = renderer.domElement.toDataURL();
+    v.portrait = renderer.domElement.toDataURL();
+    if (boss) v.a.portrait = v.portrait;
     scene.remove(clone);
   }
   render();

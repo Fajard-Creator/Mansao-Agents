@@ -131,27 +131,32 @@ async function mansion(T) {
     fx,
   };
   const architecture = buildVilla(lib);
-  const { rooms, centers, floors, roof, globe, island, lab, studio, top } =
+  const { rooms, levels, centers, roof, globe, island, ground, ops, upper, cellar, cellarLive, fittings } =
     architecture;
-  lighting(T, [...floors, roof, island], night);
-  const crew = buildCrew(lib, architecture);
-  portraits(T, renderer, world, [architecture.commander, ...crew]);
+  const deep = { value: 0 };
+  lighting(T, [ground, ops, upper, cellar, roof, island, fittings], night, deep);
+  const crew = buildCrew(lib, architecture),
+    commander = architecture.commander;
+  portraits(T, renderer, world, [commander, ...crew]);
   renderer.shadowMap.enabled = !compactGPU;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   world.add(sun.target);
-  sun.target.position.set(0, 6, 0);
-  sun.position.set(10, 16, 19);
   sun.castShadow = !compactGPU;
-  sun.shadow.mapSize.set(4096, 2048);
-  Object.assign(sun.shadow.camera, {
-    left: -21,
-    right: 21,
-    top: 13,
-    bottom: -13,
-    near: 0.5,
-    far: 55,
-  });
-  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { near: 0.5, far: 95 });
+  renderer.shadowMap.autoUpdate = false;
+  // The shadow map covers only what the camera shows, so close views stay sharp.
+  const sunlit = { x: 1e9, y: 0, z: 0, size: 0 };
+  function aimSun(x, y, z, size) {
+    const step = size / 4;
+    [x, y, z] = [x, y, z].map((n) => Math.round(n / step) * step);
+    if (sunlit.x === x && sunlit.y === y && sunlit.z === z && sunlit.size === size) return;
+    Object.assign(sunlit, { x, y, z, size });
+    sun.target.position.set(x, y, z);
+    sun.position.set(x + 18, y + 29, z + 34);
+    Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.014;
   world.traverse((m) => {
@@ -164,200 +169,98 @@ async function mansion(T) {
     m.receiveShadow = true;
     m.castShadow = true;
   });
-  // Each route reserves space over time, including the approaches to both landings.
-  const commander = architecture.commander;
-  function route(v, dest) {
-    const boss = v === commander;
-    const { i, root, idle } = v;
-    const lane = 3.55 + i * 0.24,
-      origin = root.position.clone(),
-      pace = boss ? 1.85 : 2.24;
-    const station = (id) =>
-      id === "executive" ? top : projectBy(id)?.room === "lab" ? lab : studio;
-    const at = (id, z) => station(id).localToWorld(new V(i * 2 - 3, 0, z));
-    let a = origin,
-      time = 0;
-    const path = [];
-    function to(b) {
-      const distance = a.distanceTo(b);
-      if (distance < 0.0001) return;
-      const duration = distance / pace;
-      path.push({
-        a,
-        b,
-        start: time,
-        end: time + duration,
-        velocity: b.clone().sub(a).divideScalar(duration),
-      });
-      time += duration;
-      a = b;
-    }
-    // Use clear lateral aisles around the command table and the lounge.
-    function approach(id) {
-      const side = i < 2 ? -1 : 1;
-      const aisle = side * 5;
-      if (id === "idle")
-        return [
-          new V(idle.x, 0, 12.87),
-          new V(aisle, 0, 12.87),
-          new V(aisle, 0, lane),
-        ];
-      if (id === "executive")
-        return [at(id, 2.8), new V(aisle, 0, -7.2), new V(aisle, 0, lane)];
-      const b = at(id, 2.1);
-      return [b, new V(b.x, 0, lane)];
-    }
-    if (boss) {
-      // One track joins the workshop and the chair, so he can also turn back halfway.
-      const { stops } = v,
-        left = v.path.length;
-      const low =
-        v.dest === "idle" ? Math.max(0, left - 1) : stops.length - 1 - Math.max(1, left);
-      const ahead =
-        dest === "idle" ? stops.slice(0, low + 1).reverse() : stops.slice(low + 1);
-      for (const pt of ahead) to(pt);
-    } else {
-      for (const pt of approach(v.dest)) to(pt);
-      for (const pt of approach(dest).reverse()) to(pt);
-      to(dest === "idle" ? idle : at(dest, -0.845));
-    }
-    // Minimum distance of two linearly moving points during each overlapping time interval.
-    const delta = new V(),
-      speed = new V();
-    function conflicts(other, delay) {
-      let j = 0,
-        k = 0;
-      const offset = other.elapsed + delay;
-      const room = boss || other === commander ? 1.15 : 0.98;
-      while (j < path.length && k < other.path.length) {
-        const p = path[j],
-          q = other.path[k];
-        const begin = Math.max(p.start, q.start - offset),
-          end = Math.min(p.end, q.end - offset);
-        if (begin <= end) {
-          delta
-            .copy(p.a)
-            .sub(q.a)
-            .addScaledVector(p.velocity, begin - p.start)
-            .addScaledVector(q.velocity, q.start - offset - begin);
-          speed.copy(p.velocity).sub(q.velocity);
-          const closest = T.MathUtils.clamp(
-            -delta.dot(speed) / (speed.lengthSq() || 1),
-            0,
-            end - begin,
-          );
-          if (delta.addScaledVector(speed, closest).lengthSq() < room ** 2)
-            return true;
-        }
-        if (p.end < q.end - offset) j++;
-        else k++;
+  // The routine decides who walks where. People start at the ring or at the front door.
+  const routine = buildRoutine(T),
+    { spots, nodes } = routine;
+  const people = [commander, ...crew];
+  const active = [commander];
+  const planner = buildPlanner(T, routine, active);
+  commander.stay = 25;
+  for (const v of people) {
+    v.node = nodes.get(v.boss ? "anel" : "porta");
+    v.root.position.copy(v.node.p);
+  }
+  const SEATS = { kleos: 10, clareza: 4, mesa: 10 };
+  const roomOf = (project) => (project === "kleos" || project === "clareza" ? project : "mesa");
+  // Puts somebody straight at a place, used when the page opens.
+  function settle(v, id) {
+    const s = spots.get(id);
+    v.node = nodes.get(id);
+    v.dest = id;
+    v.path = [];
+    v.sit = s.seat ? 1 : 0;
+    v.leaving = false;
+    v.stay = 6 + Math.random() * 30;
+    v.root.position.copy(s.seat || s.at);
+    v.root.rotation.y = s.yaw;
+  }
+  // Matches bodies to the real team. A new agent comes in through the front door.
+  let booted = false,
+    arrivals = null;
+  function cast() {
+    let changed = false;
+    const members = AGENTS.filter((a) => a.slot !== undefined);
+    for (const v of crew)
+      if (v.a && !members.includes(v.a)) {
+        v.a = null;
+        v.job = null;
+        v.root.visible = false;
+        active.splice(active.indexOf(v), 1);
       }
-      return false;
-    }
-    let delay = 0;
-    const active = [...crew, commander].filter((o) => o !== v && o.path.length);
-    while (active.some((o) => conflicts(o, delay))) delay += 0.25;
-    // Turning back is only allowed when the way is clear at once.
-    if (boss && v.path.length && delay) return;
-    v.elapsed = -delay;
-    v.path = path;
-    v.dest = dest;
-  }
-  const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
-  function destination(v) {
-    const s = agentStatus(v.a);
-    return s.state === "demo" && s.project === "executive"
-      ? "executive"
-      : ["working", "observing", "demo"].includes(s.state) &&
-          projectBy(s.project)
-        ? s.project
-        : "idle";
-  }
-  // ULTRON leaves the workshop when a task starts and returns when it ends.
-  function dispatch(goal) {
-    const v = commander,
-      dest = goal ? "desk" : "idle";
-    if (v.dest !== dest && !v.sit) route(v, dest);
-  }
-  function animate(v, t, dt) {
-    const { root, i } = v;
-    if (i === 0) {
-      // Reserve a whole batch before advancing the clock. Group upward and downward traffic.
-      const trips = crew
-        .map((o) => ({ o, goal: destination(o) }))
-        .filter(({ o, goal }) => !o.path.length && o.dest !== goal);
-      trips.sort(
-        (a, b) => Number(a.goal === "idle") - Number(b.goal === "idle"),
-      );
-      for (const { o, goal } of trips) route(o, goal);
-    }
-    const dest = v.dest;
-    let turn = v.path.length
-      ? root.rotation.y
-      : dest === "idle"
-        ? 0.24 * Math.sin(t * 0.8 + i)
-        : pi +
-          (dest === "executive"
-            ? 0
-            : projectBy(dest)?.room === "lab"
-              ? lab.rotation.y
-              : studio.rotation.y);
-    let step = 0;
-    if (v.path.length) {
-      const before = root.position.clone();
-      turn = follow(v, dt) ?? turn;
-      step = before.distanceTo(root.position);
-    }
-    root.rotation.y += wrap(turn - root.rotation.y) * (1 - Math.exp(-dt * 12));
-    gait(v, t, dt, step, dest);
-  }
-  let demoStart = 0,
-    saved = [];
-  function switchCast() {
-    if (!demo) {
-      saved = crew.map((v) => ({
-        position: v.root.position.clone(),
-        path: v.path,
-        elapsed: v.elapsed,
-        yaw: v.root.rotation.y,
-        phase: v.phase,
-        moving: v.moving,
-        work: v.work,
-        dest: v.dest,
-      }));
-      for (const v of crew) {
-        v.root.position.copy(v.idle);
-        v.path = [];
-        v.dest = "idle";
+    for (const a of members) {
+      const v = crew[a.slot],
+        fresh = v.a !== a;
+      v.a = a;
+      a.portrait = v.portrait;
+      const s = agentStatus(a),
+        room = ["working", "demo"].includes(s.state) && s.project ? roomOf(s.project) : null;
+      if (!room) v.job = null;
+      else if (!v.job?.startsWith(room + ":") && !v.job?.startsWith("mesa:")) {
+        const taken = new Set(crew.map((o) => o !== v && o.job));
+        const pick = (r) =>
+          Array.from({ length: SEATS[r] }, (_, k) => r + ":" + k).find((id) => !taken.has(id));
+        v.job = pick(room) || pick("mesa") || null;
+        if (v.job && booted) arrivals = room;
       }
-    } else
-      crew.forEach((v, i) => {
-        const old = saved[i];
-        v.root.position.copy(old.position);
-        v.path = old.path;
-        v.dest = old.dest;
-        v.elapsed = old.elapsed;
-        v.root.rotation.y = old.yaw;
-        v.phase = old.phase;
-        v.moving = old.moving;
-        v.work = old.work;
-      });
+      if (!fresh) continue;
+      changed = true;
+      active.push(v);
+      if (booted) {
+        Object.assign(v, { node: nodes.get("porta"), dest: "porta", path: [], sit: 0, leaving: false, stay: 0 });
+        v.root.position.copy(v.node.p);
+        v.fresh = true;
+      } else {
+        const rest = [...spots.values()].filter((x) => x.kind === "rest" && planner.free(x.id, v));
+        settle(v, v.job || rest[Math.floor(Math.random() * rest.length)].id);
+      }
+    }
+    if (changed) render();
   }
+  const working = () => {
+    const s = agentStatus(commander.a);
+    return s.state === "working" || (s.state === "demo" && !!s.project);
+  };
+  let demoStart = 0;
   let touring = false;
   $("demo").onclick = () => {
     choose();
     $("detail").replaceChildren();
-    switchCast();
     demo = demo
       ? null
       : {
           ultron: "mansao",
-          atlas: "kleos",
-          nyx: "clareza",
-          forge: "kleos",
-          iris: "clareza",
+          stage: 0,
         };
     demoStart = clock.value;
+    // The simulation starts with an empty house and ends with the real team back in it.
+    setTeam([]);
+    cast();
+    booted = !!demo;
+    if (!demo) {
+      readTeam();
+      cast();
+      booted = true;
+    }
     if (!demo && touring) {
       touring = false;
       document.body.classList.remove("touring");
@@ -377,45 +280,46 @@ async function mansion(T) {
     focus = null,
     floor = null,
     view = "home";
+  let story = "ground";
   function choose(f = null, j = null, mode = "home") {
     selected = null;
     $("detail").classList.remove("show");
+    // Pressing the plan again goes through the three levels.
+    if (mode === "plan")
+      story = view === "plan" ? { ground: "upper", upper: "cellar", cellar: "ground" }[story] : "ground";
     floor = f;
     focus = j;
     view = mode;
     pan.set(0, 0, 0);
     angle =
       j !== null
-        ? f === 1 && j === 0
-          ? 0.32
-          : f === 1 && j === 2
-            ? -0.24
-            : 0.12
-        : mode === "plan"
-          ? 0
-          : mode === "side"
-            ? 1.46
-            : 0.57;
-    pitch =
-      j !== null
-        ? 0.51
-        : mode === "plan"
-          ? 1.569
-          : mode === "side"
-            ? 0.27
-            : 0.77;
+        ? f === 0 && j === 0
+          ? 0.45
+          : f === 0 && j === 2
+            ? -0.45
+            : f === 2 && j > 1
+              ? j === 4 ? 0 : 0.2
+              : f === 3
+                ? 0
+                : 0.12
+        : { plan: 0, side: 0.34 }[mode] ?? 0.5;
+    pitch = j !== null ? (f === 3 ? 0.62 : f === 2 && j === 4 ? 0.95 : 0.55) : { plan: 1.569, side: 0.2 }[mode] ?? 0.72;
     zoom = 1;
     $("rooms").value = j === null ? "" : f + ":" + j;
-    for (const id of ["home", "plan", "side", "commandView"])
-      $(id).classList.toggle("active", id === mode);
+    for (const id of ["home", "plan", "side", "commandView", "arsenal"])
+      $(id).classList.toggle("active", id === mode && (j === null || mode !== "home"));
     $("sceneLabel").textContent =
       j !== null
         ? rooms[f][j]
-        : "Arraste para girar · Shift + arraste para mover";
+        : mode === "plan"
+          ? { ground: "Planta · térreo", upper: "Planta · andar superior", cellar: "Planta · subsolo" }[story] +
+            " · clique de novo para trocar"
+          : "Arraste para girar · Shift + arraste para mover";
   }
   for (const mode of ["home", "plan", "side"])
     $(mode).onclick = () => choose(null, null, mode);
-  $("commandView").onclick = () => choose(1, 1, "commandView");
+  $("commandView").onclick = () => choose(0, 1, "commandView");
+  $("arsenal").onclick = () => choose(3, 0, "arsenal");
   $("tour").onclick = () => {
     choose();
     $("demo").click();
@@ -429,26 +333,27 @@ async function mansion(T) {
     if (touring && e.key === "Escape") $("exitTour").click();
   });
   // Continuous camera moves within each shot, with deliberate cuts between rooms.
-  // [start, caption, level, target XYZ, distance, start and end yaw, elevation]
+  // [start, caption, target XYZ, distance, start and end yaw, elevation, hide the upper floor]
   const duration = 114;
   const shots = [
-    [0, "A casa na falésia", null, 0, 0, 1, 64, 1.3, 0.62, 0.37],
-    [8, "Da sala ao trabalho", 0, 0, 1, 9, 19, 0.5, -0.15, 0.72],
-    [15, "Comando", 1, 0, 1.8, 0.48, 11, -0.45, 0.35, 0.28],
-    [23, "Laboratório KLEOS", 1, -12, 1.4, -3, 12, 0.66, 0.15, 0.38],
-    [32, "Estúdio Clareza", 1, 12, 1.5, -1, 12, -0.6, 0.1, 0.42],
-    [39, "Circulação", 1, 0, 0, -2, 46, 0.35, 0, 1.31],
-    [53, "Diretoria", 2, 0, 1.6, -11, 12, -0.28, 0.25, 0.32],
-    [62, "Jardim", 2, -12, 1, -11, 17, 0.74, 0.21, 0.6],
-    [70, "Suíte", 2, 11, 1, -10, 14, -0.47, 0.09, 0.51],
-    [78, "Átrio central", 1, 0, 1, 0, 29, -0.65, 0.65, 0.91],
-    [89, "Jantar", 0, -10, 1, 9, 12, 0.12, -0.56, 0.54],
-    [97, "Oficina", 0, 10.7, 1.2, 9.4, 13, -0.35, 0.45, 0.34],
-    [105, "ULTRON", null, 0, 0, 1, 65, 0.1, 0.8, 0.72],
+    [0, "A casa na falésia", 0, 1, 0, 78, 0.95, 0.4, 0.3],
+    [8, "A equipe chega", 0, 1, -11, 22, 0.5, -0.15, 0.62, true],
+    [15, "Comando", 0, 1.8, 0.4, 14, -0.45, 0.35, 0.34],
+    [24, "KLEOS · dez lugares", -15.4, 1.2, -0.4, 16, 0.75, 0.3, 0.48],
+    [36, "Diretoria", 0, 6.4, -15.6, 13, -0.35, 0.3, 0.42],
+    [50, "Suíte master", 13.2, 6.2, -16.4, 12, -0.4, 0.15, 0.48],
+    [57, "Quartos", -11, 6.2, -16.4, 14, 0.4, -0.1, 0.55],
+    [64, "Elevador", 0, 3, -6, 21, -0.6, 0.5, 0.42],
+    [72, "Sala", 0, 1, 12, 13, 0.55, -0.35, 0.5],
+    [79, "Cozinha e jantar", -12.4, 1, 10.4, 14, 0.2, 0.75, 0.55],
+    [86, "Varanda", 13, 0.9, 11, 12, -0.6, 0.2, 0.45],
+    [92, "Jogos e academia", 0, 1, -15, 19, -0.25, 0.25, 0.62, true],
+    [99, "Arsenal do ULTRON", 0, -3.9, 0.4, 24, -0.5, 0.45, 0.5],
+    [107, "ULTRON", 0, 1, 0, 82, 0.3, 0.75, 0.6],
   ];
   function direct(elapsed) {
     const index = shots.findLastIndex((shot) => shot[0] <= elapsed);
-    const [start, title, level, x, y, z, r, from, to, elevation] = shots[index];
+    const [start, title, x, y, z, r, from, to, elevation, open] = shots[index];
     const u = (elapsed - start) / ((shots[index + 1]?.[0] || duration) - start);
     const progress = u * u * (3 - 2 * u);
     const radius =
@@ -458,13 +363,14 @@ async function mansion(T) {
     const yaw = from + (to - from) * progress;
     if ($("chapter").textContent !== title) $("chapter").textContent = title;
     $("timeline").style.transform = "scaleX(" + elapsed / duration + ")";
-    return { aim: new V(x, y, z), radius, yaw, elevation, level };
+    return { aim: new V(x, y, z), radius, yaw, elevation, open };
   }
-  rooms.forEach((list, i) =>
-    list.forEach((name, j) =>
-      $("rooms").add(new Option("0" + (i + 1) + " · " + name, i + ":" + j)),
-    ),
-  );
+  rooms.forEach((list, i) => {
+    const group = document.createElement("optgroup");
+    group.label = levels[i];
+    list.forEach((name, j) => group.append(new Option(name, i + ":" + j)));
+    $("rooms").append(group);
+  });
   $("rooms").onchange = (e) =>
     e.target.value
       ? choose(...e.target.value.split(":").map(Number))
@@ -564,41 +470,46 @@ async function mansion(T) {
       $("open").click();
       return;
     }
-    const hit = crew.find((v) => ray.intersectObject(v.root, true).length);
+    const hit = crew.find((v) => v.a && v.root.visible && ray.intersectObject(v.root, true).length);
     if (hit) {
       showAgent(hit.a);
       return;
     }
-    const point = ray.ray.intersectPlane(
-      new T.Plane(new V(0, 1, 0), 0),
-      new V(),
-    );
-    if (!point) return;
+    if (cellar.visible) return;
+    // The upper floor is above, so it is tried first.
     let nearest = 7,
       match;
-    centers.forEach((row, i) =>
-      row.forEach(([x, z], j) => {
-        const d = Math.hypot(x - point.x, z - point.z);
-        if (d < nearest) {
-          nearest = d;
-          match = [i, j];
-        }
-      }),
-    );
+    for (const y of upper.visible ? [LEVEL.upper, 0] : [0]) {
+      const point = ray.ray.intersectPlane(new T.Plane(new V(0, 1, 0), -y), new V());
+      if (!point) continue;
+      centers.forEach((row, i) =>
+        row.forEach(([x, z, level], j) => {
+          const d = Math.hypot(x - point.x, z - point.z);
+          if (level === y && d < nearest) {
+            nearest = d;
+            match = [i, j];
+          }
+        }),
+      );
+      if (match) break;
+    }
     if (match) choose(...match);
   };
   canvas.oncontextmenu = (e) => e.preventDefault();
   let quality = 1,
     frames = 0,
     windowStart = 0,
+    patience = 3,
     fastWindows = 0;
   function resize() {
     cam.aspect = innerWidth / innerHeight;
     cam.updateProjectionMatrix();
-    const limit = compactGPU
-      ? Math.min(1.5, Math.sqrt(800000 / (innerWidth * innerHeight)))
-      : 1.65;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, limit) * quality);
+    // Sharp by default: draws above the screen resolution, up to a sensible number of pixels.
+    const pixels = innerWidth * innerHeight;
+    const ratio = compactGPU
+      ? Math.min(devicePixelRatio, 1.5, Math.sqrt(800000 / pixels))
+      : Math.min(Math.max(devicePixelRatio, 1.5), 2.5, Math.sqrt(7e6 / pixels));
+    renderer.setPixelRatio(ratio * quality);
     renderer.setSize(innerWidth, innerHeight, false);
     fx.resize();
   }
@@ -607,12 +518,21 @@ async function mansion(T) {
   let previous = 0,
     touched = -1e9,
     escort = false,
+    guest = 0,
     lastAgent = null;
   for (const type of ["pointerdown", "wheel", "keydown"])
     window.addEventListener(type, () => (touched = performance.now()), {
       capture: true,
       passive: true,
     });
+  let beat = false;
+  $("quality").value = compactGPU ? "light" : "high";
+  $("quality").onchange = () => {
+    try {
+      localStorage.setItem("ultron-quality", $("quality").value);
+    } catch {}
+    location.reload();
+  };
   let meterStart = 0,
     meterFrames = 0;
   $("showFps").onchange = () => {
@@ -632,29 +552,29 @@ async function mansion(T) {
         meterFrames = 0;
       }
     }
-    if (compactGPU) {
-      if (!windowStart || ms - previous > 2500) {
-        windowStart = ms;
-        frames = 0;
+    if (!windowStart || ms - previous > 2500) {
+      windowStart = ms;
+      frames = 0;
+    }
+    frames++;
+    if (ms - windowStart >= 1800) {
+      const fps = (1000 * frames) / (ms - windowStart);
+      fastWindows = fps > 57 ? fastWindows + 1 : 0;
+      // Raising again after a drop is tried less and less, so the image does not pulse.
+      const next =
+        fps < 52
+          ? Math.max(0.55, quality - (fps < 35 ? 0.2 : 0.1))
+          : fastWindows >= patience
+            ? Math.min(1, quality + 0.1)
+            : quality;
+      if (Math.abs(next - quality) > 0.01) {
+        if (next < quality) patience = Math.min(60, patience * 2);
+        quality = next;
+        resize();
+        fastWindows = 0;
       }
-      frames++;
-      if (ms - windowStart >= 1800) {
-        const fps = (1000 * frames) / (ms - windowStart);
-        fastWindows = fps > 57 ? fastWindows + 1 : 0;
-        const next =
-          fps < 54
-            ? Math.max(0.6, quality - 0.2)
-            : fastWindows >= 4
-              ? Math.min(1, quality + 0.2)
-              : quality;
-        if (Math.abs(next - quality) > 0.01) {
-          quality = next;
-          resize();
-          fastWindows = 0;
-        }
-        windowStart = ms;
-        frames = 0;
-      }
+      windowStart = ms;
+      frames = 0;
     }
     const dt = Math.min(0.06, (ms - previous) / 1000),
       t = ms / 1000,
@@ -662,43 +582,70 @@ async function mansion(T) {
     previous = ms;
     clock.value += dt;
     night.value += ((dark ? 1 : 0) - night.value) * k;
-    sun.intensity = 1.73 - night.value * 1.28;
-    sky.intensity = 0.78 - night.value * 0.47;
+    sun.intensity = (1.73 - night.value * 1.28) * (deep.value ? 0.5 : 1);
+    sky.intensity = (0.78 - night.value * 0.47) * (deep.value ? 0.6 : 1);
     globe.rotation.y = t * 0.32;
     if (demo) {
       const elapsed = clock.value - demoStart;
       if (elapsed >= duration) $("demo").click();
-      else if (elapsed > 78 && demo.atlas !== null) {
-        for (let v of crew) demo[v.a.id] = null;
-        render();
-      } else if (elapsed > 39 && elapsed <= 78 && demo.atlas !== "executive") {
-        for (let v of crew) demo[v.a.id] = "executive";
-        render();
+      else {
+        // Nine agents are created, move to a meeting and then enjoy the house.
+        const stage = elapsed > 64 ? 3 : elapsed > 30 ? 2 : elapsed > 7 ? 1 : 0;
+        if (stage !== demo.stage) {
+          demo.stage = stage;
+          const roles = Object.keys(ROLES);
+          if (stage === 1) setTeam(roles.slice(0, 9).map((role, slot) => ({ slot, role })));
+          for (let k = 0; k < 9; k++) demo["a" + k] = [null, "kleos", "executive", null][stage];
+          render();
+        }
       }
     }
-    crew.forEach((v) => animate(v, t, dt));
-    const ultron = architecture.commander,
-      duty = agentStatus(ultron.a);
-    const called =
-      duty.state === "working" ||
-      duty.state === "observing" ||
-      (duty.state === "demo" && !!duty.project);
-    const waiting = ultron.dest === "idle";
-    dispatch(called);
-    command(ultron, t, dt, called, duty);
+    cast();
+    booted = booted || syncedTeam;
+    for (const v of crew) {
+      if (!v.a) continue;
+      planner.decide(v, v.job, dt);
+      daily(v, spots, v.job, t, dt);
+      // Newcomers appear at the door one by one.
+      if (v.fresh && v.path.length && v.elapsed >= 0) v.fresh = false;
+    }
+    const ultron = commander,
+      duty = agentStatus(ultron.a),
+      called = working(),
+      waiting = ultron.dest !== "desk";
+    planner.decide(ultron, called ? "desk" : null, dt);
+    command(ultron, spots, t, dt, called, duty);
     // Nobody at the controls: the camera goes along to the desk and lets go at the end.
     const untouched = !demo && ms - touched > 12000 && !$("panel").open;
     if (waiting && ultron.dest === "desk" && untouched && !selected && focus === null) {
       showAgent(ultron.a);
       escort = true;
     }
+    // New agents: show their room while they arrive, then go back to ULTRON.
+    if (arrivals) {
+      if (untouched && (escort || guest || (!selected && focus === null))) {
+        choose(...{ kleos: [0, 0], clareza: [0, 2], mesa: [2, 0] }[arrivals]);
+        escort = false;
+        guest = ms + 26000;
+      }
+      arrivals = null;
+    }
+    if (guest && (!untouched || ms > guest)) {
+      guest = 0;
+      if (untouched) {
+        if (called) {
+          showAgent(ultron.a);
+          escort = true;
+        } else choose();
+      }
+    }
     if (escort && (selected !== "ultron" || !untouched)) escort = false;
-    if (escort && ultron.dest === "idle" && !ultron.path.length) {
+    if (escort && ultron.dest !== "desk" && !ultron.path.length) {
       escort = false;
       choose();
     }
-    workshop(architecture, t, ultron.dest === "idle" && !ultron.path.length);
-    let follow = [ultron, ...crew].find((v) => v.a.id === selected);
+    workshop(architecture, t, ultron.dest === "anel" && !ultron.path.length);
+    let follow = people.find((v) => v.a && v.a.id === selected);
     if (!selected && lastAgent && !touring) choose(floor, focus, view);
     if (selected !== lastAgent) {
       zoom = 1;
@@ -709,14 +656,16 @@ async function mansion(T) {
       lastAgent = selected;
     }
     // Seated, ULTRON shares the frame with both panels and stays clear of the card.
-    const seated = follow === ultron && ultron.sit > 0.5,
+    const seated = follow === ultron && ultron.dest === "desk" && ultron.sit > 0.5,
       upright = cam.aspect < 0.8;
     const shot = touring ? direct(clock.value - demoStart) : null;
     roof.visible =
-      !follow && pitch < 0.37 && focus === null && zoom > 0.65 && !shot;
-    const center = focus === null ? [0, 0] : centers[floor][focus];
-    pan.x = T.MathUtils.clamp(pan.x, -16 - center[0], 16 - center[0]);
-    pan.z = T.MathUtils.clamp(pan.z, -13 - center[1], 13 - center[1]);
+      (!follow && pitch < 0.37 && focus === null && zoom > 0.65 && !shot) ||
+      (!!shot && shot.radius > 60 && shot.elevation < 0.37);
+    const center = focus !== null ? centers[floor][focus] : [0, view === "home" ? -2.5 : -1.5, 0];
+    if (focus === null && view === "plan") center[2] = LEVEL[story];
+    pan.x = T.MathUtils.clamp(pan.x, -24 - center[0], 24 - center[0]);
+    pan.z = T.MathUtils.clamp(pan.z, -20 - center[1], 18 - center[1]);
     const aim = shot
       ? shot.aim
       : follow
@@ -732,7 +681,7 @@ async function mansion(T) {
                 : // On a phone the card covers the top, so he walks lower in the frame.
                   new V(0, upright && follow === ultron ? 2.05 : 1.17, 0),
             )
-        : new V(center[0], focus === null ? 0 : 1.22, center[1]).add(pan);
+        : new V(center[0], center[2] + (focus === null ? 0 : 1.22), center[1]).add(pan);
     const radius = shot
       ? shot.radius
       : follow
@@ -741,12 +690,36 @@ async function mansion(T) {
             zoom * Math.max(seated ? 5.6 : 5, (seated ? 5.4 : 3.3) / cam.aspect),
           )
         : focus !== null
-          ? Math.max(4, zoom * Math.max(13, 17 / cam.aspect))
+          ? Math.max(4, zoom * Math.max(1, 1.3 / cam.aspect) * center[3])
           : zoom *
             Math.max(
-              innerHeight < 500 ? 84 : pitch > 1.3 ? 72 : 75,
-              72 / cam.aspect,
+              innerHeight < 500 ? 88 : pitch > 1.3 ? 78 : 73,
+              92 / cam.aspect,
             );
+    // One story at a time: the arsenal replaces the house, and the upper floor opens
+    // when the camera looks at something below it.
+    const under = aim.y < -2.2;
+    deep.value = under ? 1 : 0;
+    cellar.visible = cellarLive.visible = under;
+    ground.visible = ops.visible = island.visible = fittings.visible = globe.visible = !under;
+    roof.visible = roof.visible && !under;
+    const open = shot
+      ? shot.open
+      : follow
+        ? aim.y < 4 && aim.z < -5.5
+        : focus !== null
+          ? center[4]
+          : view === "plan" && story === "ground";
+    upper.visible = !under && !open;
+    for (const v of people) {
+      const y = v.root.position.y;
+      v.root.visible =
+        (v.boss || (!!v.a && !v.fresh)) && (under ? y < -1.2 : y > -4 && (upper.visible || y < 4));
+    }
+    // Reflections pay off up close. From afar they are skipped.
+    for (const m of fx.mirrors) m.visible = radius < 42;
+    aimSun(target.x, target.y, target.z, radius > 42 ? 40 : 20);
+    renderer.shadowMap.needsUpdate = (beat = !beat);
     const offset = innerWidth > 1120 && !touring ? -0.044 : 0;
     const yaw = shot ? shot.yaw : angle,
       elevation = shot ? shot.elevation : pitch;

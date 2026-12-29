@@ -4,7 +4,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.ULTRON_PORT||8787);
-const agents=new Set(['ultron','atlas','nyx','forge','iris']),projects=new Set(['kleos','clareza']);
+const agents=new Set(['ultron']),projects=new Set(['kleos','clareza']);
 let config={};try{config=JSON.parse(fs.readFileSync(process.env.ULTRON_CONFIG||path.join(root,'ultron.local.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
 const states=Object.fromEntries([...agents].map(a=>[a,{state:'idle'}]));const activeProjects=new Set(),queue=[];
 const send=(res,status,data,type='application/json; charset=utf-8')=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(type.startsWith('application/json')?JSON.stringify(data):data)};
@@ -15,7 +15,7 @@ try{const args=job.runner.args.map(s=>s==='{task}'?job.task:s);child=spawn(job.r
 const server=http.createServer(async(req,res)=>{
 const file=req.url.split('?')[0];
 if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host))return send(res,403,{error:'Host não autorizado'});
-if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/mobile.js','/render.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(file)){
+if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/mobile.js','/render.js','/rotina.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(file)){
  const type=file.endsWith('.css')?'text/css':'text/javascript';
  return send(res,200,fs.readFileSync(path.join(root,file.slice(1))),type+'; charset=utf-8')
 }

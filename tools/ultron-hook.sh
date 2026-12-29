@@ -2,7 +2,7 @@
 # Liga a conversa ao personagem. O Claude Code chama este script sozinho:
 #   start  quando o dono manda mensagem  -> Ultron caminha até a mesa
 #   beat   depois de cada ferramenta     -> mantém o status vivo (expira em 20 min)
-#   stop   quando a resposta termina     -> Ultron volta para a oficina
+#   stop   quando a resposta termina     -> Ultron volta para o arsenal
 # Nunca lê nem publica o texto da conversa.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)

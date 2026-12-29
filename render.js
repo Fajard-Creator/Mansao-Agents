@@ -143,8 +143,8 @@ async function studio(T, renderer, world, cam, clock, night) {
  }`,
     };
     const m = new Reflector(new T.ShapeGeometry(shape, 40), {
-      textureWidth: water ? 768 : 1024,
-      textureHeight: water ? 432 : 512,
+      textureWidth: water ? 768 : 1280,
+      textureHeight: water ? 432 : 720,
       shader,
       multisample: 0,
       clipBias: 0.001,
@@ -181,7 +181,7 @@ async function studio(T, renderer, world, cam, clock, night) {
   const frame = new T.WebGLRenderTarget(2, 2, {
     ...half,
     depthTexture: new T.DepthTexture(2, 2),
-    samples: !compactGPU && renderer.capabilities.isWebGL2 ? 2 : 0,
+    samples: !compactGPU && renderer.capabilities.isWebGL2 ? 4 : 0,
   });
   const levels = (compactGPU ? [2, 4] : [2, 4, 8, 16, 32]).map(
     () => new T.WebGLRenderTarget(2, 2, { ...half, depthBuffer: false }),
@@ -277,17 +277,19 @@ async function studio(T, renderer, world, cam, clock, night) {
     quad.material = finish;
     renderer.render(pass, screen);
   }
-  return { maps, models, mirror, draw, resize };
+  return { maps, models, mirror, mirrors, draw, resize };
 }
 
 // Shared luminaires in room coordinates avoid a separate shadow camera for each pendant.
-function lighting(T, parts, night) {
+// Still geometry is baked into one mesh per material, so a whole floor costs a few draws.
+function lighting(T, parts, night, deep) {
   const done = new Set();
   function shade(m) {
     if (!m?.isMeshStandardMaterial || done.has(m)) return;
     done.add(m);
     m.onBeforeCompile = (s) => {
       s.uniforms.dusk = night;
+      s.uniforms.deep = deep;
       s.vertexShader =
         "varying vec3 houseP;\n" +
         s.vertexShader.replace(
@@ -301,14 +303,15 @@ function lighting(T, parts, night) {
  houseP=(modelMatrix*localP).xyz;`,
         );
       s.fragmentShader =
-        "uniform float dusk;varying vec3 houseP;\n" +
+        "uniform float dusk,deep;varying vec3 houseP;\n" +
         s.fragmentShader.replace(
           "#include <opaque_fragment>",
           `
  vec3 P=houseP;
- float inside=step(-.02,P.y)*step(P.y,14.63);
- vec3 N=inverseTransformDirection(normal,viewMatrix);
- float wallGlow=exp(-1.7*abs(P.y-3.9));
+ float inside=step(mix(-.02,-6.,deep),P.y)*step(P.y,14.63);
+ // Height above the floor of the level that holds this point.
+ float h=P.y<-.02?P.y+5.4:P.y>5.13?P.y-5.2:P.y;
+ float wallGlow=exp(-1.7*abs(h-mix(3.9,2.9,step(5.13,P.y))));
  float ambient=mix(.93,.43,dusk);
  outgoingLight*=mix(1.-.5*dusk,ambient,inside);
  outgoingLight+=inside*diffuseColor.rgb*(.24+.53*wallGlow)*vec3(1.,.9,.88);
@@ -316,17 +319,62 @@ function lighting(T, parts, night) {
         );
     };
   }
+  const p = new T.Vector3(),
+    n = new T.Vector3();
+  function bake(list, inv) {
+    let verts = 0,
+      count = 0;
+    for (const { geometry: g } of list) {
+      verts += g.attributes.position.count;
+      count += g.index ? g.index.count : g.attributes.position.count;
+    }
+    const pos = new Float32Array(verts * 3),
+      nor = new Float32Array(verts * 3),
+      uv = new Float32Array(verts * 2),
+      idx = new Uint32Array(count);
+    let base = 0,
+      at = 0;
+    for (const m of list) {
+      const { position, normal, uv: st } = m.geometry.attributes,
+        index = m.geometry.index,
+        matrix = new T.Matrix4().multiplyMatrices(inv, m.matrixWorld),
+        turn = new T.Matrix3().getNormalMatrix(matrix),
+        flip = matrix.determinant() < 0;
+      for (let k = 0; k < position.count; k++) {
+        p.fromBufferAttribute(position, k).applyMatrix4(matrix).toArray(pos, (base + k) * 3);
+        n.fromBufferAttribute(normal, k).applyMatrix3(turn).normalize().toArray(nor, (base + k) * 3);
+        if (st) {
+          uv[(base + k) * 2] = st.getX(k);
+          uv[(base + k) * 2 + 1] = st.getY(k);
+        }
+      }
+      const total = index ? index.count : position.count;
+      for (let k = 0; k < total; k++) {
+        const j = flip ? k - (k % 3) + [0, 2, 1][k % 3] : k;
+        idx[at + k] = base + (index ? index.getX(j) : j);
+      }
+      at += total;
+      base += position.count;
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.BufferAttribute(pos, 3));
+    g.setAttribute("normal", new T.BufferAttribute(nor, 3));
+    g.setAttribute("uv", new T.BufferAttribute(uv, 2));
+    g.setIndex(new T.BufferAttribute(idx, 1));
+    return g;
+  }
   for (const parent of parts) {
     parent.updateWorldMatrix(true, true);
     const inv = parent.matrixWorld.clone().invert(),
-      sets = new Map();
+      sets = new Map(),
+      still = new Map();
     parent.traverse((m) => {
       if (!m.isMesh || m.isReflector) return;
       shade(m.material);
       if (
         (m.material.transparent && !m.material.userData.batch) ||
         m.isInstancedMesh ||
-        m.geometry.attributes.position.count > 90000
+        !m.geometry.attributes.normal
       )
         return;
       const key = m.geometry.id + "/" + m.material.id;
@@ -334,21 +382,24 @@ function lighting(T, parts, night) {
       sets.get(key).push(m);
     });
     for (const list of sets.values()) {
+      const first = list[0];
+      // Heavy furniture repeats as instances. Everything else is baked.
+      if (list.length > 1 && first.geometry.attributes.position.count > 1500) {
+        const instances = new T.InstancedMesh(first.geometry, first.material, list.length);
+        list.forEach((m, i) => {
+          instances.setMatrixAt(i, new T.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+          m.removeFromParent();
+        });
+        parent.add(instances);
+      } else {
+        if (!still.has(first.material)) still.set(first.material, []);
+        still.get(first.material).push(...list);
+      }
+    }
+    for (const [material, list] of still) {
       if (list.length < 2) continue;
-      const first = list[0],
-        instances = new T.InstancedMesh(
-          first.geometry,
-          first.material,
-          list.length,
-        );
-      list.forEach((m, i) => {
-        instances.setMatrixAt(
-          i,
-          new T.Matrix4().multiplyMatrices(inv, m.matrixWorld),
-        );
-        m.removeFromParent();
-      });
-      parent.add(instances);
+      parent.add(new T.Mesh(bake(list, inv), material));
+      for (const m of list) m.removeFromParent();
     }
   }
 }

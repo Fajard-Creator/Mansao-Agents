@@ -15,23 +15,8 @@ json=$(jq -nc --arg s "$state" --arg p "$project" --arg t "$task" --arg a "$acti
   + (if ($ARGS.positional|length)==0 then {} else
       {steps:[$ARGS.positional[]|{t:ltrimstr("+"),done:startswith("+")}]} end)' --args -- "$@")
 if [ -n "${DRY_RUN:-}" ]; then printf '%s\n' "$json"; exit; fi
-# Monta o commit sobre a main remota sem tocar nos arquivos abertos nesta pasta.
-cd "$(dirname "$0")/.."
-export GIT_INDEX_FILE; GIT_INDEX_FILE=$(mktemp -u)
-trap 'rm -f "$GIT_INDEX_FILE"' EXIT
-for _ in 1 2 3; do
-  git fetch -q origin main
-  base=$(git rev-parse FETCH_HEAD)
-  git read-tree "$base"
-  blob=$(printf '%s\n' "$json" | git hash-object -w --stdin)
-  git update-index --add --cacheinfo "100644,$blob,status/ultron.json"
-  commit=$(git commit-tree "$(git write-tree)" -p "$base" -m "Ultron: $state${project:+ · $project}${COMMIT_TRAILER:+
-
-$COMMIT_TRAILER}")
-  if git push -q origin "$commit:refs/heads/main"; then
-    mkdir -p "$HOME/.cache" && printf '%s\n' "$json" > "$HOME/.cache/ultron-status.json"
-    echo "$commit"
-    exit
-  fi
-done
-exit 1
+mkdir -p "$HOME/.cache"
+file=$(mktemp); trap 'rm -f "$file"' EXIT
+printf '%s\n' "$json" > "$file"
+"$(dirname "$0")/publicar.sh" "Ultron: $state${project:+ · $project}" "status/ultron.json=$file"
+cp "$file" "$HOME/.cache/ultron-status.json"

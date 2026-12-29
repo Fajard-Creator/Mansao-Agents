@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <meta name="build" content="8640986472" />
+    <meta name="build" content="8a917c8f0f" />
     <title>ULTRON | Mansão de agentes</title>
-    <link rel="stylesheet" href="style.css?v=d0ebbbc80b" />
+    <link rel="stylesheet" href="style.css?v=9b83583585" />
   </head>
   <body>
     <div id="loading" role="status">ULTRON &nbsp; / &nbsp; Preparando a mansão…</div>
@@ -67,8 +67,9 @@
       <nav>
         <button id="home" class="active">⌂ &nbsp; Mansão</button
         ><button id="plan">Planta</button>
-        <button id="side">Lateral</button>
+        <button id="side">Fachada</button>
         <button id="commandView">Comando</button>
+        <button id="arsenal">Arsenal</button>
         <select id="rooms" aria-label="Visitar sala">
           <option value="">Visitar sala</option>
         </select>
@@ -92,13 +93,12 @@
         </div>
         <div class="messages" id="messages" aria-live="polite">
           <div class="msg">
-            Qual projeto vamos trabalhar hoje? Escolha um agente e descreva a
+            Qual projeto vamos trabalhar hoje? Escolha o projeto e descreva a
             tarefa.
           </div>
         </div>
         <form class="command" id="form">
-          <select id="project" aria-label="Projeto"></select
-          ><select id="agent" aria-label="Agente"></select>
+          <select id="project" aria-label="Projeto"></select>
           <div class="inputrow">
             <input
               id="command"
@@ -123,11 +123,11 @@
         <div class="tasklist" id="tasks"></div>
       </div>
       <label class="meter"><input type="checkbox" id="showFps"> Exibir FPS na cena</label>
+      <label class="meter">Qualidade <select id="quality" aria-label="Qualidade gráfica"><option value="high">Alta · notebook</option><option value="light">Leve</option></select></label>
       <form id="connect" hidden class="card">
         <h2>Vincular projeto público</h2>
-        <p class="small">Escolha um repositório e quem vai acompanhar as mudanças neste navegador.</p>
+        <p class="small">Escolha um repositório para acompanhar neste navegador.</p>
         <select id="repository" aria-label="Repositório público"></select>
-        <select id="observer" aria-label="Monitor do projeto"></select>
         <button type="submit">Vincular</button>
       </form>
       <div class="report">
@@ -146,7 +146,11 @@
     <script src="three.min.js?v=170c6789f4"></script>
     <script src="addons.js?v=5edffd449e"></script>
     <script>
-      window.compactGPU = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width,screen.height)<1024);
+      // Only real phones and tablets start light. A notebook with a touch screen gets everything.
+      window.lightMode = (() => {
+        try { return localStorage.getItem("ultron-quality"); } catch { return null; }
+      })();
+      window.compactGPU = lightMode === "light" || (lightMode !== "high" && (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)));
       window.assetsReady=new Promise((resolve,reject)=>{
         const script=document.createElement("script");
         script.onload=resolve;
@@ -155,10 +159,11 @@
         document.head.append(script);
       });
     </script>
-    <script src="render.js?v=cb730eeba2"></script>
-    <script src="interiors.js?v=1032aca169"></script>
-    <script src="android.js?v=c336aa5a53"></script>
-    <script src="control.js?v=ecd9c2d2f1"></script>
-    <script src="villa.js?v=d6c4d35962"></script>
+    <script src="render.js?v=d4a6c644c3"></script>
+    <script src="rotina.js?v=95d0decfa1"></script>
+    <script src="interiors.js?v=8607970978"></script>
+    <script src="android.js?v=0077deead0"></script>
+    <script src="control.js?v=324e436ebb"></script>
+    <script src="villa.js?v=1605409a64"></script>
   </body>
 </html>
