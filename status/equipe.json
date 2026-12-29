@@ -17,9 +17,9 @@
     {
       "slot": 2,
       "role": "engenharia",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T18:13:23Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T18:19:15Z"
     },
     {
       "slot": 3,
