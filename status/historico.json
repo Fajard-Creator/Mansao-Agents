@@ -1,6 +1,39 @@
 {
   "entries": [
     {
+      "name": "Agenda",
+      "role": "codigo",
+      "id": "clareza-v2-0",
+      "project": "clareza",
+      "title": "Agenda",
+      "result": "Frequências, parcelas e confirmação individual",
+      "start": "2026-12-29T17:18:41.122Z",
+      "end": "2026-12-29T17:21:49.912Z",
+      "link": "https://github.com/Fajard-Creator/Clareza-Financeira---Teste/commit/83047eecd0c6464e971935d7aec85cf26de02c5d"
+    },
+    {
+      "name": "Chat e documentos",
+      "role": "codigo",
+      "id": "clareza-v2-1",
+      "project": "clareza",
+      "title": "Chat e documentos",
+      "result": "Interpretação em português, revisão e leitura local de arquivos",
+      "start": "2026-12-29T17:18:41.122Z",
+      "end": "2026-12-29T17:21:49.912Z",
+      "link": "https://github.com/Fajard-Creator/Clareza-Financeira---Teste/commit/83047eecd0c6464e971935d7aec85cf26de02c5d"
+    },
+    {
+      "name": "Simulações",
+      "role": "codigo",
+      "id": "clareza-v2-2",
+      "project": "clareza",
+      "title": "Simulações",
+      "result": "Motor compartilhado e comparação de cenários",
+      "start": "2026-12-29T17:18:41.122Z",
+      "end": "2026-12-29T17:21:49.912Z",
+      "link": "https://github.com/Fajard-Creator/Clareza-Financeira---Teste/commit/83047eecd0c6464e971935d7aec85cf26de02c5d"
+    },
+    {
       "id": "dados-2026-12-29-0",
       "role": "dados",
       "project": "mansao",

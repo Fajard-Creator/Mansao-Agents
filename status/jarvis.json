@@ -1,17 +1,14 @@
 {
   "state": "working",
   "project": "clareza",
-  "activity": "code",
-  "task": "Integrar armazenamento e navegação • cálculos validados",
-  "team": [
-    "agenda",
-    "chat"
-  ],
+  "activity": "test",
+  "task": "Validar integração financeira, PDF e reconhecimento de imagens",
+  "team": [],
   "roster": [
     "agenda",
     "chat",
     "simulacoes"
   ],
   "startedAt": "2026-12-29T17:18:41.122Z",
-  "updatedAt": "2026-12-29T17:19:51.585Z"
+  "updatedAt": "2026-12-29T17:21:49.912Z"
 }
