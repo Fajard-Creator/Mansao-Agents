@@ -313,6 +313,14 @@
       "end": "2026-12-29T20:37:24Z",
       "score": 9.5,
       "verdict": "aprovado"
+    },
+    {
+      "id": "interface-2026-12-29-voz",
+      "role": "interface",
+      "project": "mansao",
+      "title": "Comando de voz corrigido",
+      "result": "A voz agora diz o que impediu de ouvir: microfone bloqueado, mudo, ausente ou serviço fora do ar. A música pausa enquanto o microfone está aberto, e uma falha de rede isolada não encerra a conversa.",
+      "end": "2026-12-29T20:40:50Z"
     }
   ]
 }

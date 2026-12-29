@@ -433,8 +433,8 @@ $("mic").onclick = () => {
     r.onresult = (e) => {
       $("command").value = e.results[0][0].transcript;
     };
-    r.onerror = () =>
-      msg("Não consegui ouvir. Confira a permissão do microfone.");
+    r.onstart = () => msg("Ouvindo. Fale a tarefa.");
+    r.onerror = (e) => msg("Não consegui ouvir: " + (Voz.REASON[e.error] || Voz.REASON.unclear));
     r.start();
   } catch {
     msg("Não foi possível iniciar o microfone.");

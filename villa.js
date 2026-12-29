@@ -609,7 +609,7 @@ async function mansion(T) {
     $("sound").setAttribute("aria-pressed", String(active));
     $("sound").classList.toggle("active", active);
   };
-  Musica.mount($("music"));
+  const music = Musica.mount($("music"));
   $("light").onclick = () => {
     dark.on = !dark.on;
     fx.noite = dark.on ? 1 : 0;
@@ -638,6 +638,10 @@ async function mansion(T) {
     go: (tag) => (tag.kind === "floor" ? (close(), nav.floor(tag.id)) : visit(tag.id)),
   });
   Voz.mount({
+    hush(on) {
+      music.hush(on);
+      if (sound && $("sound").getAttribute("aria-pressed") === "true") sound[on ? "suspend" : "resume"]();
+    },
     rooms: () => [...$("rooms").options].filter((o) => o.value).map((o) => ({ value: o.value, name: o.textContent })),
     history: () => journal,
     act(want) {

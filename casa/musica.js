@@ -28,7 +28,7 @@ const Musica = (() => {
   const address = (s) =>
     s.site === "spotify"
       ? `https://open.spotify.com/embed/${s.kind}/${s.id}`
-      : `https://www.youtube-nocookie.com/embed/${s.id}?autoplay=1&loop=1&playlist=${s.id}`;
+      : `https://www.youtube-nocookie.com/embed/${s.id}?autoplay=1&loop=1&playlist=${s.id}&enablejsapi=1`;
   const page = (s) => (s.site === "spotify" ? `https://open.spotify.com/${s.kind}/${s.id}` : `https://www.youtube.com/watch?v=${s.id}`);
 
   // The owner's file is kept in the browser only.
@@ -95,6 +95,7 @@ const Musica = (() => {
       f.title = "Player de música";
       f.allow = "autoplay; encrypted-media";
       f.referrerPolicy = "strict-origin-when-cross-origin";
+      f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "https://www.youtube-nocookie.com");
       stage.append(f);
       const out = make("a", s.site === "spotify" ? "Abrir no Spotify" : "Abrir no YouTube");
       out.href = page(s);
@@ -134,6 +135,28 @@ const Musica = (() => {
       clear();
     };
     button.onclick = () => show(panel.hidden);
+    // While the owner talks to the house the song waits. Spotify has no such order: it is left as it is.
+    // The player of YouTube says when it plays (1) or stops, so a song the owner paused stays paused.
+    let waits = false,
+      state = 1;
+    window.addEventListener("message", (e) => {
+      if (e.origin !== "https://www.youtube-nocookie.com") return;
+      try {
+        const n = JSON.parse(e.data).info?.playerState;
+        if (typeof n === "number") state = n;
+      } catch {}
+    });
+    const hush = (on) => {
+      const a = stage.querySelector("audio"),
+        f = stage.querySelector("iframe");
+      if (a) {
+        if (on) (waits = !a.paused), a.pause();
+        else if (waits) a.play().catch(() => {});
+      } else if (f && f.src.startsWith("https://www.youtube-nocookie.com/")) {
+        if (on) waits = state === 1 || state === 3;
+        if (waits) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: on ? "pauseVideo" : "playVideo", args: [] }), "https://www.youtube-nocookie.com");
+      }
+    };
     shut.onclick = () => show(false);
     // Small: only the player stays on screen, and the song goes on.
     small.onclick = () => (small.textContent = panel.classList.toggle("mini") ? "Mostrar opções" : "Diminuir");
@@ -156,6 +179,7 @@ const Musica = (() => {
       local(f, f.name);
       await store("readwrite", (o) => o.put(f, "faixa")).catch(() => (note.textContent = f.name + " · toca agora, mas não coube na memória do navegador"));
     };
+    return { hush };
   }
   return { read, address, page, mount };
 })();

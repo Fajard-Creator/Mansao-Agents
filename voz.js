@@ -111,42 +111,60 @@ const Voz = (() => {
   }
 
   // --- Browser side -------------------------------------------------------------------------
+  // Why the browser did not hear. The words say what to do about it.
+  const REASON = {
+    "not-allowed": "o microfone está bloqueado. Clique no cadeado ao lado do endereço, libere o microfone e tente de novo.",
+    "service-not-allowed": "este navegador não deixa o site usar a voz. Abra a mansão no Chrome.",
+    "audio-capture": "nenhum microfone foi encontrado. Confira o microfone nas configurações de som do Windows.",
+    network: "o serviço de voz deste navegador não respondeu. Tente de novo ou abra a mansão no Chrome.",
+    "language-not-supported": "este navegador não reconhece português. Abra a mansão no Chrome.",
+    waiting: "o microfone não abriu. Se o navegador perguntar, toque em Permitir.",
+    mute: "o microfone abriu, mas não chegou som nenhum. Confira qual microfone está escolhido no Windows e se ele não está mudo.",
+    unclear: "ouvi som, mas não entendi palavras. Fale mais perto do microfone.",
+    old: "este navegador não tem reconhecimento de voz. Use o Chrome ou o Edge, ou escreva na Central.",
+  };
   let ear = null,
     on = false,
     talking = false,
     quiet = 0,
+    failed = 0,
+    turn = null, // what happened since the microphone was asked to open
     house = null,
-    bar = null;
-  const caption = (me, text) => {
+    bar = null,
+    said = null; // some browsers forget an utterance that nobody holds
+  const caption = (me, text, stay) => {
     bar.replaceChildren(el("b", me), document.createTextNode(" " + text));
     bar.hidden = false;
     clearTimeout(caption.t);
-    if (!on) caption.t = setTimeout(() => (bar.hidden = true), 6000);
+    if (!on) caption.t = setTimeout(() => (bar.hidden = true), stay || 6000);
   };
+  const opening = () => caption("Voz:", "abrindo o microfone…"),
+    listening = () => caption("Ouvindo…", "diga “Ultron, quem está trabalhando?” ou “mostra a cozinha”.");
   function speak(text, id, then) {
     const synth = window.speechSynthesis;
     if (!text || !synth) return then?.();
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text),
+    if (synth.speaking || synth.pending) synth.cancel();
+    const u = (said = new SpeechSynthesisUtterance(text)),
       voices = synth.getVoices().filter((v) => /^pt/i.test(v.lang)),
       br = voices.filter((v) => /br/i.test(v.lang)),
       pool = br.length ? br : voices,
       slot = id === "ultron" ? -1 : +id.slice(1) || 0;
     u.lang = "pt-BR";
     // ULTRON gets the deepest male voice there is. The others differ in voice and pitch.
-    const deep = pool.find((v) => /daniel|antonio|ricardo|male|masc/i.test(v.name));
+    const deep = pool.find((v) => /daniel|antonio|ant\u00f4nio|ricardo|\bmale\b|masc/i.test(v.name));
     if (pool.length) u.voice = slot < 0 ? deep || pool[0] : pool[slot % pool.length];
     u.pitch = slot < 0 ? 0.25 : 0.8 + ((slot * 3) % 8) * 0.08;
     u.rate = slot < 0 ? 0.95 : 1.05;
     talking = true;
     const done = () => {
-      if (!talking) return;
+      if (said !== u || !talking) return;
       talking = false;
       then?.();
     };
     u.onend = u.onerror = done;
     setTimeout(done, 2500 + text.length * 110);
     synth.speak(u);
+    synth.resume();
   }
   function hear(text) {
     const want = understand(text, { agents: AGENTS, rooms: house.rooms() });
@@ -155,18 +173,34 @@ const Voz = (() => {
     if (house.act(want) === false) reply = "Isso ainda não está pronto na casa.";
     if (want.do === "stop") stop(true);
     const name = agentBy(want.speaker)?.name || "Ultron";
-    if (reply) caption(name + ":", reply);
+    // What was heard stays in sight next to the answer: it shows when the browser heard wrong.
+    if (reply) caption(name + ":", reply + (want.do === "unknown" ? " Ouvi: “" + text + "”." : ""));
     speak(reply, want.speaker, listen);
     return want;
   }
   function listen() {
     if (!on || talking) return;
+    clearTimeout(listen.t);
+    turn = { open: false, sound: false, done: false };
+    const mine = turn;
+    // The permission question, or a microphone that never opens, is told instead of waited for.
+    listen.t = setTimeout(() => on && turn === mine && !mine.open && caption("Voz:", REASON.waiting), 3500);
     try {
       ear.start();
-    } catch {}
+    } catch {
+      // Still closing the last turn: its "end" opens the next one.
+      mine.late = true;
+    }
+  }
+  // Closes the microphone and leaves the reason on the screen.
+  function give(up) {
+    stop(true);
+    caption("Voz:", REASON[up] || REASON.unclear, 14000);
   }
   function stop(soft) {
+    if (on) house.hush?.(false);
     on = false;
+    clearTimeout(listen.t);
     $("voice").setAttribute("aria-pressed", "false");
     try {
       ear?.abort();
@@ -179,44 +213,51 @@ const Voz = (() => {
   }
   function begin() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return caption("Voz:", "use o Chrome ou o Edge para falar com os agentes.");
+    if (!SR) return caption("Voz:", REASON.old, 14000);
     if (!ear) {
       ear = new SR();
       ear.lang = "pt-BR";
       ear.interimResults = true;
+      ear.onstart = () => {
+        if (turn) turn.open = true;
+        if (on && !talking) listening();
+      };
+      ear.onsoundstart = ear.onspeechstart = () => turn && (turn.sound = true);
       ear.onresult = (e) => {
         const r = e.results[e.results.length - 1];
-        if (!on) return;
-        quiet = 0;
+        if (!on || talking || turn?.done) return;
+        quiet = failed = 0;
+        if (turn) turn.open = turn.sound = true;
         if (!r.isFinal) return caption("Você:", r[0].transcript);
+        if (turn) turn.done = true;
         ear.stop();
         hear(r[0].transcript);
       };
       ear.onerror = (e) => {
-        if (["not-allowed", "service-not-allowed", "audio-capture"].includes(e.error)) {
-          stop(true);
-          caption("Voz:", "libere o microfone no cadeado ao lado do endereço.");
-        } else if (e.error === "network") {
-          stop(true);
-          caption("Voz:", "sem conexão com o reconhecimento de voz.");
-        }
+        if (!on || e.error === "aborted" || e.error === "no-speech") return;
+        // Edge says "network" also when it was only silence: it gets two more chances.
+        if (e.error === "network" && ++failed < 3) return;
+        give(e.error);
       };
       // The browser ends a turn after a silence. Three silent turns close the microphone.
       ear.onend = () => {
         if (!on || talking) return;
-        if (++quiet > 3) return stop();
-        setTimeout(listen, 150);
+        if (!turn?.done && !turn?.late && ++quiet > 2) return give(turn?.sound ? "unclear" : turn?.open ? "mute" : "waiting");
+        setTimeout(listen, 250 + failed * 600);
       };
     }
     on = true;
-    quiet = 0;
+    quiet = failed = 0;
     $("voice").setAttribute("aria-pressed", "true");
-    caption("Ouvindo…", "diga “Ultron, quem está trabalhando?” ou “mostra a cozinha”.");
+    // Music and sea would reach the microphone in place of the owner.
+    house.hush?.(true);
+    opening();
     listen();
   }
   function mount(h) {
     house = h;
     bar = $("speech");
+    window.speechSynthesis?.getVoices(); // the list of voices loads late: asked now, ready later
     $("voice").onclick = () => (on ? stop() : begin());
     document.addEventListener("keydown", (e) => {
       if (e.key.toLowerCase() !== "v" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -224,6 +265,6 @@ const Voz = (() => {
       $("voice").click();
     });
   }
-  return { understand, answer, mount, hear };
+  return { understand, answer, mount, hear, REASON };
 })();
 if (typeof module !== "undefined") module.exports = Voz;
