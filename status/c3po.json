@@ -1,8 +1,7 @@
 {
-  "state": "working",
-  "project": "mansao",
-  "task": "Executando o plano de renda aprovado: kit de lançamento",
-  "activity": "build",
-  "startedAt": "2026-12-29T17:46:00Z",
-  "updatedAt": "2026-12-29T17:46:00Z"
+  "state": "idle",
+  "project": null,
+  "task": "",
+  "activity": "review",
+  "updatedAt": "2026-12-29T17:47:44Z"
 }
