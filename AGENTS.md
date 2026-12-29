@@ -8,3 +8,5 @@ Quando o usuário solicitar trabalho em um projeto vinculado, o agente que execu
 ```
 Estados permitidos: queued, working, completed, blocked, idle. Atualize durante a execução (antes de 20 minutos) e marque completed/blocked/idle no encerramento. Não atribua atividade a agentes que não estão trabalhando. O painel considera o status working vencido depois de 20 minutos como bloqueado; isso evita atividade falsa permanente.
 Agentes devem conservar o trabalho de outras sessões, usar branches/worktrees separados quando necessário e comunicar conflitos antes de mesclar.
+
+Antes de publicar mudança na página, execute `node tools/versao.cjs`. Ele marca a versão em `index.html`, e as páginas abertas se atualizam sozinhas no mesmo endereço. `node tools/versao.cjs --check` acusa versão esquecida.

@@ -715,6 +715,54 @@ render();
 syncRemote();
 discover().finally(startPolling);
 setInterval(syncRemote, 15000);
+// An open page notices a new publication and reloads itself at the same address.
+const buildIn = (doc) =>
+  doc.querySelector('meta[name="build"]')?.getAttribute("content");
+const build = buildIn(document);
+async function checkBuild() {
+  try {
+    const url = location.origin + location.pathname;
+    const r = await fetch(url + "?t=" + Date.now(), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) return;
+    const next = buildIn(
+      new DOMParser().parseFromString(await r.text(), "text/html"),
+    );
+    if (!next || next === build) return;
+    // Never interrupt an open Central or a presentation. The next check retries.
+    if (
+      $("panel").open ||
+      $("demo").classList.contains("active") ||
+      document.body.classList.contains("touring")
+    )
+      return;
+    // An edge copy may still be old, so the same version is tried every 5 minutes.
+    const last = JSON.parse(sessionStorage.getItem("ultron-reload") || "{}");
+    if (last.build === next && Date.now() - last.at < 300000) return;
+    sessionStorage.setItem(
+      "ultron-reload",
+      JSON.stringify({ build: next, at: Date.now(), selected }),
+    );
+    await fetch(location.href, { cache: "reload" });
+    location.reload();
+  } catch {
+    // Offline or blocked storage: keep the current page.
+  }
+}
+if (location.protocol.startsWith("http") && build) {
+  setInterval(checkBuild, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkBuild();
+  });
+  try {
+    // Keep following the same agent after an automatic reload.
+    const last = JSON.parse(sessionStorage.getItem("ultron-reload") || "{}");
+    if (last.selected && Date.now() - last.at < 60000)
+      showAgent(agentBy(last.selected));
+  } catch {}
+}
 function checked(status) {
   if (
     status.state === "working" &&

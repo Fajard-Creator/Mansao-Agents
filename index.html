@@ -4,8 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
+    <meta name="build" content="fb4beaf2dc" />
     <title>ULTRON | Mansão de agentes</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=d0ebbbc80b" />
   </head>
   <body>
     <div id="loading" role="status">ULTRON &nbsp; / &nbsp; Preparando a mansão…</div>
@@ -142,22 +143,22 @@
         <div id="events"><p class="small">Consultando GitHub…</p></div>
       </div>
     </dialog>
-    <script src="three.min.js"></script>
-    <script src="addons.js"></script>
+    <script src="three.min.js?v=170c6789f4"></script>
+    <script src="addons.js?v=5edffd449e"></script>
     <script>
       window.compactGPU = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width,screen.height)<1024);
       window.assetsReady=new Promise((resolve,reject)=>{
         const script=document.createElement("script");
         script.onload=resolve;
         script.onerror=()=>reject(new Error("Recursos 3D indisponíveis"));
-        script.src=compactGPU?"mobile.js":"materials.js";
+        script.src=compactGPU?"mobile.js?v=81904305e7":"materials.js?v=5b136e9bac";
         document.head.append(script);
       });
     </script>
-    <script src="render.js"></script>
-    <script src="interiors.js"></script>
-    <script src="android.js"></script>
-    <script src="control.js"></script>
-    <script src="villa.js"></script>
+    <script src="render.js?v=b45e19c907"></script>
+    <script src="interiors.js?v=38758397d5"></script>
+    <script src="android.js?v=880fa8161b"></script>
+    <script src="control.js?v=64d2bf901f"></script>
+    <script src="villa.js?v=b35f46df09"></script>
   </body>
 </html>
