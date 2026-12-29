@@ -196,7 +196,10 @@ async function mansion(T) {
   }
   // Matches bodies to the real team. A new agent comes in through the front door.
   let booted = false,
-    arrivals = null;
+    arrivals = null,
+    // C3PO's presence seal is transient only (owner wants a clean screen):
+    // it shows for a few seconds when he starts working, then hides itself.
+    c3poSeal = { key: "", until: 0 };
   function cast() {
     let changed = false;
     const members = AGENTS.filter((a) => a.slot !== undefined);
@@ -713,12 +716,20 @@ async function mansion(T) {
       const label = $(labelId);
       const project = j.job?.split(":")[0];
       const seated = j.dest === j.job && !j.path.length && j.sit > .97;
-      // C3PO idle shows no center-screen notice (owner's request): his seal
-      // only appears while working, on the way to or seated at the desk.
-      const title = s.state === "working"
+      // No permanent center-screen notice for C3PO (owner's request): his
+      // seal only flashes for a few seconds when he starts working, then
+      // the screen stays clean while he works and while he rests.
+      let title = s.state === "working"
         ? boss.name + " · " + (j.job ? (seated ? "Na mesa · " : "A caminho · ") +
           (project === "mesa" ? "Diretoria" : pName(project)) : "Aguardando mesa")
         : s.state === "idle" && s.task && boss !== C3PO ? boss.name + " · " + s.task : "";
+      if (boss === C3PO) {
+        if (s.state === "working") {
+          const key = [s.project, s.startedAt].join("|");
+          if (key !== c3poSeal.key) c3poSeal = { key, until: ms + 6000 };
+          if (ms > c3poSeal.until) title = "";
+        } else c3poSeal.key = "";
+      }
       if (label.textContent !== title || (title && label.hidden)) {
         label.textContent = title;
         label.hidden = !title;
