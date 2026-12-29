@@ -3,16 +3,16 @@
     {
       "slot": 0,
       "role": "arte",
-      "state": "working",
-      "project": "mansao",
-      "updatedAt": "2026-12-29T18:14:02Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T18:42:19Z"
     },
     {
       "slot": 1,
       "role": "interface",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T18:13:23Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T18:45:20Z"
     },
     {
       "slot": 2,
@@ -26,14 +26,14 @@
       "role": "personagens",
       "state": "idle",
       "project": null,
-      "updatedAt": "2026-12-29T13:30:10Z"
+      "updatedAt": "2026-12-29T18:38:20Z"
     },
     {
       "slot": 4,
       "role": "arquitetura",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T18:12:38Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T18:39:41Z"
     },
     {
       "slot": 5,
