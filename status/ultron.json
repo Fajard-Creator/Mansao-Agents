@@ -1,1 +1,1 @@
-{"state":"idle","project":null,"task":"","updatedAt":"2026-12-29T03:52:11Z"}
+{"state":"working","project":"mansao","task":"Caminhar até a mesa a cada pedido do dono","updatedAt":"2026-12-29T03:58:27Z","activity":"code","steps":[{"t":"Medir o atraso do site","done":false},{"t":"Caminhada pela casa","done":false},{"t":"Ligar aos pedidos da conversa","done":false},{"t":"Publicar","done":false}]}
