@@ -52,15 +52,15 @@
     {
       "slot": 7,
       "role": "codigo",
-      "state": "idle",
-      "project": null,
+      "state": "working",
+      "project": "mansao",
       "updatedAt": "2026-12-29T09:14:05Z"
     },
     {
       "slot": 8,
       "role": "dados",
-      "state": "working",
-      "project": "mansao",
+      "state": "idle",
+      "project": null,
       "updatedAt": "2026-12-29T09:10:19Z"
     }
   ]
