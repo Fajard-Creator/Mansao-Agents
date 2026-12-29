@@ -47,24 +47,24 @@ function buildVilla(lib) {
       normalScale: new T.Vector2(strength, strength),
     });
   }
-  const brass = mat(0xd99b5c, 0.25, 0.89),
-    steel = mat(0x27252b, 0.32, 0.72),
-    bronze = mat(0x8c5336, 0.33, 0.68),
-    black = mat(0x151216, 0.43),
-    ivory = mat(0xede2ce, 0.49);
-  const marble = surface("stone", 0xb2a599, 0.39, 0.24, 0.24, 0.31),
-    walnut = surface("walnut", 0xb5866d, 0.46, 2, 1),
-    oak = surface("walnut", 0xc88b63, 0.36, 1, 1);
+  const brass = mat(0x92694b, 0.25, 0.89),
+    steel = mat(0x66666a, 0.32, 0.72),
+    bronze = mat(0x92694b, 0.33, 0.68),
+    black = mat(0x29292c, 0.43),
+    ivory = mat(0xd8cec0, 0.49);
+  const marble = surface("stone", 0xd8cec0, 0.39, 0.24, 0.24, 0.31),
+    walnut = surface("walnut", 0x5c3829, 0.46, 2, 1),
+    oak = surface("walnut", 0x92694b, 0.36, 1, 1);
   const deck = surface("tile", 0x726762, 0.245, 0.17, 0.17, 0.12),
     soffit = surface("walnut", 0xa36544, 0.52, 0.22, 0.21),
     basalt = surface("cliff", 0x615d63, 0.81, 2, 1.3, 1.4),
     wall = surface("stone", 0x4f4847, 0.36);
   const neon = (color, k) =>
     new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k) });
-  const red = neon(0xff0613, 4.4),
+  const red = neon(0xe21b38, 4.4),
     warm = neon(0xffbe72, 2.1),
     hot = neon(0xffdeb0, 4),
-    aqua = neon(0x70edff, 2.1);
+    aqua = neon(0xe21b38, 2.1);
   const glass = new T.MeshPhysicalMaterial({
     color: 0xb7d5ef,
     roughness: 0.095,
@@ -157,379 +157,201 @@ function buildVilla(lib) {
     if (y === 0) shadow(p, x, z, ext.x * scale * 1.9, ext.z * scale * 1.9);
     return holder;
   }
-  const building = group(),
-    stairs = group(),
-    island = group();
-  const floors = [0, 5, 10, 15].map((y) => group(building, 0, y, 0));
-  const [social, ops, top, roof] = floors;
+  // Local axes for the two angled work wings also define the walking targets.
+  const wing = (p, x, z, yaw = 0) => {
+    const g = group(p, x, 0, z);
+    g.rotation.y = yaw;
+    return g;
+  };
+  const floors = [group(), group(), group()],
+    island = group(),
+    roof = group();
+  const social = wing(floors[0], 0, 10),
+    ops = floors[1],
+    top = wing(floors[2], 0, -10);
+  const lab = wing(ops, -12, -2, 0.32),
+    studio = wing(ops, 12, 0, -0.24);
   const rooms = [
-    ["Reuniões", "Lounge", "Piscina"],
+    ["Jantar", "Lounge", "Piscina"],
     ["KLEOS", "Comando", "Clareza"],
-    ["Reserva A", "Executiva", "Reserva B"],
+    ["Jardim", "Executiva", "Suíte"],
   ];
-  function outline(i, inset = 0) {
-    const right = [20.8, 17.35, 20.55, 15.94][i] - inset,
-      front = [5.9, 5.25, 5.3, 5.87][i] - inset,
-      left = -17.9 + inset;
-    const s = new T.Shape();
-    s.moveTo(left, -1.4);
-    s.bezierCurveTo(left, -4.7, left + 1, -front, -13, -front);
-    // Recess the centre between projecting lobes, keeping the circulation lane clear.
-    const arc = (x1, z1, x2, z2, x3, z3) =>
-      s.bezierCurveTo(x1, -z1 + inset, x2, -z2 + inset, x3, -z3 + inset);
-    if (i === 0) {
-      arc(-5, 5.85, -4, 4.31, 2.2, 5.18);
-      arc(8, 6.2, 13, 9.76, 17.68, 7.66);
-    } else if (i === 1) {
-      arc(-7, 5.3, -6, 9.35, 0.32, 9.35);
-      arc(6.58, 9.35, 6.12, 4.35, 13.31, 4.75);
-    } else if (i === 2) {
-      arc(-10, 5.3, -8, 7.1, -4.1, 6.94);
-      arc(1, 6.76, 3.69, 4.23, 7.81, 5.12);
-      arc(10, 5.57, 13, 8.46, 17.19, 6.84);
-    } else {
-      arc(-6, 9.83, -2, 6.7, 3.08, 5.4);
-      arc(8, 4.15, 10, 4.52, 12.3, 3.65);
-    }
-    s.bezierCurveTo(right - 0.6, -front + 0.65, right, -2, right, 0.3);
-    s.bezierCurveTo(right, 4.3, right - 1, 5.5, right - 5, 5.5);
-    s.lineTo(-13, 5.5);
-    s.bezierCurveTo(left + 1, 5.5, left, 4.1, left, -1.4);
-    return s;
-  }
-  // Curved roof with a varying section, continuous copper edge and a timber soffit.
-  function canopy() {
-    const segments = compactGPU ? 54 : 110;
-    const at = (u, v, h) => {
-      const x = -17.85 + 34.02 * u;
-      const crest =
-        2.48 * Math.exp(-(((x + 6.5) / 6.1) ** 2)) +
-        0.86 * Math.exp(-(((x - 12) / 3.6) ** 2));
-      const span = Math.sqrt(Math.max(0.001, 1 - Math.pow(2 * u - 1, 10)));
-      return new V(
-        x,
-        -0.47 + crest * (0.28 + 0.72 * v) + h,
-        (v * 2 - 1) * span * (5.42 + 1.2 * crest) + v * 0.61,
-      );
-    };
-    function band(v1, h1, v2, h2, m) {
-      const positions = [],
-        uv = [],
-        index = [];
-      for (let i = 0; i <= segments; i++) {
-        const u = i / segments;
-        for (const [v, h] of [
-          [v1, h1],
-          [v2, h2],
-        ]) {
-          positions.push(...at(u, v, h).toArray());
-          uv.push(34 * u, v * 10 + h);
-        }
-        const k = i * 2;
-        if (i) index.push(k - 2, k - 1, k, k, k - 1, k + 1);
-      }
-      const g = new T.BufferGeometry();
-      g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-      g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-      g.setIndex(index);
-      g.computeVertexNormals();
-      const material = m.clone();
-      material.side = T.DoubleSide;
-      obj(g, material, 0, 0, 0, roof);
-    }
-    band(0, 0, 1, 0, soffit);
-    band(0, 0.45, 1, 0.45, marble);
-    band(1, 0, 1, 0.45, marble);
-    band(0, 0, 0, 0.45, bronze);
-    for (let v of [0.95, 0.82])
-      sweep(
-        roof,
-        Array.from({ length: segments + 1 }, (_, i) =>
-          at(i / segments, v, -0.046),
-        ),
-        v === 0.95 ? 0.051 : 0.019,
-        v === 0.95 ? red : warm,
-      );
-    for (let i = 1; i < segments; i += compactGPU ? 2 : 1) {
-      const a = at(i / segments, 0.1, -0.035),
-        b = at(i / segments, 0.947, -0.035);
-      const strut = box(
+  const centers = [
+    [
+      [-10, 9],
+      [0, 10],
+      [12, 11],
+    ],
+    [
+      [-12, -2],
+      [0, 0],
+      [12, 0],
+    ],
+    [
+      [-12, -11],
+      [0, -10],
+      [11, -10],
+    ],
+  ];
+  const stone = mat(0xd8cec0),
+    graphite = mat(0x29292c),
+    titanium = mat(0x66666a, 0.32, 0.68);
+  const outline = new T.Shape();
+  outline.moveTo(-19, 1);
+  outline.bezierCurveTo(-20, 12, -10, 16, 2, 16);
+  outline.bezierCurveTo(11, 16, 18, 12, 19, 3);
+  outline.bezierCurveTo(21, -12, 21, -16, 12, -16);
+  outline.bezierCurveTo(5, -16, 3, -14, -4, -14);
+  outline.bezierCurveTo(-14, -14, -19, -10, -19, 1);
+  slab(floors[0], outline, -0.94, 0.44, graphite);
+  slab(floors[0], outline, -0.48, 0.42, stone, 0.04);
+  slab(floors[0], outline, -0.06, 0.05, marble, 0);
+  const edge = outline.getSpacedPoints(180).map((v) => new V(v.x, -0.55, -v.y));
+  sweep(floors[0], edge, 0.045, red);
+  for (let i = 0; i < edge.length - 1; i++) {
+    const a = edge[i],
+      b = edge[i + 1];
+    if (a.z < 4) continue;
+    for (const [y, h, m] of [
+      [0.55, 1.1, glass],
+      [1.11, 0.042, titanium],
+      [0.07, 0.07, brass],
+    ])
+      box(
         (a.x + b.x) / 2,
-        (a.y + b.y) / 2,
+        y,
         (a.z + b.z) / 2,
-        0.058,
-        0.087,
-        a.distanceTo(b),
-        oak,
-        roof,
-      );
-      strut.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z);
-    }
-    for (const x of [-15, -5, 5, 15]) {
-      const a = at((x + 17.85) / 34.02, 0.56, 0);
-      drum(x, (a.y - 0.6) / 2, 0.72, 0.078, a.y + 0.61, brass, roof);
-    }
+        a.distanceTo(b) + 0.01,
+        h,
+        0.045,
+        m,
+        floors[0],
+      ).rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
   }
-  canopy();
-  // The outer ribs twist around the pool and carry the projecting sun terrace.
-  for (let j = 0; j < 9; j++) {
-    const t = j / 8;
-    const path = [
-      new V(18.4 - 0.7 * t, 0, -2.2 + 5.4 * t),
-      new V(19.7 - 1.6 * t, 3.4, -1 + 6 * t),
-      new V(18.5 - 1.3 * t, 6.8, -2 + 7.4 * t),
-      new V(16.2 - 4 * t, 9.6, 0.8 + 5.7 * t),
-    ];
-    sweep(stairs, path, 0.125, j % 4 === 0 ? brass : oak);
-    if (j === 8)
-      sweep(
-        stairs,
-        path.map((p) => p.clone().add(new V(0, 0, 0.13))),
-        0.026,
-        warm,
-      );
-  }
-  for (const [parent, x, z] of [
-    [top, 16.65, 4.48],
-    [ops, -3.4, 6.55],
-    [social, 15, 6.33],
-  ]) {
-    slab(parent, contour(x, z, 3.12, 1.04, 0.49), 0, 0.46, marble);
-    slab(parent, contour(x, z, 2.93, 0.92, 0.44), 0.46, 0.04, wall);
-    for (let k = -2; k <= 2; k++)
-      furnish(
-        parent,
-        "fern_02",
-        x + k * 0.54,
-        z,
-        1.38 - 0.27 * Math.abs(k),
-        k * 2,
-        0.33,
-      );
-  }
-  const poolShape = contour(12.5, 1.15, 10.1, 6.9, 2.7);
-  for (let [i, p] of floors.entries()) {
-    if (i === 3) continue;
-    let edge = outline(i),
-      inner = outline(i, 0.13);
-    slab(p, edge, -0.355, 0.246, marble, 0.045);
-    slab(p, inner, -0.445, 0.1, bronze);
-    slab(p, outline(i, 0.19), -0.492, 0.039, soffit);
-    let points = outline(i, 0.065)
-      .getSpacedPoints(155)
-      .slice(0, -1)
-      .map((a) => new V(a.x, -0.415, -a.y));
-    sweep(p, points, 0.029, red, true);
-    if (i > 0) {
-      const rail = points.filter((v) => v.z > 4.1 && v.x > -13);
-      const vertices = [],
-        indices = [];
-      rail.forEach(({ x, z }, k) => {
-        vertices.push(x, 0.045, z, x, 0.94, z);
-        if (k)
-          indices.push(
-            k * 2 - 2,
-            k * 2 - 1,
-            k * 2,
-            k * 2,
-            k * 2 - 1,
-            k * 2 + 1,
-          );
-        if (k % 3 === 0 || k === rail.length - 1)
-          drum(x, 0.47, z, 0.023, 0.94, bronze, p);
-      });
-      const pane = new T.BufferGeometry();
-      pane.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-      pane.setIndex(indices);
-      pane.computeVertexNormals();
-      obj(pane, glass, 0, 0, 0, p);
-      sweep(
-        p,
-        rail.map(({ x, z }) => new V(x, 0.94, z)),
-        0.034,
-        brass,
-      );
-    }
-    let surfaceShape = outline(i, 0.07);
-    slab(p, surfaceShape, -0.08, 0.059, i === 3 ? steel : deck, 0.014);
-    const ceiling = slab(p, outline(i, 0.32), 4.488, 0.065, soffit, 0.006);
-    ceiling.name = "ceiling";
-    mirror(p, outline(i, 0.1), 0.005);
-    for (let x of [-15.68, -5.12, 5.12, 15.68]) {
-      if (!i && x > 15) continue;
-      box(x, 2.24, -1.78, 0.028, 4.47, 6.65, glass, p);
-      for (let z of [-4.96, -3.35, -1.68, 0, 1.54]) {
-        box(x, 2.24, z, 0.078, 4.47, 0.074, steel, p);
-        box(x + 0.043, 2.24, z, 0.013, 4.47, 0.07, brass, p);
-      }
-      box(x, 4.32, -1.76, 0.125, 0.14, 6.62, bronze, p);
-      box(x, 0.097, -1.76, 0.117, 0.18, 6.62, steel, p);
-    }
-    for (let j = 0; j < 3; j++) {
-      let x = (j - 1) * 10.24;
-      if (i === 1 && j === 2) {
-        // A winter garden and a ribbed limestone screen frame the view from Clareza.
-        for (let k = 0; k <= 12; k++) {
-          let X = 5.12 + k * 0.853;
-          box(X, 2.23, -4.86, 0.045, 4.46, 0.094, brass, p);
-          if (k < 12) box(X + 0.425, 2.23, -4.86, 0.844, 4.46, 0.023, glass, p);
-        }
-        for (let side of [-1, 1]) {
-          const centre = x + side * 3.6;
-          soft(p, centre, 0.27, -3.75, 2.45, 0.53, 1.16, 0.16, marble);
-          for (let n = 0; n < 4; n++)
-            furnish(
-              p,
-              "potted_plant_04",
-              centre + side * (n - 1.5) * 0.51,
-              -3.76,
-              1.43 + Math.sin(n * 2) * 0.62,
-              n + side,
-              0.4,
-            );
-        }
-        for (let k = -11; k <= 11; k++)
-          box(x + k * 0.178, 2.23, -4.36, 0.141, 4.44, 0.25, marble, p);
-        soft(p, x, 3.22, -4.11, 3.97, 0.65, 0.153, 0.06, steel);
-        label(p, x, 3.23, -4, "Clareza");
-        for (let s of [-1, 1]) {
-          const light = ring(p, x + 2 * s, 3.69, -1.32, 1.49, aqua, 0.021);
-          light.scale.y = 0.45;
-          for (let d of [-1, 1])
-            drum(x + 2 * s + d * 1.48, 4.068, -1.32, 0.009, 0.75, steel, p);
-        }
-        continue;
-      }
-      if (i === 1 && j === 0) {
-        // Blackened steel, vertical rack bays and an amber light frame for the game lab.
-        box(x, 2.23, -4.87, 10.24, 4.48, 0.2, black, p);
-        for (let side of [-1, 1]) {
-          for (let k = 0; k < 2; k++) {
-            const X = x + side * (3.54 + k * 0.88);
-            soft(p, X, 2.21, -4.24, 0.825, 4.33, 0.83, 0.054, steel);
-            for (let row = 0; row < 18; row++) {
-              const y = 0.29 + 0.224 * row;
-              box(X, y, -3.794, 0.721, 0.189, 0.055, black, p);
-              for (let d = 0; d < 4; d++)
-                box(
-                  X - 0.247 + d * 0.065,
-                  y,
-                  -3.762,
-                  0.032,
-                  0.022,
-                  0.012,
-                  (row + d * k) % 3 ? warm : bronze,
-                  p,
-                );
-              box(X + 0.153, y, -3.755, 0.294, 0.066, 0.019, steel, p);
-            }
-          }
-          sweep(
-            p,
-            [
-              new V(x + 2.92 * side, 0.06, -4),
-              new V(x + 2.92 * side, 2.98, -4),
-              new V(x + 2.11 * side, 3.96, -4),
-              new V(x, 3.98, -4),
-            ],
-            0.021,
-            warm,
-          );
-          for (let k = 0; k < 4; k++) {
-            box(
-              x + 2.22 * side,
-              4.401,
-              -3.9 + k * 1.5,
-              3.74,
-              0.04,
-              0.058,
-              warm,
-              p,
-            ).rotation.y = side * 0.17;
-          }
-        }
-        label(p, x, 3.38, -4.46, "KLEOS");
-        continue;
-      }
-      if (i === 0 && j === 2) {
-        for (let k = 0; k < 7; k++) {
-          box(5.08 + k * 1.71, 2.24, -4.87, 0.061, 4.49, 0.095, steel, p);
-          if (k < 6)
-            box(5.935 + k * 1.71, 2.24, -4.89, 1.69, 4.46, 0.018, glass, p);
-        }
-        for (let k = 0; k < 3; k++)
-          furnish(
-            p,
-            "potted_plant_02",
-            6.1 + k * 0.84,
-            -4.11,
-            1.77 + k * 0.52,
-            k,
-          );
-        box(10.23, 0.09, -4.87, 10.22, 0.175, 0.15, bronze, p);
-        continue;
-      }
-      box(x, 2.21, -4.87, 10.25, 4.51, 0.24, walnut, p);
-      box(x, 2.23, -4.6, 6.38, 4.47, 0.22, wall, p);
-      for (let s of [-1, 1]) {
-        for (let k = 0; k < 8; k++)
-          box(
-            x + s * (2.93 + k * 0.104),
-            2.22,
-            -4.36,
-            0.052,
-            4.45,
-            0.14,
-            k === 0 ? brass : oak,
-            p,
-          );
-        box(x + s * 2.92, 2.25, -4.415, 0.025, 4.47, 0.05, warm, p);
-        if (i === 0 && j === 1) {
-          box(x + s * 4.28, 2.22, -4.48, 1.49, 4.46, 0.21, oak, p);
-          drum(x + 4.07 * s, 0.94, -3.48, 0.024, 1.84, brass, p);
-          drum(x + 4.07 * s, 0.072, -3.48, 0.335, 0.12, steel, p);
-          drum(x + 4.07 * s, 1.81, -3.48, 0.421, 0.46, warm, p);
-          halo(p, x + 4.07 * s, 1.86, -2.99, 2.2, 2.2, 0xffbd83, 0.33);
-        } else if (i !== 2 || j === 1) shelf(p, x + s * 4.27, j + i);
-        else box(x + s * 4.31, 2.2, -4.58, 1.11, 4.39, 0.1, bronze, p);
-      }
-      box(x, 4.31, -4.19, 9.85, 0.055, 0.1, warm, p);
-      box(x, 0.116, -4.25, 10.2, 0.21, 0.18, steel, p);
-      box(x, 0.21, -4.17, 10.16, 0.017, 0.037, brass, p);
-      if (i !== 1 || j !== 1) label(p, x, 3.14, -4.39, rooms[i][j]);
-      if (i === 2 && j !== 1) {
-        for (let k = 0; k < 29; k++) {
-          let u = k * 0.164 - 2.296;
-          box(
-            x + u,
-            1.68,
-            -4.412,
-            0.039,
-            0.344 + 1.36 * Math.pow(Math.sin(u * 1.1), 2),
-            0.035,
-            bronze,
-            p,
-          );
-        }
-      }
-      for (let k = -2; k <= 2; k++) {
-        drum(x + k * 1.92, 4.45, 1.7, 0.115, 0.058, steel, p);
-        drum(x + k * 1.92, 4.413, 1.7, 0.083, 0.021, hot, p);
-      }
-      if (i !== 1 || j !== 1)
-        chandelier(
-          p,
-          x + (i === 0 && j === 0 ? -2.61 : 2.8),
-          -0.73,
-          i === 0 && j === 0 ? 5 : 3,
-        );
-    }
+  // Pavilion walls, deep reveals, fins, and separate roofs that retract in plan.
+  function pavilion(p, w, h, title, side) {
+    box(0, h / 2, -4.57, w, h, 0.48, walnut, p);
+    box(0, h / 2, -4.29, w * 0.66, h - 0.28, 0.12, graphite, p);
+    box(0, h - 0.2, -4.15, w - 0.36, 0.06, 0.15, warm, p);
     for (let s of [-1, 1]) {
-      if (i !== 0 || s === -1)
-        furnish(p, "potted_plant_02", s * 15.56, 1.7, 2.22, i + 0.36);
-      furnish(p, "potted_plant_04", s * 5.14, 1.65, 1.69, 1.3 * i);
+      for (let j = 0; j < 8; j++)
+        box(
+          s * (w * 0.5 - 0.16 - j * 0.19),
+          h / 2,
+          -4.17,
+          0.09,
+          h,
+          0.29,
+          j % 4 ? oak : brass,
+          p,
+        );
+      furnish(p, "potted_plant_04", s * (w / 2 - 0.8), -3.38, 1.7);
+      if (!side || s === side) {
+        box((s * w) / 2, h / 2, -0.86, 0.06, h, 7.4, glass, p);
+        for (let z = -4.5; z <= 3; z += 2.45)
+          box((s * w) / 2, h / 2, z, 0.12, h, 0.12, titanium, p);
+      }
     }
+    if (title) label(p, 0, h - 0.68, -4.12, title);
+    const canopy = wing(roof, p.position.x, p.position.z, p.rotation.y);
+    slab(canopy, contour(0, -0.9, w + 1.5, 9.8, 2.4), h, 0.34, stone);
+    slab(
+      canopy,
+      contour(0, -0.9, w + 1.24, 9.57, 2.33),
+      h - 0.11,
+      0.09,
+      soffit,
+    );
+    slab(canopy, contour(0, -0.9, w + 0.7, 9.1, 2.2), h + 0.35, 0.05, graphite);
+    slab(canopy, contour(0, -0.9, w - 1.3, 7.1, 2), h + 0.41, 0.03, titanium);
   }
+  pavilion(lab, 11, 4.25, "KLEOS", -1);
+  pavilion(studio, 11, 4.05, "CLAREZA", 1);
+  pavilion(top, 11.4, 4.9, "DIRETORIA", 0);
+  const suite = wing(floors[2], 11, -9.7, -0.14);
+  pavilion(suite, 10, 3.7, "", 1);
+  rug(suite, 0, -0.2, 7.6, 5);
+  soft(suite, 0, 0.84, -3.82, 6.2, 1.63, 0.53, 0.15, walnut);
+  soft(suite, 0, 0.28, -1.33, 4.4, 0.49, 4.73, 0.21, graphite);
+  soft(suite, 0, 0.65, -1.33, 4.2, 0.38, 4.56, 0.16, ivory);
+  soft(suite, 0, 0.87, -0.46, 4.24, 0.21, 2.89, 0.1, wall);
+  for (const s of [-1, 1]) {
+    soft(suite, s, 1, -2.81, 1.81, 0.32, 0.94, 0.15, stone);
+    consoleTable(suite, 2.86 * s, -2.8, 0.55, 0.55, 0.66);
+    oval(suite, s * 2.86, 1, -2.8, 0.29, 0.29, 0.29, warm);
+  }
+  mural(suite, 0, -4.13, "#d8cec0", 0);
+  // Garden court and an open kitchen adjoining the dining zone.
+  const garden = wing(floors[2], -12, -11);
+  drum(0, 0.13, 0, 4.2, 0.26, graphite, garden, 0.73);
+  drum(0, 0.28, 0, 4, 0.06, wall, garden, 0.72);
+  for (let k = 0; k < 10; k++)
+    furnish(
+      garden,
+      "fern_02",
+      Math.cos(k * 2.4) * 2.8,
+      Math.sin(k * 2.4) * 1.7,
+      1 + rand(),
+      k,
+      0.3,
+    );
+  for (let i = 0; i < 7; i++)
+    box(-5.2, 0.035, -3 + i * 1.1, 2.1, 0.09, 0.9, stone, garden);
+  const kitchen = wing(floors[0], -15, 4.9, 1.36);
+  soft(kitchen, 0, 0.52, 0, 6, 1.04, 1.35, 0.16, walnut);
+  soft(kitchen, 0, 1.1, 0, 6.3, 0.16, 1.6, 0.08, stone);
+  box(-1.2, 1.2, 0, 1.43, 0.04, 1, graphite, kitchen);
+  bouquet(kitchen, 1.7, 1.2, 0);
+  for (let j = -1; j <= 1; j++)
+    consoleTable(kitchen, j * 1.5, 1.46, 0.42, 0.42, 0.72);
+  // Sweeping loggia wraps the seaward elevation. The high atrium stays open.
+  const arc = (a, y, r = 1) =>
+    new V(17 * r * Math.sin(a) - 1, y, 4 + 10.9 * r * Math.cos(a));
+  function band(a, b, y, h, width, m) {
+    const s = new T.Shape();
+    for (const [start, end, r] of [
+      [a, b, 1],
+      [b, a, 1 - width],
+    ]) {
+      for (let j = 0; j <= 64; j++) {
+        const v = arc(start + ((end - start) * j) / 64, 0, r);
+        if (!j && r === 1) s.moveTo(v.x, -v.z);
+        else s.lineTo(v.x, -v.z);
+      }
+    }
+    slab(roof, s, y, h, m, 0.01);
+  }
+  band(-1.85, 0.48, 4.45, 0.44, 0.43, stone);
+  band(-1.85, 0.48, 4.35, 0.09, 0.43, soffit);
+  band(-1.85, 0.48, 4.91, 0.08, 0.4, titanium);
+  for (let a of [-1.74, -1.25, -0.82, -0.32, 0.32]) {
+    const v = arc(a, 0, 0.91);
+    drum(v.x, 2.21, v.z, 0.15, 4.42, titanium, floors[0]);
+    drum(v.x, 0.29, v.z, 0.19, 0.58, brass, floors[0]);
+  }
+  for (let r of [0.6, 0.96])
+    sweep(
+      roof,
+      Array.from({ length: 40 }, (_, j) =>
+        arc(-1.84 + (2.29 * j) / 39, 4.34, r),
+      ),
+      0.035,
+      warm,
+    );
+  chandelier(roof, -10, 8.8, 9);
+  // The oculus ties the wings together above the command hub.
+  const annulus = new T.Shape();
+  annulus.absarc(0, 0.72, 5.92, 0, 2 * pi, false);
+  const eye = new T.Path();
+  eye.absarc(0, 0.72, 3.84, 0, 2 * pi, true);
+  annulus.holes.push(eye);
+  slab(roof, annulus, 4.52, 0.42, stone);
+  slab(roof, annulus, 4.43, 0.08, walnut);
+  for (const side of [-1, 1]) {
+    drum(side * 4.12, 2.22, -3.42, 0.32, 4.44, graphite, ops);
+    drum(side * 4.12, 1, -3.42, 0.33, 0.04, red, ops);
+  }
+  const poolShape = contour(10.7, 0.4, 10.1, 6.9, 2.7);
   function label(p, x, y, z, text) {
     const map = texture(1024, 128, (c, w, h) => {
       c.font = "500 54px Segoe UI";
@@ -566,157 +388,6 @@ function buildVilla(lib) {
       halo(p, X, h, Z, 0.93, 0.93, 0xffb760, 0.35);
     }
   }
-  function shelf(p, x, n) {
-    box(x, 2.18, -4.43, 1.56, 4.35, 0.54, black, p);
-    for (let i = 0; i < 6; i++) {
-      let y = 0.16 + i * 0.687;
-      box(x, y, -4.11, 1.51, 0.074, 0.57, walnut, p);
-      box(x, y + 0.046, -3.88, 1.5, 0.015, 0.012, warm, p);
-      if ((i + n) % 3 === 1) {
-        let r = 0.165 + 0.07 * rand();
-        oval(p, x - 0.2, y + 0.27, -3.99, r, 0.228, r, brass);
-        drum(x - 0.2, y + 0.448, -3.99, 0.107, 0.151, bronze, p);
-        for (let k = 0; k < 3; k++)
-          box(
-            x + 0.365,
-            y + 0.09 + k * 0.071,
-            -3.99,
-            0.442,
-            0.065,
-            0.293,
-            [ivory, black, oak][k],
-            p,
-          );
-      } else {
-        for (let k = 0; k < 9; k++) {
-          let h = 0.24 + rand() * 0.32,
-            u = x - 0.59 + k * 0.119;
-          box(
-            u,
-            y + 0.041 + h / 2,
-            -3.99,
-            0.101,
-            h,
-            0.286,
-            [ivory, bronze, oak, steel, walnut][Math.floor(rand() * 5)],
-            p,
-          );
-          box(u, y + 0.113, -3.841, 0.082, 0.011, 0.014, brass, p);
-        }
-      }
-    }
-  }
-  // Curved limestone fascia, continuous from the plinth to the canopy.
-  function ribbon(path, width, depth, m) {
-    const pts = new T.CatmullRomCurve3(path).getPoints(128);
-    const a = [],
-      idx = [],
-      uv = [];
-    for (let i = 0; i < pts.length; i++) {
-      let d = pts[Math.min(i + 1, 128)]
-        .clone()
-        .sub(pts[Math.max(0, i - 1)])
-        .normalize();
-      for (let [u, v] of [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ]) {
-        a.push(
-          pts[i].x + (d.y * width * u) / 2,
-          pts[i].y - (d.x * width * u) / 2,
-          pts[i].z + (v * depth) / 2,
-        );
-        uv.push(i / 21, (u + v) * 0.16);
-      }
-      for (let n = 0; n < 4 && i < 128; n++) {
-        let x = i * 4 + n,
-          y = i * 4 + ((n + 1) % 4);
-        idx.push(x, y, x + 4, y, y + 4, x + 4);
-      }
-    }
-    const geom = new T.BufferGeometry();
-    geom.setAttribute("position", new T.Float32BufferAttribute(a, 3));
-    geom.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-    geom.setIndex(idx);
-    geom.computeVertexNormals();
-    let copy = m.clone();
-    copy.side = T.DoubleSide;
-    return obj(geom, copy, 0, 0, 0, stairs);
-  }
-  const outlinePath = [
-    [-13.2, -0.26, 5.87],
-    [-16.86, 0.18, 5.17],
-    [-18, 1.6, 4.18],
-    [-17.3, 3.18, 4.27],
-    [-14.92, 5.31, 4.82],
-    [-14.44, 6.97, 4.88],
-    [-15.28, 8.67, 4.69],
-    [-17.58, 10.79, 4.41],
-    [-17.95, 12.5, 4.21],
-    [-16.54, 14.15, 5.05],
-    [-13.3, 14.75, 5.87],
-  ].map((a) => new V(...a));
-  ribbon(outlinePath, 0.445, 0.69, marble);
-  const accent = outlinePath.map((v) => v.clone().add(new V(0.15, 0, 0.36)));
-  sweep(stairs, accent, 0.042, red);
-  function stairPoint(f, t) {
-    return new V(
-      -13.66 + (f ? 1 : -1) * 2.1 * Math.cos(t * pi),
-      5 * (f + t),
-      5.57 + 2.6 * Math.sin(t * pi),
-    );
-  }
-  for (let i = 0; i < 3; i++)
-    soft(
-      stairs,
-      i === 1 ? -11.56 : -15.76,
-      i * 5 - 0.147,
-      5.17,
-      1.93,
-      0.29,
-      1.58,
-      0.11,
-      walnut,
-    );
-  for (let f = 0; f < 2; f++) {
-    const rail = [[], []];
-    for (let j = 0; j <= 26; j++) {
-      let t = j / 26,
-        v = stairPoint(f, t);
-      const a = Math.atan2(
-        (f ? -1 : 1) * 2.1 * Math.sin(t * pi),
-        2.6 * Math.cos(t * pi),
-      );
-      if (j < 26) {
-        const pt = stairPoint(f, t + 0.5 / 26),
-          step = group(stairs, pt.x, pt.y, pt.z);
-        step.rotation.y = a;
-        box(0, -0.153, 0, 1.71, 0.271, 0.49, walnut, step);
-        box(0, -0.032, 0, 1.74, 0.062, 0.496, marble, step);
-        box(0, -0.061, -0.249, 1.72, 0.026, 0.018, warm, step);
-      }
-      for (let i = 0; i < 2; i++) {
-        let d = (i ? 1 : -1) * 0.822,
-          X = v.x + d * Math.cos(a),
-          Z = v.z - d * Math.sin(a);
-        if (j % 2 === 0) drum(X, v.y + 0.44, Z, 0.015, 0.91, brass, stairs);
-        rail[i].push(new V(X, v.y + 0.91, Z));
-      }
-    }
-    for (let side of rail) {
-      sweep(stairs, side, 0.042, brass);
-      sweep(
-        stairs,
-        side.map((v) => v.clone().add(new V(0, -0.827, 0))),
-        0.084,
-        bronze,
-      );
-    }
-  }
-
-  // Split the residential lounge and the project floors by furniture, lighting and working instruments.
   function rug(p, x, z, w, d) {
     const carpet = surface("leather", 0xddc4a8, 0.9, 3, 3, 0.75);
     drum(x, 0.017, z, w / 2, 0.027, carpet, p, d / w);
@@ -838,12 +509,16 @@ function buildVilla(lib) {
       p,
     );
   }
-  mural(social, 0, -4.21, "#ffcf84", 0);
-  mural(social, -10.24, -4.21, "#e6c49f", 1);
-  mural(top, 0, -4.21, "#ff5340", 1);
   // Turquoise infinity edge and independent moving reflections.
-  slab(social, contour(12.5, 1.15, 10.42, 7.21, 2.78), 0.02, 0.12, marble);
-  slab(social, contour(12.5, 1.15, 10.2, 7.01, 2.72), 0.14, 0.041, aqua, 0.007);
+  slab(social, contour(10.7, 0.4, 10.42, 7.21, 2.78), 0.02, 0.12, marble);
+  slab(
+    social,
+    contour(10.7, 0.4, 10.2, 7.01, 2.72),
+    0.14,
+    0.041,
+    titanium,
+    0.007,
+  );
   mirror(social, poolShape, 0.203, true);
   for (let i = 0; i < 3; i++) {
     let x = 9.12 + i * 2.37;
@@ -870,7 +545,7 @@ function buildVilla(lib) {
     soft(base, 0, 0, 0, w + 0.096, h + 0.098, 0.077, 0.034, steel);
     const key = theme + ":" + id;
     if (!screens.has(key)) {
-      const color = ["#ffac58", "#ff303e", "#55e0cb"][theme];
+      const color = ["#ffac58", "#e21b38", "#d8cec0"][theme];
       const map = texture(1024, 512, (c, W, H) => {
         c.fillStyle = ["#1f130d", "#23060c", "#041518"][theme];
         c.fillRect(0, 0, W, H);
@@ -994,8 +669,8 @@ function buildVilla(lib) {
     return base;
   }
   for (let [p, x, j] of [
-    [ops, -10, 0],
-    [ops, 10, 2],
+    [lab, 0, 0],
+    [studio, 0, 2],
     [top, 0, 1],
   ]) {
     shadow(p, x, -1.81, 11, 4);
@@ -1059,17 +734,17 @@ function buildVilla(lib) {
         -1.536,
         2.05,
         1.2,
-        [0xff9236, 0xff143a, 0x23edff][j],
+        [0xff9236, 0xff143a, 0x92694b][j],
         0.18,
       );
     }
-    if (p === ops && j === 0)
+    if (p === lab && j === 0)
       for (let s of [-1, 1])
         display(p, x + 1.46 * s, 2.28, -4.238, 2.5, 1.18, j, s + 6);
     if (j === 2) display(p, x + 0.24, 2.37, -4.02, 3.64, 1.011, 2, 6);
   }
   for (let s of [-1, 1]) {
-    furnish(top, "modern_arm_chair_01", s * 3.86, 0.95, 1.16, -s * 1.25);
+    furnish(top, "modern_arm_chair_01", s * 4.34, 0.51, 1.16, -s * 1.25);
     furnish(top, "potted_plant_04", s * 4.4, -3.48, 1.52);
   }
   // Navigation globe. Coastlines come from Natural Earth's 1:110m land polygons.
@@ -1113,8 +788,8 @@ function buildVilla(lib) {
   }
   ring(globe, 0, 0, 0, 1.67, red, 0.009).rotation.y = 0.18;
   ring(globe, 0, 0, 0, 1.925, red, 0.007).rotation.y = -0.15;
-  ring(ops, 0, 4.443, -0.72, 3.84, red, 0.041);
-  ring(ops, 0, 4.449, -0.72, 2.66, red, 0.03);
+  ring(roof, 0, 4.443, -0.72, 3.84, red, 0.041);
+  ring(roof, 0, 4.449, -0.72, 3.96, red, 0.03);
   ring(ops, 0, 0.025, -0.73, 3.925, red, 0.023).scale.y = 0.78;
   consoleTable(ops, 0, -0.73, 3.361, 2.01, 0.824);
   ring(ops, 0, 0.88, -0.73, 1.571, red);
@@ -1142,8 +817,89 @@ function buildVilla(lib) {
   core.position.set(0, 2.3, -0.39);
   ops.add(core);
   halo(ops, 0, 2.39, -1.01, 7, 6, 0xff1527, 0.37);
-  // The cliff tapers towards the water under the cantilever.
-  const crag = new T.IcosahedronGeometry(1, compactGPU ? 1 : 5),
+  // One continuous headland. Shared profile for the plateau, strata and foot of the cliff.
+  const shore = (x) =>
+    -22 +
+    33 * Math.exp(-((x / 25) ** 2)) +
+    3 * Math.sin(x * 0.097 + 0.34) +
+    2 * Math.sin(x * 0.32);
+  const ground = surface("cliff", 0x57553e, 0.96, 3, 4);
+  function strip(rows, material) {
+    const pos = [],
+      uv = [],
+      idx = [];
+    for (let i = 0; i <= 240; i++) {
+      const x = i - 120;
+      for (let j = 0; j < rows.length; j++) {
+        const [y, z] = rows[j](x);
+        pos.push(x, y, z);
+        uv.push(x / 9, (y + z * 0.35) / 8);
+        let n = i * rows.length + j;
+        if (i && j)
+          idx.push(
+            n - rows.length - 1,
+            n - rows.length,
+            n,
+            n - rows.length - 1,
+            n,
+            n - 1,
+          );
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    obj(g, material, 0, 0, 0, island);
+  }
+  const lip = (x) => [-1, shore(x)];
+  strip(
+    [
+      (x) => [10 + 5 * Math.sin(x * 0.127) + 2 * Math.sin(x * 0.41), -130],
+      (x) => [
+        -1 + Math.max(0, Math.abs(x) - 26) * 0.05 * (1.3 + Math.sin(0.34 * x)),
+        -43,
+      ],
+      lip,
+    ],
+    ground,
+  );
+  strip(
+    [
+      lip,
+      ...[2, 5, 8, 12, 16].map((h) => (x) => [
+        -h,
+        shore(x) + 0.19 * h + 1.6 * rand(),
+      ]),
+    ],
+    basalt,
+  );
+  box(0, -0.54, -39, 5, 0.89, 53, graphite, island);
+  for (let s of [-1, 1])
+    box(s * 2.42, -0.08, -39, 0.12, 0.06, 53, stone, island);
+  const sea = new T.ShaderMaterial({
+    uniforms: { clock, night },
+    vertexShader: `
+    varying vec2 p;
+    void main(){vec4 v=modelMatrix*vec4(position,1.);p=v.xz;gl_Position=projectionMatrix*viewMatrix*v;}`,
+    fragmentShader: `varying vec2 p;uniform float clock,night;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(41.7,289.1)))*41343.71);}
+    float noise(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);}
+    void main(){
+      float x=p.x;
+      float d=p.y+22.-33.*exp(-x*x/625.)-3.*sin(x*.097+.34)-2.*sin(x*.32)-3.;
+      float n=noise(p*vec2(.5,1.4)+clock*.31)+.45*noise(p*vec2(1.8,4.)-clock*.41);
+      float f=sin(d*2.6+clock*1.75+n*4.);
+      vec3 c=mix(vec3(.019,.063,.095),vec3(.058,.29,.29),exp(-abs(d)*.067))*(.46+n*.75);
+      c+=vec3(.61,.71,.66)*smoothstep(.84,1.22,n+f*.37)*exp(-abs(d)*.19);
+      c+=vec3(.7,.45,.28)*smoothstep(1.12,1.41,n)*.55;
+      c=mix(c,vec3(.68,.42,.33),smoothstep(33.,115.,length(p)));gl_FragColor=vec4(c*mix(vec3(1.),vec3(.16,.24,.39),night),1.);
+    }`,
+  });
+  obj(new T.PlaneGeometry(350, 350), sea, 0, -12, 0, island).rotation.x =
+    -pi / 2;
+  const crag = new T.IcosahedronGeometry(1, compactGPU ? 0 : 2),
     attr = crag.attributes.position;
   for (let n = 0; n < attr.count; n++) {
     const v = new V().fromBufferAttribute(attr, n);
@@ -1155,58 +911,39 @@ function buildVilla(lib) {
     attr.setXYZ(n, v.x, v.y, v.z);
   }
   crag.computeVertexNormals();
-  for (let i = 0; i < (compactGPU ? 34 : 84); i++) {
-    const x = rand() * 28 - 17;
-    const m = obj(
-      crag,
-      basalt,
-      x,
-      -6.17 - rand() * 4,
-      rand() * 6.4 - 3.38,
-      island,
-    );
-    m.scale.set(1.64 + rand() * 3, 4.75 + rand() * 1.04, 2.08 + rand() * 2.11);
-    m.rotation.y = i;
+  for (let i = 0; i < 130; i++) {
+    const x = (i - 65) * 0.86;
+    const rock = obj(crag, basalt, x, -8.3, shore(x) + 1.6 + rand(), island);
+    rock.scale.set(1 + rand() * 2, 4 + rand() * 2.5, 1 + rand() * 2.1);
+    rock.rotation.y = i;
+    const foot = obj(crag, basalt, x, -12.8, shore(x) + 3 + rand() * 6, island);
+    foot.scale.set(1 + rand(), 0.9 + rand() * 2, 1 + rand() * 2);
   }
-  for (let i = 0; i < (compactGPU ? 5 : 12); i++) {
-    const x = -16 + rand() * 26;
-    const b = furnish(
-      island,
-      "fern_02",
-      x,
-      4.19,
-      0.71 + rand() * 0.6,
-      i,
-      -1.55 - rand() * 2.81,
-    );
-    b.rotation.x = 0.43;
-  }
-  // Clusters on three ledges give the side glazing real parallax.
-  for (let j = 0; j < 3; j++) {
-    const X = -23.5 - j * 3.2,
-      Z = -4 - j * 4,
-      Y = 6 + j * 2.1;
-    const rock = obj(crag, basalt, X, Y - 9, Z, island);
-    rock.scale.set(3.54, 10, 5.6);
-    for (let i = 0; i < (compactGPU ? 2 : 7); i++) {
-      const plants = furnish(
-        island,
-        "fern_02",
-        X + rand() * 3 - 1.2,
-        Z + rand() * 5 - 2.5,
-        1.85 + rand(),
-        i,
-        Y - 0.81 + rand(),
-      );
-      plants.rotation.z = rand() * 0.5 - 0.25;
+  const foliage = mat(0x374634, 0.9),
+    sage = mat(0x627055, 0.9);
+  for (let i = 0; i < 450; i++) {
+    const x = rand() * 105 - 52,
+      z = shore(x) - rand() * 45;
+    if (z < -45 || Math.abs(x) < 3 || (Math.abs(x) < 22 && z > -19 && z < 19))
+      continue;
+    const h = 1 + rand() * 3;
+    const m = obj(crag, i % 3 ? foliage : sage, x, -1, z, island);
+    m.scale.set(h, h * 0.7, h * 0.8);
+    if (i % 7 === 0) {
+      drum(x, 1, z, 0.21, 4, walnut, island);
+      for (let j = 0; j < 3; j++)
+        obj(crag, foliage, x, 2 + j, z, island).scale.set(
+          2 - j * 0.5,
+          1.85,
+          1.9 - j * 0.5,
+        );
     }
-    furnish(island, "potted_plant_02", X, Z, 5.32, 1 + j, Y - 1.09);
   }
   return {
     rooms,
+    centers,
     floors,
-    stairs,
-    stairPoint,
+    roof,
     globe,
     island,
     mat,
@@ -1217,5 +954,8 @@ function buildVilla(lib) {
     black,
     neon,
     sweep,
+    lab,
+    studio,
+    top,
   };
 }

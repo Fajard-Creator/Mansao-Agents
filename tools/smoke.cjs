@@ -2,7 +2,8 @@ const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
-    channel: "chrome",
+    executablePath: process.env.CHROME,
+    channel: process.env.CHROME ? undefined : "chrome",
     headless: true,
     args: ["--enable-webgl", "--force_high_performance_gpu"],
   });
@@ -125,7 +126,8 @@ const assert = require("node:assert/strict");
             crew.some(
               (v) =>
                 v.path.length ||
-                v.root.position.y !== { go: 5, executive: 10, idle: 0 }[goal],
+                v.dest !== (demo?.[v.a.id] || "idle") ||
+                v.root.position.y !== 0,
             )
           )
             throw Error("Falha de rota " + goal);
@@ -159,7 +161,7 @@ const assert = require("node:assert/strict");
     assert(await p.locator("#panel").isVisible());
     await p.locator("#close").click();
     await p.locator("#rooms").selectOption("2:0");
-    assert((await p.locator("#sceneLabel").innerText()).includes("disponível"));
+    assert((await p.locator("#sceneLabel").innerText()).includes("Jardim"));
     assert.deepEqual(errors, []);
     await p.goto(
       require("node:url").pathToFileURL(

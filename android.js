@@ -81,7 +81,7 @@ function buildCrew(lib, design) {
       p.add(new T.Mesh(VillaKit.mergeGeometries(geos), material));
     }
   }
-  return AGENTS.map((a, i) => {
+  function robot(a, i) {
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
@@ -92,7 +92,7 @@ function buildCrew(lib, design) {
       [0.48, 0.68, 0.64, 0.32][i],
     );
     const trim = [steel, alloy, black, steel][i],
-      accent = neon([0x27dfff, 0xc882ff, 0xff7114, 0x55ff9a][i], 3.9);
+      accent = neon([0xe21b38, 0xc882ff, 0xff7114, 0x55ff9a][i], 3.9);
     const width = [1, 0.91, 1.08, 0.94][i];
     spine.scale.x = width;
     shadow(root, 0, 0, 1.17, 0.794);
@@ -395,10 +395,123 @@ function buildCrew(lib, design) {
       return { s, hip, knee, foot, arm, elbow, hand };
     });
     weld(body);
+    return { root, head };
+  }
+  const commander = robot({ name: "ULTRON" }, 0);
+  commander.root.position.set(0, 0, 2.02);
+  commander.root.scale.setScalar(1.23);
+  design.commander = commander;
+  return AGENTS.map((a, i) => {
+    const root = group(),
+      body = group(root, 0, 0.986, 0),
+      spine = group(body, 0, 0.095, 0),
+      head = group(spine, 0, 0.581, 0);
+    const skin = mat([0xc17a51, 0xe2ac85, 0x814933, 0xb96b42][i], 0.78),
+      hair = mat([0x271b19, 0x46241c, 0x181419, 0x271b17][i], 0.9),
+      shirt = mat([0xd8cec0, 0x84334a, 0x92694b, 0x566270][i], 0.74),
+      pants = mat([0x29292c, 0x353344, 0x333844, 0x29292c][i], 0.78),
+      sole = mat(0xd8cec0),
+      badge = neon(0xe21b38, 1.8);
+    shadow(root, 0, 0, 1.2, 0.86);
+    plate(body, pants, [
+      [-0.097, 0.137, 0.094],
+      [0, 0.188, 0.128],
+      [0.1, 0.156, 0.111],
+    ]);
+    plate(
+      spine,
+      shirt,
+      [
+        [-0.054, 0.183, 0.134],
+        [0.11, 0.165, 0.118],
+        [0.32, 0.213, 0.138],
+        [0.407, 0.214, 0.109],
+        [0.463, 0.094, 0.083],
+      ],
+      0.95,
+    );
+    drum(0, 0.495, 0, 0.076, 0.18, skin, spine);
+    drum(0, 0.457, 0, 0.096, 0.043, shirt, spine);
+    soft(spine, -0.105, 0.315, 0.127, 0.086, 0.044, 0.012, 0.004, pants);
+    soft(spine, -0.105, 0.316, 0.136, 0.063, 0.01, 0.004, 0.001, badge);
+    plate(
+      head,
+      skin,
+      [
+        [-0.076, 0.052, 0.061, 0.044],
+        [-0.035, 0.092, 0.103, 0.02],
+        [0.042, 0.121, 0.115, 0.012],
+        [0.12, 0.123, 0.116, 0.003],
+        [0.19, 0.084, 0.089],
+      ],
+      0.9,
+    );
+    oval(head, 0, 0.145, -0.021, 0.14, 0.107, 0.14, hair);
+    oval(head, 0, 0.078, -0.075, 0.129, 0.142, 0.084, hair);
+    oval(head, -0.039, 0.166, 0.068, 0.116, 0.057, 0.068, hair).rotation.z =
+      0.29;
+    if (i === 1) oval(head, 0, 0.182, -0.144, 0.093, 0.094, 0.09, hair);
+    if (i === 3) oval(head, 0, 0.008, -0.132, 0.118, 0.22, 0.064, hair);
+    if (i === 2) oval(head, 0, -0.042, 0.03, 0.098, 0.061, 0.093, hair);
+    oval(head, 0, 0.031, 0.128, 0.018, 0.034, 0.024, skin);
+    oval(head, 0, -0.012, 0.126, 0.036, 0.005, 0.006, mat(0x693127));
+    const limbs = [-1, 1].map((s) => {
+      oval(head, s * 0.12, 0.042, 0, 0.018, 0.034, 0.023, skin);
+      oval(head, s * 0.05, 0.059, 0.123, 0.013, 0.014, 0.009, rubber);
+      oval(head, s * 0.052, 0.092, 0.12, 0.031, 0.006, 0.007, hair).rotation.z =
+        -s * 0.1;
+      if (i === 3)
+        oval(head, s * 0.119, 0.007, 0.011, 0.01, 0.014, 0.011, brass);
+      const hip = group(body, 0.098 * s, -0.003, 0),
+        knee = group(hip, 0, -0.449, 0),
+        foot = group(knee, 0, -0.449, 0),
+        arm = group(spine, 0.229 * s, 0.396, 0),
+        elbow = group(arm, 0, -0.312, 0),
+        hand = group(elbow, 0, -0.279, 0);
+      plate(
+        hip,
+        pants,
+        [
+          [-0.48, 0.072, 0.082],
+          [-0.27, 0.088, 0.095],
+          [-0.061, 0.092, 0.117],
+          [0.04, 0.088, 0.099],
+        ],
+        0.94,
+      );
+      plate(
+        knee,
+        pants,
+        [
+          [-0.423, 0.058, 0.062],
+          [-0.19, 0.075, 0.084],
+          [0.03, 0.072, 0.084],
+        ],
+        0.94,
+      );
+      oval(foot, 0, -0.026, 0.041, 0.077, 0.066, 0.142, rubber);
+      oval(foot, 0, -0.069, 0.046, 0.078, 0.022, 0.148, sole);
+      oval(arm, 0, -0.109, 0, 0.075, 0.189, 0.085, shirt);
+      drum(0, -0.25, 0, 0.061, 0.149, shirt, arm);
+      plate(
+        elbow,
+        skin,
+        [
+          [-0.285, 0.033, 0.036],
+          [-0.104, 0.052, 0.056],
+          [0.015, 0.057, 0.061],
+        ],
+        1,
+      );
+      oval(hand, 0, -0.061, 0.008, 0.041, 0.083, 0.052, skin);
+      oval(hand, -s * 0.033, -0.052, 0.046, 0.019, 0.047, 0.018, skin);
+      return { s, hip, knee, foot, arm, elbow, hand };
+    });
+    weld(body);
     const idle = new V(
       [-3.56, -1.44, 1.32, 3.38][i],
       0,
-      [1.28, 1.69, 1.52, 1.29][i],
+      [11.6, 11.8, 11.8, 11.6][i],
     );
     root.position.copy(idle);
     return {
@@ -503,7 +616,7 @@ function gait(v, t, dt, step, dest) {
   }
 }
 
-// Render portraits with the same materials and visor geometry as the live rig.
+// Render portraits with the same materials and facial geometry as the live rig.
 function portraits(T, renderer, world, crew) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(31, 1, 0.02, 3);

@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
     <title>ULTRON | Mansão de agentes</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div id="loading" role="status">ULTRON &nbsp; / &nbsp; Preparando a mansão…</div>
-    <canvas id="world" aria-label="Mansão em três andares à beira-mar"></canvas>
+    <canvas id="world" aria-label="Mansão na falésia"></canvas>
     <header>
       <div class="logo">
         <svg
@@ -16,7 +17,7 @@
           height="40"
           viewBox="0 0 40 40"
           fill="none"
-          stroke="#ff474b"
+          stroke="#E21B38"
           stroke-width="4"
         >
           <path d="M4 4V22Q4 30 20 37Q36 30 36 22V4M12 1V21L20 27L28 21V1" />
@@ -61,13 +62,13 @@
     </section>
     <div id="detail" class="details"></div>
     <footer>
-      <div id="sceneLabel">Arraste para girar · Role para aproximar</div>
+      <div id="sceneLabel">Arraste para girar · Shift + arraste para mover</div>
       <nav>
         <button id="home" class="active">⌂ &nbsp; Mansão</button
-        ><button data-floor="0">01 &nbsp; Social</button
-        ><button data-floor="1">02 &nbsp; Operações</button
-        ><button data-floor="2">03 &nbsp; Privativo</button
-        ><select id="rooms" aria-label="Visitar sala">
+        ><button id="plan">Planta</button>
+        <button id="side">Lateral</button>
+        <button id="commandView">Comando</button>
+        <select id="rooms" aria-label="Visitar sala">
           <option value="">Visitar sala</option>
         </select>
       </nav>

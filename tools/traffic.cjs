@@ -6,20 +6,23 @@ const src = (name) =>
     require("node:path").resolve(__dirname, "..", name + ".js"),
     "utf8",
   );
-const interior = src("interiors"),
-  villa = src("villa");
-const stair = interior.slice(
-  interior.indexOf("function stairPoint"),
-  interior.indexOf("}", interior.indexOf("function stairPoint")) + 1,
-);
+const villa = src("villa");
+const wing = (x, z, yaw) => {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = yaw;
+  return g;
+};
 const setup = new Function(
   "T",
   "crew",
   "agentStatus",
   "projectBy",
   "gait",
+  "lab",
+  "studio",
+  "top",
   "const V=T.Vector3,pi=Math.PI;" +
-    stair +
     villa.slice(
       villa.indexOf("function route("),
       villa.indexOf("let demoStart"),
@@ -28,7 +31,7 @@ const setup = new Function(
 );
 function run(fps, stagger) {
   const crew = [-3.56, -1.44, 1.32, 3.38].map((x, i) => {
-    let idle = new T.Vector3(x, 0, [1.28, 1.69, 1.52, 1.29][i]);
+    let idle = new T.Vector3(x, 0, [11.6, 11.8, 11.8, 11.6][i]);
     return {
       i,
       a: i,
@@ -44,8 +47,11 @@ function run(fps, stagger) {
     T,
     crew,
     (i) => ({ state: "demo", project: goals[i] }),
-    (x) => x,
+    (x) => x && { room: x === "kleos" ? "lab" : "studio" },
     () => {},
+    wing(-12, -2, 0.32),
+    wing(12, 0, -0.24),
+    wing(0, -10, 0),
   );
   function tick(seconds) {
     for (let n = 0; n < seconds * fps; n++) {

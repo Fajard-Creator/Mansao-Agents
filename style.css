@@ -41,7 +41,7 @@ select:focus-visible {
   outline: 2px solid var(--accent);
 }
 body {
-  --accent: #ff5559;
+  --accent: #e21b38;
   overflow: hidden;
   background: #100f16;
   color: #fff;
@@ -97,7 +97,7 @@ nav,
 #team,
 .details,
 dialog {
-  background: #101116db;
+  background: #29292ce8;
   border: 1px solid #ffffff27;
   backdrop-filter: blur(20px);
   border-radius: 14px;
@@ -116,7 +116,7 @@ button:hover,
 .agent-row:hover,
 nav button:hover,
 .zoom button:hover {
-  background: #49343a;
+  background: #5c3829;
 }
 header > *,
 footer > * {
@@ -156,7 +156,7 @@ small,
 }
 .send,
 .send:hover {
-  background: #da343b;
+  background: #e21b38;
   color: white;
   border-color: #ff7b7b77;
 }
@@ -220,7 +220,7 @@ nav select,
   background: none;
   backdrop-filter: none;
   border: 1px solid transparent;
-  color: #dedadb;
+  color: #d8cec0;
 }
 nav select {
   width: 122px;
@@ -231,8 +231,8 @@ option {
 }
 .active,
 nav button.active {
-  background: #75273088;
-  border-color: #ff626880;
+  background: #922538aa;
+  border-color: #e21b38bb;
   color: #fff;
 }
 #sceneLabel {
@@ -619,7 +619,7 @@ nav,
   position: absolute;
   bottom: 0;
   width: 100%;
-  background: #ff393f;
+  background: #e21b38;
   transform-origin: left;
 }
 @media (max-width: 510px) {
