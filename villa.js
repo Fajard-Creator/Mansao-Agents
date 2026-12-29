@@ -277,6 +277,25 @@ async function mansion(T) {
     $("open").disabled = !!demo;
     render();
   };
+  window.replayFinance = () => {
+    if(demo)return;
+    $("demo").click();
+    if(!demo)return;
+    demo.finance=true;
+    demo.jarvis="clareza";
+    AGENTS.splice(3);
+    cast();
+    financialCrew.forEach(([key,name,role],n)=>{
+      const member={...GPT_CREW[n],key,name,role};
+      demo[member.id]="clareza";
+      AGENTS.push(member);
+    });
+    cast();
+    $("demo").textContent="■ Sair da reprodução · Clareza";
+    render();
+    showAgent(AGENTS[3]);
+  };
+  if(location.hash==="#clareza")setTimeout(()=>window.replayFinance(),1500);
   const target = new V(),
     pan = new V();
   let angle = 0.57,
@@ -733,7 +752,7 @@ async function mansion(T) {
       else {
         // Nine agents are created, move to a meeting and then enjoy the house.
         const stage = elapsed > 64 ? 3 : elapsed > 30 ? 2 : elapsed > 7 ? 1 : 0;
-        if (stage !== demo.stage) {
+        if (!demo.finance && stage !== demo.stage) {
           demo.stage = stage;
           const roles = Object.keys(ROLES);
           if (stage === 1) setTeam(roles.slice(0, 9).map((role, slot) => ({ slot, role })));

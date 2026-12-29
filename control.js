@@ -139,7 +139,7 @@ const agentStatus = (a) =>
     ? {
         state: "demo",
         project: demo[a.id],
-        task: demo[a.id] ? "Roteiro de apresentação · sem execução" : "",
+        task: demo.finance && demo[a.id] ? "Reprodução · "+(a===JARVIS?"Integração e testes":a.role) : demo[a.id] ? "Roteiro de apresentação · sem execução" : "",
       }
     : observedStatus(a);
 const statusText = (s) =>
@@ -248,6 +248,12 @@ function render() {
       );
     if (open) card.append(el("p", open.kind + " · " + open.message));
     if (!commit && !open) card.append(desc);
+    if(p.id==="clareza"){
+      const replay=el("button","Rever equipe no estúdio");
+      replay.disabled=!!demo;
+      replay.onclick=()=>{$("panel").close();window.replayFinance?.()};
+      card.append(replay);
+    }
     card.append(a);
     if (p.failed)
       card.append(
@@ -316,7 +322,13 @@ function renderTasks() {
         );
       a.target = "_blank";
       a.rel = "noopener";
-      card.append(a);
+      if(p.id==="clareza"){
+      const replay=el("button","Rever equipe no estúdio");
+      replay.disabled=!!demo;
+      replay.onclick=()=>{$("panel").close();window.replayFinance?.()};
+      card.append(replay);
+    }
+    card.append(a);
     }
     t.append(card);
   });
