@@ -1,0 +1,10 @@
+Creditos
+
+Modelos e texturas CC0: Poly Haven (polyhaven.com) e pecas proprias.
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) - alterados: escala, simplificacao, texturas WebP, meshopt.
+- Amazon Berkeley Objects (ABO), (c) Amazon.com: abajur_latao_marmore, almofada_azul, banco_supino, banqueta_couro, braco_monitor, cadeira_diretoria_cinza, cadeira_escritorio_couro, cadeira_executiva_tela, cadeira_jantar_madeira, cama_estofada_grafite, cama_nogueira, cama_plataforma_baixa, colchonete_rolo, comoda_carvalho, escrivaninha_nogueira, frigideiras, halter_hexagonal, halteres_anilha, luminaria_arco, luminaria_piso_braco, mesa_jantar_hairpin, panela_inox, pendente_concreto, pendente_globos, poltrona_couro_capitone, poltrona_couro_metal, poltrona_lotus, relogio_parede, sofa_chaise_cinza, sofa_couro_caramelo, tigela_ceramica. https://amazon-berkeley-objects.s3.amazonaws.com/index.html
+- carro_esportivo: Eric Chadwick / Darmstadt Graphics Group. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+- geladeira_vitrine: Eric Chadwick / DGG, a partir de Sean Thomas. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CommercialRefrigerator
+- iate: angelo raffaele catalano. https://sketchfab.com/3d-models/motoryacht-35-0bdd7a0de7254426890bb5745bb7da6d
+- lancha_esportiva: angelo raffaele catalano (ZEFIRO). https://sketchfab.com/3d-models/zefiro-5c29921a556346f09684eadfbc51a91d

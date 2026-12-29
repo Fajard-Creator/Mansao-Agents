@@ -1,0 +1,37 @@
+{
+ "entries": [
+  {
+   "id": "dados-2026-12-29-0",
+   "role": "dados",
+   "project": "mansao",
+   "title": "IAs e apps gratuitos avaliados",
+   "result": "Achou pessoas realistas da Microsoft com licença livre (MIT) e provou que o Blender roda no servidor. Descartou IAs que proíbem publicar de graça.",
+   "start": "2026-12-29T09:10:00Z",
+   "end": "2026-12-29T09:13:40Z",
+   "score": 9,
+   "verdict": "aprovado"
+  },
+  {
+   "id": "codigo-2026-12-29-1",
+   "role": "codigo",
+   "project": "mansao",
+   "title": "Pacote de código aberto montado",
+   "result": "Reuniu luz, reflexo, água, câmera e desvio de pessoas num arquivo só. Passou nos testes simples; falta ligar na casa.",
+   "start": "2026-12-29T09:10:00Z",
+   "end": "2026-12-29T09:21:30Z",
+   "score": 9,
+   "verdict": "aprovado"
+  },
+  {
+   "id": "pesquisa-2026-12-29-2",
+   "role": "pesquisa",
+   "project": "mansao",
+   "title": "Catálogo com 103 móveis e objetos",
+   "result": "Sofás, camas, carro, iate, notebook grafite, 18 materiais e dois céus, com medidas reais e licença conferida. Esteira e palmeiras precisam melhorar.",
+   "start": "2026-12-29T09:10:00Z",
+   "end": "2026-12-29T09:23:20Z",
+   "score": 8,
+   "verdict": "aprovado com ajustes"
+  }
+ ]
+}

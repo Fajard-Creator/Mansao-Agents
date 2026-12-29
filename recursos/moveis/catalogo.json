@@ -1,0 +1,1890 @@
+{
+ "convencoes": "metros; origem no chao ao centro; frente +Z (conferir ao posicionar); GLB com EXT_meshopt_compression, KHR_mesh_quantization e EXT_texture_webp; arm = R oclusao, G rugosidade, B metal; normal OpenGL",
+ "modelos": [
+  {
+   "nome": "abajur_latao_marmore",
+   "arquivo": "abajur_latao_marmore.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.208,
+    0.406,
+    0.208
+   ],
+   "triangulos": 11122,
+   "triangulos_original": 11122,
+   "kb": 124,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07374M818.glb",
+   "produto": "Amazon Brand – Rivet Modern Table Desk Lamp With Light Bulb - 8 x 8 x 16 Inches, Marble and Brass"
+  },
+  {
+   "nome": "almofada_azul",
+   "arquivo": "almofada_azul.glb",
+   "uso": "sala",
+   "dimensoes_m": [
+    0.437,
+    0.42,
+    0.177
+   ],
+   "triangulos": 4000,
+   "triangulos_original": 32768,
+   "kb": 123,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B074VLRNLC.glb",
+   "produto": "Amazon Brand – Rivet Velvet Texture Decorative Throw Pillow, 17\" x 17\", Azure"
+  },
+  {
+   "nome": "alvo_dardos",
+   "arquivo": "alvo_dardos.glb",
+   "uso": "jogos",
+   "dimensoes_m": [
+    0.451,
+    0.451,
+    0.04
+   ],
+   "triangulos": 2999,
+   "triangulos_original": 6800,
+   "kb": 180,
+   "autor": "Satyaki Mandal",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/dartboard"
+  },
+  {
+   "nome": "anturio",
+   "arquivo": "anturio.glb",
+   "uso": "interior",
+   "dimensoes_m": [
+    0.896,
+    0.5,
+    1.142
+   ],
+   "triangulos": 11999,
+   "triangulos_original": 15808,
+   "kb": 168,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/anthurium_botany_01"
+  },
+  {
+   "nome": "aparador_baixo",
+   "arquivo": "aparador_baixo.glb",
+   "uso": "sala/diretoria",
+   "dimensoes_m": [
+    2.439,
+    0.68,
+    0.52
+   ],
+   "triangulos": 10415,
+   "triangulos_original": 24976,
+   "kb": 257,
+   "autor": "Patrik Pangerl",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/modern_wooden_cabinet"
+  },
+  {
+   "nome": "arbusto_nativo",
+   "arquivo": "arbusto_nativo.glb",
+   "uso": "jardim",
+   "dimensoes_m": [
+    1.509,
+    1.678,
+    1.249
+   ],
+   "triangulos": 25999,
+   "triangulos_original": 77603,
+   "kb": 649,
+   "autor": "James Ray Cock, Jenelle van Heerden",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/searsia_lucida"
+  },
+  {
+   "nome": "armario_alto",
+   "arquivo": "armario_alto.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    1.141,
+    1.881,
+    0.488
+   ],
+   "triangulos": 7997,
+   "triangulos_original": 26406,
+   "kb": 228,
+   "autor": "Ulan Cabanilla",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/drawer_cabinet"
+  },
+  {
+   "nome": "arvore_costeira",
+   "arquivo": "arvore_costeira.glb",
+   "uso": "jardim/penhasco",
+   "dimensoes_m": [
+    4.208,
+    3.406,
+    4.07
+   ],
+   "triangulos": 66432,
+   "triangulos_original": 1072213,
+   "kb": 2122,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/island_tree_02"
+  },
+  {
+   "nome": "bancada_pia",
+   "arquivo": "bancada_pia.glb",
+   "uso": "banheiros (bancada marmore com cuba)",
+   "dimensoes_m": [
+    1.24,
+    0.643,
+    0.535
+   ],
+   "triangulos": 2356,
+   "kb": 68,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "banco_supino",
+   "arquivo": "banco_supino.glb",
+   "uso": "academia",
+   "dimensoes_m": [
+    0.439,
+    0.453,
+    1.072
+   ],
+   "triangulos": 14872,
+   "triangulos_original": 14872,
+   "kb": 199,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B072Z1WN4S.glb",
+   "produto": "AmazonBasics Flat Weight Workout Exercise Bench - 41 x 20 x 11 Inches, Black"
+  },
+  {
+   "nome": "banheira",
+   "arquivo": "banheira.glb",
+   "uso": "suite",
+   "dimensoes_m": [
+    1.921,
+    0.835,
+    0.88
+   ],
+   "triangulos": 1600,
+   "kb": 13,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "banqueta_couro",
+   "arquivo": "banqueta_couro.glb",
+   "uso": "cozinha/bar",
+   "dimensoes_m": [
+    0.463,
+    1.065,
+    0.562
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 17878,
+   "kb": 205,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B07HSBJ5CH.glb",
+   "produto": "Amazon Brand – Rivet Decatur Modern Faux Leather Kitchen Bar Stool, 41\"H, Dark Brown"
+  },
+  {
+   "nome": "bicicleta_ergometrica",
+   "arquivo": "bicicleta_ergometrica.glb",
+   "uso": "academia (spinning)",
+   "dimensoes_m": [
+    0.52,
+    1.226,
+    1.193
+   ],
+   "triangulos": 5274,
+   "kb": 108,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": "",
+   "nota": "no \"tela\" separado, UV 0-1, para aplicar CanvasTexture"
+  },
+  {
+   "nome": "boia_salva_vidas",
+   "arquivo": "boia_salva_vidas.glb",
+   "uso": "iate/pier",
+   "dimensoes_m": [
+    0.783,
+    0.841,
+    0.155
+   ],
+   "triangulos": 4000,
+   "triangulos_original": 10728,
+   "kb": 154,
+   "autor": "Hank Kaamura",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/lifebuoy"
+  },
+  {
+   "nome": "braco_monitor",
+   "arquivo": "braco_monitor.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    0.152,
+    0.713,
+    0.65
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 36170,
+   "kb": 212,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/O/B00MIBN16O.glb",
+   "produto": "AmazonBasics Premium Single Monitor Stand - Lift Engine Arm Mount, Aluminum - Black"
+  },
+  {
+   "nome": "busto_marmore",
+   "arquivo": "busto_marmore.glb",
+   "uso": "diretoria",
+   "dimensoes_m": [
+    0.272,
+    0.515,
+    0.3
+   ],
+   "triangulos": 8000,
+   "triangulos_original": 17456,
+   "kb": 161,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/marble_bust_01"
+  },
+  {
+   "nome": "cadeira_diretoria_cinza",
+   "arquivo": "cadeira_diretoria_cinza.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    0.713,
+    0.827,
+    0.689
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 20274,
+   "kb": 191,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07HSL2HJZ.glb",
+   "produto": "Rivet Modern Swivel Desk Chair 25.7”H, Adjustable Height, Gray"
+  },
+  {
+   "nome": "cadeira_escritorio_couro",
+   "arquivo": "cadeira_escritorio_couro.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    0.719,
+    0.922,
+    0.747
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 34428,
+   "kb": 179,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B07BZNXCWX.glb",
+   "produto": "Amazon Brand – Rivet Contemporary Leather Office Chair, 31\"H, Black"
+  },
+  {
+   "nome": "cadeira_executiva_tela",
+   "arquivo": "cadeira_executiva_tela.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    0.718,
+    1.095,
+    0.66
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 62066,
+   "kb": 235,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/L/B072Z6K34L.glb",
+   "produto": "AmazonBasics Mesh Fabric Executive Mid-Back Office Desk Chair, Black"
+  },
+  {
+   "nome": "cadeira_jantar_classica",
+   "arquivo": "cadeira_jantar_classica.glb",
+   "uso": "jantar",
+   "dimensoes_m": [
+    0.434,
+    0.973,
+    0.576
+   ],
+   "triangulos": 8000,
+   "triangulos_original": 22013,
+   "kb": 225,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/dining_chair_02"
+  },
+  {
+   "nome": "cadeira_jantar_madeira",
+   "arquivo": "cadeira_jantar_madeira.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    0.512,
+    0.792,
+    0.499
+   ],
+   "triangulos": 7230,
+   "triangulos_original": 7230,
+   "kb": 181,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/K/B07B83KVGK.glb",
+   "produto": "Amazon Brand – Rivet Mid-Century Modern Wood Dining Chair, 30\"H, Natural"
+  },
+  {
+   "nome": "caixa_som",
+   "arquivo": "caixa_som.glb",
+   "uso": "academia",
+   "dimensoes_m": [
+    0.724,
+    0.47,
+    0.186
+   ],
+   "triangulos": 5086,
+   "triangulos_original": 10168,
+   "kb": 222,
+   "autor": "Thomas Paul Mouilleron",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/boombox"
+  },
+  {
+   "nome": "calathea",
+   "arquivo": "calathea.glb",
+   "uso": "interior",
+   "dimensoes_m": [
+    0.601,
+    0.424,
+    0.526
+   ],
+   "triangulos": 5904,
+   "triangulos_original": 5904,
+   "kb": 108,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/calathea_orbifolia_01"
+  },
+  {
+   "nome": "cama_estofada_grafite",
+   "arquivo": "cama_estofada_grafite.glb",
+   "uso": "quartos",
+   "dimensoes_m": [
+    1.903,
+    1.158,
+    2.031
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 42444,
+   "kb": 205,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/B/B075QFCHLB.glb",
+   "produto": "Rivet Kyler Tufted Mid-Century Upholstered King Bed with Headboard, 81.75\"L, Charcoal"
+  },
+  {
+   "nome": "cama_nogueira",
+   "arquivo": "cama_nogueira.glb",
+   "uso": "quartos",
+   "dimensoes_m": [
+    1.613,
+    1.169,
+    2.221
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 19136,
+   "kb": 228,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B0719SNKSY.glb",
+   "produto": "Amazon Brand – Rivet West, Mid-Century, Oak Platform Bed With Inlays, Queen (86\"L), Dark Oak Finish"
+  },
+  {
+   "nome": "cama_plataforma_baixa",
+   "arquivo": "cama_plataforma_baixa.glb",
+   "uso": "quartos",
+   "dimensoes_m": [
+    1.98,
+    1.126,
+    2.498
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 24912,
+   "kb": 265,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/J/B075QFCZ2J.glb",
+   "produto": "Rivet York Modern Extended Low Platform King Bed with Headboard, 90.2\"L, Grey"
+  },
+  {
+   "nome": "camera_seguranca",
+   "arquivo": "camera_seguranca.glb",
+   "uso": "fachada",
+   "dimensoes_m": [
+    0.141,
+    0.208,
+    0.393
+   ],
+   "triangulos": 3261,
+   "triangulos_original": 12477,
+   "kb": 96,
+   "autor": "Garrison Gager, Yann Kervran",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/security_camera_02"
+  },
+  {
+   "nome": "carro_esportivo",
+   "arquivo": "carro_esportivo.glb",
+   "uso": "garagem",
+   "dimensoes_m": [
+    2.542,
+    1.149,
+    4.357
+   ],
+   "triangulos": 130131,
+   "triangulos_original": 213347,
+   "kb": 2251,
+   "autor": "Eric Chadwick / Darmstadt Graphics Group",
+   "licenca": "CC BY 4.0",
+   "link": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept"
+  },
+  {
+   "nome": "cipreste",
+   "arquivo": "cipreste.glb",
+   "uso": "jardim/penhasco (5 m)",
+   "dimensoes_m": [
+    1.158,
+    5.265,
+    1.194
+   ],
+   "triangulos": 5960,
+   "kb": 148,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "colchonete_rolo",
+   "arquivo": "colchonete_rolo.glb",
+   "uso": "academia",
+   "dimensoes_m": [
+    1.869,
+    0.021,
+    0.616
+   ],
+   "triangulos": 10752,
+   "triangulos_original": 10752,
+   "kb": 99,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/0/B01LP0U5X0.glb",
+   "produto": "AmazonBasics Extra Thick Exercise Yoga Gym Floor Mat with Carrying Strap - 74 x 24 x .5 Inches, Black"
+  },
+  {
+   "nome": "comoda_carvalho",
+   "arquivo": "comoda_carvalho.glb",
+   "uso": "quartos",
+   "dimensoes_m": [
+    1.646,
+    1.061,
+    0.623
+   ],
+   "triangulos": 7620,
+   "triangulos_original": 7620,
+   "kb": 236,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B071FJR3S6.glb",
+   "produto": "Amazon Brand – Stone & Beam Glenwood Industrial Metal Dresser, 60\"W, Oak"
+  },
+  {
+   "nome": "controle_game",
+   "arquivo": "controle_game.glb",
+   "uso": "jogos",
+   "dimensoes_m": [
+    0.404,
+    0.019,
+    0.435
+   ],
+   "triangulos": 3187,
+   "triangulos_original": 9546,
+   "kb": 55,
+   "autor": "Josh Dean",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/gamepad"
+  },
+  {
+   "nome": "escrivaninha_nogueira",
+   "arquivo": "escrivaninha_nogueira.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    1.256,
+    0.8,
+    0.486
+   ],
+   "triangulos": 8426,
+   "triangulos_original": 8426,
+   "kb": 168,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B075ZBVZST.glb",
+   "produto": "Amazon Brand – Rivet Mid-Century Curved Wood Table Home Office Computer Desk, 48.4\"L, Walnut"
+  },
+  {
+   "nome": "estante_aco",
+   "arquivo": "estante_aco.glb",
+   "uso": "escritorio/arsenal",
+   "dimensoes_m": [
+    2.351,
+    2.312,
+    0.721
+   ],
+   "triangulos": 8396,
+   "triangulos_original": 8396,
+   "kb": 185,
+   "autor": "Ulan Cabanilla",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/steel_frame_shelves_03"
+  },
+  {
+   "nome": "estatueta_cavalo",
+   "arquivo": "estatueta_cavalo.glb",
+   "uso": "decoracao",
+   "dimensoes_m": [
+    0.163,
+    0.22,
+    0.108
+   ],
+   "triangulos": 5403,
+   "triangulos_original": 22388,
+   "kb": 132,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/horse_statue_01"
+  },
+  {
+   "nome": "esteira",
+   "arquivo": "esteira.glb",
+   "uso": "academia",
+   "dimensoes_m": [
+    0.876,
+    1.554,
+    1.895
+   ],
+   "triangulos": 5102,
+   "kb": 35,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": "",
+   "nota": "no \"tela\" separado, UV 0-1, para aplicar CanvasTexture"
+  },
+  {
+   "nome": "floreira",
+   "arquivo": "floreira.glb",
+   "uso": "terraco",
+   "dimensoes_m": [
+    0.913,
+    0.425,
+    0.414
+   ],
+   "triangulos": 5000,
+   "triangulos_original": 8094,
+   "kb": 150,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/planter_box_01"
+  },
+  {
+   "nome": "frigideiras",
+   "arquivo": "frigideiras.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.472,
+    0.105,
+    0.255
+   ],
+   "triangulos": 4000,
+   "triangulos_original": 14940,
+   "kb": 52,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B07BG61THW.glb",
+   "produto": "Amazon Brand – Stone & Beam Fry Pan Set, 12 Inch and 10 Inch, Hard-Anodized Non-Stick Aluminum"
+  },
+  {
+   "nome": "garrafas",
+   "arquivo": "garrafas.glb",
+   "uso": "bar",
+   "dimensoes_m": [
+    0.676,
+    0.331,
+    0.08
+   ],
+   "triangulos": 4011,
+   "triangulos_original": 28848,
+   "kb": 186,
+   "autor": "Rico Cilliers, Jurita Burger",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/wine_bottles_01"
+  },
+  {
+   "nome": "geladeira_vitrine",
+   "arquivo": "geladeira_vitrine.glb",
+   "uso": "cozinha/copa",
+   "dimensoes_m": [
+    0.854,
+    2.184,
+    0.937
+   ],
+   "triangulos": 14008,
+   "triangulos_original": 208679,
+   "kb": 427,
+   "autor": "Eric Chadwick / DGG, a partir de Sean Thomas",
+   "licenca": "CC BY 4.0",
+   "link": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CommercialRefrigerator"
+  },
+  {
+   "nome": "halter_hexagonal",
+   "arquivo": "halter_hexagonal.glb",
+   "uso": "academia",
+   "dimensoes_m": [
+    0.361,
+    0.137,
+    0.157
+   ],
+   "triangulos": 3544,
+   "triangulos_original": 3544,
+   "kb": 72,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B074DZFKH6.glb",
+   "produto": "AmazonBasics Rubber Encased Hex Dumbbell Weight - 14 x 6.3 x 5.5 Inches, 40 Pounds, Pack of 1"
+  },
+  {
+   "nome": "halteres_anilha",
+   "arquivo": "halteres_anilha.glb",
+   "uso": "academia",
+   "dimensoes_m": [
+    0.497,
+    0.202,
+    0.202
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 34280,
+   "kb": 143,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B071WSFSGC.glb",
+   "produto": "AmazonBasics Adjustable Barbell Lifting Dumbells Weight Set with Case - 38 Pounds, Black"
+  },
+  {
+   "nome": "iate",
+   "arquivo": "iate.glb",
+   "uso": "mar",
+   "dimensoes_m": [
+    3.39,
+    3.513,
+    11
+   ],
+   "triangulos": 96261,
+   "triangulos_original": 772782,
+   "kb": 905,
+   "autor": "angelo raffaele catalano",
+   "licenca": "CC BY 4.0",
+   "link": "https://sketchfab.com/3d-models/motoryacht-35-0bdd7a0de7254426890bb5745bb7da6d",
+   "nota": "obtido de github.com/bob6664569/open-water; licenca gravada no proprio GLB"
+  },
+  {
+   "nome": "ilha_cozinha",
+   "arquivo": "ilha_cozinha.glb",
+   "uso": "cozinha (marmore, cooktop, cuba e torneira)",
+   "dimensoes_m": [
+    3,
+    1.324,
+    1.15
+   ],
+   "triangulos": 7880,
+   "kb": 103,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "jogo_cha",
+   "arquivo": "jogo_cha.glb",
+   "uso": "copa",
+   "dimensoes_m": [
+    0.918,
+    0.165,
+    0.483
+   ],
+   "triangulos": 8000,
+   "triangulos_original": 40296,
+   "kb": 132,
+   "autor": "James Ray Cock, Rico Cilliers, Jurita Burger",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/tea_set_01"
+  },
+  {
+   "nome": "lancha_esportiva",
+   "arquivo": "lancha_esportiva.glb",
+   "uso": "mar/pier",
+   "dimensoes_m": [
+    2.067,
+    1.789,
+    6.499
+   ],
+   "triangulos": 39990,
+   "triangulos_original": 84524,
+   "kb": 297,
+   "autor": "angelo raffaele catalano (ZEFIRO)",
+   "licenca": "CC BY 4.0",
+   "link": "https://sketchfab.com/3d-models/zefiro-5c29921a556346f09684eadfbc51a91d",
+   "nota": "obtido de github.com/bob6664569/open-water"
+  },
+  {
+   "nome": "lareira_externa",
+   "arquivo": "lareira_externa.glb",
+   "uso": "terraco",
+   "dimensoes_m": [
+    1.448,
+    0.388,
+    1.433
+   ],
+   "triangulos": 3887,
+   "triangulos_original": 3887,
+   "kb": 163,
+   "autor": "Sebastian Platen",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/stone_fire_pit"
+  },
+  {
+   "nome": "livros_enciclopedia",
+   "arquivo": "livros_enciclopedia.glb",
+   "uso": "estantes",
+   "dimensoes_m": [
+    0.551,
+    0.237,
+    0.162
+   ],
+   "triangulos": 19115,
+   "triangulos_original": 67306,
+   "kb": 344,
+   "autor": "John Malcolm",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/book_encyclopedia_set_01"
+  },
+  {
+   "nome": "luminaria_arco",
+   "arquivo": "luminaria_arco.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.493,
+    1.927,
+    1.424
+   ],
+   "triangulos": 6620,
+   "triangulos_original": 6620,
+   "kb": 111,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B073755HVS.glb",
+   "produto": "Amazon Brand – Stone & Beam Modern Arc Living Room Floor Lamp With Light Bulb And White Shade - 10 x 56 x 76 Inches, Black"
+  },
+  {
+   "nome": "luminaria_mesa_braco",
+   "arquivo": "luminaria_mesa_braco.glb",
+   "uso": "escritorio",
+   "dimensoes_m": [
+    0.202,
+    0.893,
+    0.614
+   ],
+   "triangulos": 8659,
+   "triangulos_original": 24102,
+   "kb": 218,
+   "autor": "Yann Kervran, Kuutti Siitonen",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/desk_lamp_arm_01"
+  },
+  {
+   "nome": "luminaria_piso_braco",
+   "arquivo": "luminaria_piso_braco.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.25,
+    1.526,
+    0.431
+   ],
+   "triangulos": 13997,
+   "triangulos_original": 40130,
+   "kb": 138,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/L/B07374SBFL.glb",
+   "produto": "Amazon Brand – Rivet Adjustable Arm Mid-Century Modern Living Room Standing Floor Lamp - 59 Inches, Brushed Nickel"
+  },
+  {
+   "nome": "maca",
+   "arquivo": "maca.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.097,
+    0.085,
+    0.096
+   ],
+   "triangulos": 850,
+   "triangulos_original": 7012,
+   "kb": 31,
+   "autor": "Oliver Harries",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/food_apple_01"
+  },
+  {
+   "nome": "mesa_cadeiras_externas",
+   "arquivo": "mesa_cadeiras_externas.glb",
+   "uso": "terraco",
+   "dimensoes_m": [
+    0.742,
+    0.859,
+    1.717
+   ],
+   "triangulos": 9828,
+   "triangulos_original": 9828,
+   "kb": 243,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/outdoor_table_chair_set_01"
+  },
+  {
+   "nome": "mesa_centro_redonda",
+   "arquivo": "mesa_centro_redonda.glb",
+   "uso": "lounge",
+   "dimensoes_m": [
+    1.301,
+    0.491,
+    1.301
+   ],
+   "triangulos": 4044,
+   "triangulos_original": 4044,
+   "kb": 198,
+   "autor": "Ulan Cabanilla",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/coffee_table_round_01"
+  },
+  {
+   "nome": "mesa_centro_retangular",
+   "arquivo": "mesa_centro_retangular.glb",
+   "uso": "sala",
+   "dimensoes_m": [
+    0.6,
+    0.39,
+    1.202
+   ],
+   "triangulos": 4504,
+   "triangulos_original": 4504,
+   "kb": 183,
+   "autor": "Amin",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/modern_coffee_table_01"
+  },
+  {
+   "nome": "mesa_jantar_hairpin",
+   "arquivo": "mesa_jantar_hairpin.glb",
+   "uso": "jantar",
+   "dimensoes_m": [
+    1.791,
+    0.753,
+    0.883
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 102656,
+   "kb": 225,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B075YPTG8S.glb",
+   "produto": "Amazon Brand – Rivet Industrial Mid-Century Modern Hairpin Dining Table, 70.9\"L, Walnut and Black"
+  },
+  {
+   "nome": "mesa_reuniao",
+   "arquivo": "mesa_reuniao.glb",
+   "uso": "sala de reuniao 4 m",
+   "dimensoes_m": [
+    4.005,
+    0.763,
+    1.4
+   ],
+   "triangulos": 3918,
+   "kb": 92,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "mesa_trabalho",
+   "arquivo": "mesa_trabalho.glb",
+   "uso": "estacao de trabalho 1,6 m",
+   "dimensoes_m": [
+    1.6,
+    0.75,
+    0.75
+   ],
+   "triangulos": 3512,
+   "kb": 60,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "microscopio",
+   "arquivo": "microscopio.glb",
+   "uso": "laboratorio",
+   "dimensoes_m": [
+    0.215,
+    0.462,
+    0.498
+   ],
+   "triangulos": 5995,
+   "triangulos_original": 16598,
+   "kb": 199,
+   "autor": "Lukas Walzer",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/industrial_microscope"
+  },
+  {
+   "nome": "monitor_32",
+   "arquivo": "monitor_32.glb",
+   "uso": "escritorio/diretoria",
+   "dimensoes_m": [
+    0.73,
+    0.59,
+    0.2
+   ],
+   "triangulos": 1416,
+   "kb": 21,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": "",
+   "nota": "no \"tela\" separado, UV 0-1, para aplicar CanvasTexture"
+  },
+  {
+   "nome": "notebook",
+   "arquivo": "notebook.glb",
+   "uso": "escritorio (16 pol., estetica Galaxy Book 3 Ultra, sem logo)",
+   "dimensoes_m": [
+    0.355,
+    0.244,
+    0.311
+   ],
+   "triangulos": 11832,
+   "kb": 83,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": "",
+   "nota": "no \"tela\" separado, UV 0-1, para aplicar CanvasTexture"
+  },
+  {
+   "nome": "pachira",
+   "arquivo": "pachira.glb",
+   "uso": "interior/atrio",
+   "dimensoes_m": [
+    1.054,
+    1.902,
+    0.997
+   ],
+   "triangulos": 19998,
+   "triangulos_original": 28105,
+   "kb": 352,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/pachira_aquatica_01"
+  },
+  {
+   "nome": "palmeira",
+   "arquivo": "palmeira.glb",
+   "uso": "jardim/fachada (6,5 m)",
+   "dimensoes_m": [
+    4.974,
+    7.84,
+    4.689
+   ],
+   "triangulos": 3440,
+   "kb": 65,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "palmeira_baixa",
+   "arquivo": "palmeira_baixa.glb",
+   "uso": "jardim/piscina (4 m)",
+   "dimensoes_m": [
+    3.64,
+    5.01,
+    3.744
+   ],
+   "triangulos": 3440,
+   "kb": 66,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "panela_inox",
+   "arquivo": "panela_inox.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.492,
+    0.111,
+    0.245
+   ],
+   "triangulos": 3997,
+   "triangulos_original": 14130,
+   "kb": 46,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B07BLB6644.glb",
+   "produto": "Amazon Brand – Stone & Beam Saute Pan With Lid, 3-Quart, Tri-Ply Stainless Steel"
+  },
+  {
+   "nome": "panela_latao",
+   "arquivo": "panela_latao.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.302,
+    0.291,
+    0.302
+   ],
+   "triangulos": 3000,
+   "triangulos_original": 3760,
+   "kb": 75,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/brass_pot_01"
+  },
+  {
+   "nome": "pendente_concreto",
+   "arquivo": "pendente_concreto.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.17,
+    0.759,
+    0.17
+   ],
+   "triangulos": 7760,
+   "triangulos_original": 7760,
+   "kb": 155,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B07374QGD7.glb",
+   "produto": "Amazon Brand – Rivet Concrete Dome Ceiling Hanging Pendant Chandelier Light Fixture - 8 x 8 x 30 Inches, Concrete and Metal"
+  },
+  {
+   "nome": "pendente_globos",
+   "arquivo": "pendente_globos.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.489,
+    1.271,
+    0.484
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 35564,
+   "kb": 196,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/P/B07374P5NP.glb",
+   "produto": "Amazon Brand – Rivet Eclipse Mid Century Modern 5-Globe Hanging Ceiling Pendant Chandelier Fixture - 20 x 20 x 48 Inches, Black Metal With Frosted Glass Globes"
+  },
+  {
+   "nome": "pendente_industrial",
+   "arquivo": "pendente_industrial.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.55,
+    1.355,
+    0.55
+   ],
+   "triangulos": 5340,
+   "triangulos_original": 9530,
+   "kb": 195,
+   "autor": "Kuutti Siitonen",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/hanging_industrial_lamp"
+  },
+  {
+   "nome": "pendente_moderno",
+   "arquivo": "pendente_moderno.glb",
+   "uso": "iluminacao",
+   "dimensoes_m": [
+    0.432,
+    0.952,
+    0.432
+   ],
+   "triangulos": 5602,
+   "triangulos_original": 5602,
+   "kb": 93,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/modern_ceiling_lamp_01"
+  },
+  {
+   "nome": "penhasco_curto",
+   "arquivo": "penhasco_curto.glb",
+   "uso": "penhasco",
+   "dimensoes_m": [
+    40.928,
+    10.051,
+    8.648
+   ],
+   "triangulos": 34999,
+   "triangulos_original": 943284,
+   "kb": 719,
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/coastal_cliff_02"
+  },
+  {
+   "nome": "penhasco_longo",
+   "arquivo": "penhasco_longo.glb",
+   "uso": "penhasco",
+   "dimensoes_m": [
+    91.98,
+    10.325,
+    10.967
+   ],
+   "triangulos": 40000,
+   "triangulos_original": 461824,
+   "kb": 655,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/coastal_cliff_01"
+  },
+  {
+   "nome": "piano_cauda",
+   "arquivo": "piano_cauda.glb",
+   "uso": "sala/lounge",
+   "dimensoes_m": [
+    1.54,
+    1.803,
+    2.566
+   ],
+   "triangulos": 16308,
+   "kb": 189,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "pier_modulo",
+   "arquivo": "pier_modulo.glb",
+   "uso": "pier do iate",
+   "dimensoes_m": [
+    2.49,
+    4.266,
+    3.518
+   ],
+   "triangulos": 19999,
+   "triangulos_original": 23280,
+   "kb": 454,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/modular_wooden_pier"
+  },
+  {
+   "nome": "planta_alta",
+   "arquivo": "planta_alta.glb",
+   "uso": "interior",
+   "dimensoes_m": [
+    0.587,
+    1.336,
+    0.634
+   ],
+   "triangulos": 15948,
+   "triangulos_original": 176226,
+   "kb": 403,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/potted_plant_01"
+  },
+  {
+   "nome": "planta_vaso_medio",
+   "arquivo": "planta_vaso_medio.glb",
+   "uso": "interior",
+   "dimensoes_m": [
+    0.701,
+    0.838,
+    0.656
+   ],
+   "triangulos": 13994,
+   "triangulos_original": 69806,
+   "kb": 294,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/potted_plant_02"
+  },
+  {
+   "nome": "poltrona_couro_capitone",
+   "arquivo": "poltrona_couro_capitone.glb",
+   "uso": "sala/lounge",
+   "dimensoes_m": [
+    0.928,
+    0.767,
+    0.798
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 24266,
+   "kb": 252,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B075X2WN27.glb",
+   "produto": "Amazon Brand – Rivet Aiden Tufted Mid-Century Modern Leather Accent Chair, 35.4\"W, Cognac"
+  },
+  {
+   "nome": "poltrona_couro_metal",
+   "arquivo": "poltrona_couro_metal.glb",
+   "uso": "sala/lounge",
+   "dimensoes_m": [
+    0.651,
+    0.777,
+    0.8
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 26216,
+   "kb": 294,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B071J7Q9WN.glb",
+   "produto": "Amazon Brand – Rivet Summit Mid-Century Modern Top-Grain Leather Steel Armed Accent Chair 27\"W, Cognac"
+  },
+  {
+   "nome": "poltrona_lotus",
+   "arquivo": "poltrona_lotus.glb",
+   "uso": "sala/lounge",
+   "dimensoes_m": [
+    0.858,
+    0.855,
+    1.008
+   ],
+   "triangulos": 13999,
+   "triangulos_original": 29184,
+   "kb": 219,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B071FMSYCH.glb",
+   "produto": "Amazon Brand – Rivet Farr Lotus Accent Chair, Felt Grey"
+  },
+  {
+   "nome": "poltrona_lounge_midcentury",
+   "arquivo": "poltrona_lounge_midcentury.glb",
+   "uso": "diretoria/lounge",
+   "dimensoes_m": [
+    1.009,
+    1.169,
+    1.19
+   ],
+   "triangulos": 6148,
+   "triangulos_original": 6148,
+   "kb": 303,
+   "autor": "Kuutti Siitonen",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/mid_century_lounge_chair"
+  },
+  {
+   "nome": "poltrona_moderna",
+   "arquivo": "poltrona_moderna.glb",
+   "uso": "sala",
+   "dimensoes_m": [
+    0.82,
+    1.023,
+    0.987
+   ],
+   "triangulos": 8916,
+   "triangulos_original": 8916,
+   "kb": 340,
+   "autor": "Vibrant Nordic",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/modern_arm_chair_01"
+  },
+  {
+   "nome": "quadro_b",
+   "arquivo": "quadro_b.glb",
+   "uso": "parede",
+   "dimensoes_m": [
+    0.752,
+    0.5,
+    0.033
+   ],
+   "triangulos": 2000,
+   "triangulos_original": 3678,
+   "kb": 203,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/hanging_picture_frame_02"
+  },
+  {
+   "nome": "quadro_c",
+   "arquivo": "quadro_c.glb",
+   "uso": "parede",
+   "dimensoes_m": [
+    0.384,
+    0.5,
+    0.032
+   ],
+   "triangulos": 1996,
+   "triangulos_original": 24348,
+   "kb": 267,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/hanging_picture_frame_03"
+  },
+  {
+   "nome": "quadro_paisagem",
+   "arquivo": "quadro_paisagem.glb",
+   "uso": "parede",
+   "dimensoes_m": [
+    0.603,
+    0.464,
+    0.02
+   ],
+   "triangulos": 938,
+   "triangulos_original": 938,
+   "kb": 103,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/fancy_picture_frame_01"
+  },
+  {
+   "nome": "quimica",
+   "arquivo": "quimica.glb",
+   "uso": "laboratorio",
+   "dimensoes_m": [
+    1.078,
+    0.429,
+    0.354
+   ],
+   "triangulos": 15997,
+   "triangulos_original": 41958,
+   "kb": 305,
+   "autor": "Jiří Ptáček",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/chemistry_set"
+  },
+  {
+   "nome": "relogio_parede",
+   "arquivo": "relogio_parede.glb",
+   "uso": "parede",
+   "dimensoes_m": [
+    0.454,
+    0.454,
+    0.038
+   ],
+   "triangulos": 3999,
+   "triangulos_original": 14480,
+   "kb": 53,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B07B8PXMRT.glb",
+   "produto": "Amazon Brand – Rivet Modern Clock, 18\"H, Black/Brass"
+  },
+  {
+   "nome": "rocha_grande",
+   "arquivo": "rocha_grande.glb",
+   "uso": "jardim/penhasco",
+   "dimensoes_m": [
+    2.532,
+    0.88,
+    1.233
+   ],
+   "triangulos": 8000,
+   "triangulos_original": 97964,
+   "kb": 254,
+   "autor": "Greg Zaal, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/namaqualand_boulder_02"
+  },
+  {
+   "nome": "rocha_mar",
+   "arquivo": "rocha_mar.glb",
+   "uso": "base do penhasco",
+   "dimensoes_m": [
+    4.036,
+    1.327,
+    3.747
+   ],
+   "triangulos": 11986,
+   "triangulos_original": 771724,
+   "kb": 344,
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/coast_rocks_05"
+  },
+  {
+   "nome": "rochedo",
+   "arquivo": "rochedo.glb",
+   "uso": "penhasco",
+   "dimensoes_m": [
+    20.228,
+    7.178,
+    6.592
+   ],
+   "triangulos": 25000,
+   "triangulos_original": 194080,
+   "kb": 723,
+   "autor": "Dario Barresi, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/namaqualand_cliff_02"
+  },
+  {
+   "nome": "samambaia",
+   "arquivo": "samambaia.glb",
+   "uso": "jardim",
+   "dimensoes_m": [
+    0.99,
+    0.428,
+    0.894
+   ],
+   "triangulos": 2384,
+   "triangulos_original": 2384,
+   "kb": 73,
+   "autor": "Rob Tuytel, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/fern_02"
+  },
+  {
+   "nome": "sinuca",
+   "arquivo": "sinuca.glb",
+   "uso": "sala de jogos (9 pes)",
+   "dimensoes_m": [
+    2.84,
+    0.896,
+    1.57
+   ],
+   "triangulos": 7032,
+   "kb": 94,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "sofa_chaise_cinza",
+   "arquivo": "sofa_chaise_cinza.glb",
+   "uso": "sala",
+   "dimensoes_m": [
+    3.471,
+    0.95,
+    1.604
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 22764,
+   "kb": 265,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B07B4D4964.glb",
+   "produto": "Amazon Brand – Stone & Beam Andover Modern Right Chaise Sofa Sectional, 126\"W, Pewter"
+  },
+  {
+   "nome": "sofa_couro_caramelo",
+   "arquivo": "sofa_couro_caramelo.glb",
+   "uso": "sala",
+   "dimensoes_m": [
+    2.199,
+    0.779,
+    0.886
+   ],
+   "triangulos": 14000,
+   "triangulos_original": 34946,
+   "kb": 308,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/1/B075X2WN11.glb",
+   "produto": "Amazon Brand – Rivet Aiden Tufted Mid-Century Leather Bench Seat Sofa, Without Side Pillows, 86.6\"W, Cognac"
+  },
+  {
+   "nome": "suculenta_vaso",
+   "arquivo": "suculenta_vaso.glb",
+   "uso": "mesas",
+   "dimensoes_m": [
+    0.167,
+    0.267,
+    0.184
+   ],
+   "triangulos": 5000,
+   "triangulos_original": 8929,
+   "kb": 168,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/potted_plant_04"
+  },
+  {
+   "nome": "tabua_corte",
+   "arquivo": "tabua_corte.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.45,
+    0.041,
+    0.246
+   ],
+   "triangulos": 1000,
+   "triangulos_original": 3520,
+   "kb": 72,
+   "autor": "Kuutti Siitonen",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/wooden_cutting_board"
+  },
+  {
+   "nome": "tigela_ceramica",
+   "arquivo": "tigela_ceramica.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.268,
+    0.121,
+    0.268
+   ],
+   "triangulos": 4000,
+   "triangulos_original": 15360,
+   "kb": 47,
+   "autor": "Amazon.com (Amazon Berkeley Objects)",
+   "licenca": "CC BY 4.0",
+   "link": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/K/B075HWDSDK.glb",
+   "produto": "Amazon Brand – Stone & Beam Modern Stoneware Decorative Bowl Decor, 4.9 Inch Height, Beige"
+  },
+  {
+   "nome": "tigela_madeira",
+   "arquivo": "tigela_madeira.glb",
+   "uso": "cozinha",
+   "dimensoes_m": [
+    0.313,
+    0.093,
+    0.309
+   ],
+   "triangulos": 2500,
+   "triangulos_original": 14122,
+   "kb": 84,
+   "autor": "Oliver Harries",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/wooden_bowl_01"
+  },
+  {
+   "nome": "torre_fornos",
+   "arquivo": "torre_fornos.glb",
+   "uso": "cozinha (forno duplo embutido)",
+   "dimensoes_m": [
+    0.9,
+    2.2,
+    0.707
+   ],
+   "triangulos": 2004,
+   "kb": 35,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "vaso_barro",
+   "arquivo": "vaso_barro.glb",
+   "uso": "terraco",
+   "dimensoes_m": [
+    0.266,
+    0.222,
+    0.263
+   ],
+   "triangulos": 3080,
+   "triangulos_original": 3080,
+   "kb": 84,
+   "autor": "Amal Kumar",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/planter_pot_clay"
+  },
+  {
+   "nome": "vaso_ceramica_alto",
+   "arquivo": "vaso_ceramica_alto.glb",
+   "uso": "decoracao",
+   "dimensoes_m": [
+    0.203,
+    0.4,
+    0.203
+   ],
+   "triangulos": 2500,
+   "triangulos_original": 10296,
+   "kb": 45,
+   "autor": "James Ray Cock",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/ceramic_vase_01"
+  },
+  {
+   "nome": "vaso_latao",
+   "arquivo": "vaso_latao.glb",
+   "uso": "decoracao",
+   "dimensoes_m": [
+    0.227,
+    0.692,
+    0.227
+   ],
+   "triangulos": 2999,
+   "triangulos_original": 21440,
+   "kb": 66,
+   "autor": "Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/brass_vase_01"
+  },
+  {
+   "nome": "vaso_sanitario",
+   "arquivo": "vaso_sanitario.glb",
+   "uso": "banheiros",
+   "dimensoes_m": [
+    0.44,
+    0.852,
+    0.682
+   ],
+   "triangulos": 2932,
+   "kb": 21,
+   "autor": "proprio (tools/proc.mjs)",
+   "licenca": "CC0",
+   "link": ""
+  },
+  {
+   "nome": "xadrez",
+   "arquivo": "xadrez.glb",
+   "uso": "jogos",
+   "dimensoes_m": [
+    0.553,
+    0.112,
+    0.552
+   ],
+   "triangulos": 12042,
+   "triangulos_original": 76920,
+   "kb": 412,
+   "autor": "Riley Queen",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/chess_set"
+  }
+ ],
+ "texturas": [
+  {
+   "nome": "concreto_branco",
+   "arquivos": [
+    "concreto_branco_arm.webp",
+    "concreto_branco_cor.webp",
+    "concreto_branco_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/white_plaster_02"
+  },
+  {
+   "nome": "concreto_liso",
+   "arquivos": [
+    "concreto_liso_arm.webp",
+    "concreto_liso_cor.webp",
+    "concreto_liso_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/concrete_floor_02"
+  },
+  {
+   "nome": "marmore",
+   "arquivos": [
+    "marmore_arm.webp",
+    "marmore_cor.webp",
+    "marmore_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/marble_01"
+  },
+  {
+   "nome": "madeira_carvalho",
+   "arquivos": [
+    "madeira_carvalho_arm.webp",
+    "madeira_carvalho_cor.webp",
+    "madeira_carvalho_normal.webp"
+   ],
+   "autor": "Jenelle van Heerden",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/oak_veneer_01"
+  },
+  {
+   "nome": "madeira_nogueira",
+   "arquivos": [
+    "madeira_nogueira_arm.webp",
+    "madeira_nogueira_cor.webp",
+    "madeira_nogueira_normal.webp"
+   ],
+   "autor": "Jenelle van Heerden",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/walnut_veneer_02"
+  },
+  {
+   "nome": "deck",
+   "arquivos": [
+    "deck_arm.webp",
+    "deck_cor.webp",
+    "deck_normal.webp"
+   ],
+   "autor": "Dimitrios Savva",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/wood_floor_deck"
+  },
+  {
+   "nome": "metal_escovado",
+   "arquivos": [
+    "metal_escovado_arm.webp",
+    "metal_escovado_cor.webp",
+    "metal_escovado_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/metal_plate_02"
+  },
+  {
+   "nome": "tecido_linho",
+   "arquivos": [
+    "tecido_linho_arm.webp",
+    "tecido_linho_cor.webp",
+    "tecido_linho_normal.webp"
+   ],
+   "autor": "colormass, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/rough_linen"
+  },
+  {
+   "nome": "tecido_boucle",
+   "arquivos": [
+    "tecido_boucle_arm.webp",
+    "tecido_boucle_cor.webp",
+    "tecido_boucle_normal.webp"
+   ],
+   "autor": "colormass, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/wool_boucle"
+  },
+  {
+   "nome": "couro_marrom",
+   "arquivos": [
+    "couro_marrom_arm.webp",
+    "couro_marrom_cor.webp",
+    "couro_marrom_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/brown_leather"
+  },
+  {
+   "nome": "couro_branco",
+   "arquivos": [
+    "couro_branco_arm.webp",
+    "couro_branco_cor.webp",
+    "couro_branco_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/leather_white"
+  },
+  {
+   "nome": "rocha_penhasco",
+   "arquivos": [
+    "rocha_penhasco_arm.webp",
+    "rocha_penhasco_cor.webp",
+    "rocha_penhasco_normal.webp"
+   ],
+   "autor": "Dario Barresi, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/rock_face_03"
+  },
+  {
+   "nome": "rocha_parede",
+   "arquivos": [
+    "rocha_parede_arm.webp",
+    "rocha_parede_cor.webp",
+    "rocha_parede_normal.webp"
+   ],
+   "autor": "James Ray Cock, Jenelle van Heerden, Dario Barresi",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/cliff_side"
+  },
+  {
+   "nome": "grama",
+   "arquivos": [
+    "grama_arm.webp",
+    "grama_cor.webp",
+    "grama_normal.webp"
+   ],
+   "autor": "Charlotte Baglioni",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/leafy_grass"
+  },
+  {
+   "nome": "grama_rocha",
+   "arquivos": [
+    "grama_rocha_arm.webp",
+    "grama_rocha_cor.webp",
+    "grama_rocha_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/aerial_grass_rock"
+  },
+  {
+   "nome": "asfalto",
+   "arquivos": [
+    "asfalto_arm.webp",
+    "asfalto_cor.webp",
+    "asfalto_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/asphalt_02"
+  },
+  {
+   "nome": "piso_porcelanato",
+   "arquivos": [
+    "piso_porcelanato_arm.webp",
+    "piso_porcelanato_cor.webp",
+    "piso_porcelanato_normal.webp"
+   ],
+   "autor": "Rob Tuytel",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/large_grey_tiles"
+  },
+  {
+   "nome": "granito",
+   "arquivos": [
+    "granito_arm.webp",
+    "granito_cor.webp",
+    "granito_normal.webp"
+   ],
+   "autor": "Charlotte Baglioni",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/granite_tile"
+  }
+ ],
+ "hdris": [
+  {
+   "nome": "ceu_entardecer_costeiro",
+   "arquivo": "ceu_entardecer_costeiro_2k.hdr",
+   "autor": "Greg Zaal, Rico Cilliers",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/the_sky_is_on_fire"
+  },
+  {
+   "nome": "ceu_noite",
+   "arquivo": "ceu_noite_2k.hdr",
+   "autor": "Greg Zaal, Jarod Guest",
+   "licenca": "CC0",
+   "link": "https://polyhaven.com/a/kloppenheim_02_puresky"
+  }
+ ]
+}
