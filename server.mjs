@@ -14,7 +14,7 @@ function finish(state,error){if(done)return;done=true;activeProjects.delete(job.
 try{const args=job.runner.args.map(s=>s==='{task}'?job.task:s);child=spawn(job.runner.command,args,{cwd:job.cwd,shell:false,stdio:['ignore','inherit','inherit'],windowsHide:true});child.once('error',()=>finish('blocked','Executável indisponível. Confira o terminal.'));child.once('exit',(code,signal)=>finish(code===0?'completed':'blocked',code===0?null:'Processo encerrou sem sucesso. Confira o terminal.'))}catch{finish('blocked','Não foi possível iniciar o processo.')}}}
 const server=http.createServer(async(req,res)=>{
 if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host))return send(res,403,{error:'Host não autorizado'});
-if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/render.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(req.url)){
+if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/mobile.js','/render.js','/interiors.js','/android.js','/control.js','/villa.js','/style.css'].includes(req.url)){
  const type=req.url.endsWith('.css')?'text/css':'text/javascript';
  return send(res,200,fs.readFileSync(path.join(root,req.url.slice(1))),type+'; charset=utf-8')
 }

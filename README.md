@@ -46,6 +46,10 @@ Para exportar o tour localmente, execute `node tools/film.cjs` na raiz com Chrom
 
 ## Recursos gráficos
 
+Em telas de toque, a mansão carrega o pacote leve `mobile.js` e ajusta a resolução com base na taxa de quadros. A piscina usa um reflexo animado da paisagem. Sombras dinâmicas e reflexos do piso ficam reservados ao modo completo.
+
+Para reconstruir o pacote móvel a partir de `materials.js`, use Chrome, `playwright-core` e `meshoptimizer@0.22.0` e execute `node tools/mobile-pack.cjs`. Com o servidor na porta 8787, `node tools/mobile-test.cjs` testa enquadramentos, navegação e custo de renderização no Chrome com tela e toque emulados. A variável `SITE` aceita outro endereço com barra final. O teste usa a GPU da máquina que executa o Chrome.
+
 - A paisagem costeira foi gerada para este projeto. O pacote `materials.js` inclui essa imagem, os materiais, os modelos e as coordenadas de terra firme do [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
 - Os recursos CC0 da [Poly Haven](https://polyhaven.com/license) incluem [luz ambiente](https://polyhaven.com/a/wooden_lounge), [nogueira](https://polyhaven.com/a/black_walnut_veneer_02), [mármore](https://polyhaven.com/a/marble_01), [granito](https://polyhaven.com/a/granite_tile_02), [rocha](https://polyhaven.com/a/rock_face), [couro](https://polyhaven.com/a/brown_leather), [sofá](https://polyhaven.com/a/sofa_02), [poltrona](https://polyhaven.com/a/modern_arm_chair_01), [cadeira de estar](https://polyhaven.com/a/mid_century_lounge_chair), [cadeira de jantar](https://polyhaven.com/a/dining_chair_02), [vasos](https://polyhaven.com/a/potted_plant_02), [suculentas](https://polyhaven.com/a/potted_plant_04) e [samambaias](https://polyhaven.com/a/fern_02).
 - Os pacotes já estão prontos. Para reconstruí-los no Windows, execute `node caminho/para/tools/assets.cjs` em uma pasta temporária com curl. Volte à raiz do projeto e execute `node tools/pack.cjs caminho/temporario/materials caminho/para/node_modules` com `three@0.160.0` e `esbuild@0.25.5`. O script recria `materials.js` e os módulos do Three.js em `addons.js`.

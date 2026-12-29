@@ -9,7 +9,7 @@ function buildCrew(lib, design) {
     const verts = [],
       idx = [],
       uv = [],
-      n = 24;
+      n = compactGPU ? 12 : 24;
     const signed = (x) => Math.sign(x) * Math.pow(Math.abs(x), round);
     sections.forEach(([y, w, d, z = 0], j) => {
       for (let k = 0; k < n; k++) {
@@ -47,14 +47,19 @@ function buildCrew(lib, design) {
     axle(p, s * (w * 0.5 + 0.016), 0, 0, r * 0.3, 0.007, accent);
   }
   // Merge rigid parts in local space. The skeleton stays animated.
+  const paint = mat(0xffffff, 0.32, 0.5, { vertexColors: true });
   function weld(p) {
     for (let child of p.children.slice()) if (child.isGroup) weld(child);
     const sets = new Map();
     for (let m of p.children.filter(
       (a) => a.isMesh && !a.material.transparent,
     )) {
-      if (!sets.has(m.material)) sets.set(m.material, []);
-      sets.get(m.material).push(m);
+      const key =
+        compactGPU && m.material.isMeshStandardMaterial && !m.material.map
+          ? paint
+          : m.material;
+      if (!sets.has(key)) sets.set(key, []);
+      sets.get(key).push(m);
     }
     for (let [material, parts] of sets) {
       if (parts.length < 2) continue;
@@ -64,6 +69,12 @@ function buildCrew(lib, design) {
           ? m.geometry.toNonIndexed()
           : m.geometry.clone();
         g.applyMatrix4(m.matrix);
+        if (material === paint) {
+          const rgb = new Float32Array(3 * g.attributes.position.count);
+          for (let j = 0; j < rgb.length; j += 3)
+            m.material.color.toArray(rgb, j);
+          g.setAttribute("color", new T.BufferAttribute(rgb, 3));
+        }
         m.removeFromParent();
         return g;
       });

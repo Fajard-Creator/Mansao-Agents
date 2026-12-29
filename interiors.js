@@ -43,7 +43,7 @@ function buildVilla(lib) {
     };
     return mat(color, rough, 0, {
       map: load("Diffuse"),
-      normalMap: load("nor_gl"),
+      normalMap: compactGPU ? null : load("nor_gl"),
       normalScale: new T.Vector2(strength, strength),
     });
   }
@@ -75,17 +75,34 @@ function buildVilla(lib) {
     depthWrite: false,
     side: T.DoubleSide,
   });
+  if (compactGPU) {
+    glass.forceSinglePass = true;
+    glass.userData.batch = true;
+  }
   const boxes = new Map();
   function soft(p, x, y, z, w, h, d, r, m) {
     const key = [w, h, d, r].join("/");
     if (!boxes.has(key))
-      boxes.set(key, new VillaKit.RoundedBoxGeometry(w, h, d, 3, r));
+      boxes.set(
+        key,
+        compactGPU
+          ? new T.BoxGeometry(w, h, d)
+          : new VillaKit.RoundedBoxGeometry(w, h, d, 3, r),
+      );
     return obj(boxes.get(key), m, x, y, z, p);
   }
   function sweep(p, points, r, m, closed = false) {
     const c = new T.CatmullRomCurve3(points, closed);
     return obj(
-      new T.TubeGeometry(c, Math.max(40, points.length * 3), r, 8, closed),
+      new T.TubeGeometry(
+        c,
+        compactGPU
+          ? Math.max(6, points.length)
+          : Math.max(40, points.length * 3),
+        r,
+        compactGPU ? 4 : 8,
+        closed,
+      ),
       m,
       0,
       0,
@@ -114,10 +131,10 @@ function buildVilla(lib) {
     const g = new T.ExtrudeGeometry(shape, {
       depth: h,
       bevelEnabled: b > 0,
-      bevelSegments: 3,
+      bevelSegments: compactGPU ? 1 : 3,
       bevelThickness: b,
       bevelSize: b,
-      curveSegments: 22,
+      curveSegments: compactGPU ? 9 : 22,
     });
     g.rotateX(-pi / 2);
     return obj(g, m, 0, y, 0, p);
@@ -151,39 +168,151 @@ function buildVilla(lib) {
     ["Reserva A", "Executiva", "Reserva B"],
   ];
   function outline(i, inset = 0) {
-    const right = [19.5, 17.5, 17.96, 18.7][i] - inset,
-      front = [5.9, 5.28, 5.3, 5.87][i] - inset,
+    const right = [20.8, 17.35, 20.55, 15.94][i] - inset,
+      front = [5.9, 5.25, 5.3, 5.87][i] - inset,
       left = -17.9 + inset;
     const s = new T.Shape();
     s.moveTo(left, -1.4);
     s.bezierCurveTo(left, -4.7, left + 1, -front, -13, -front);
-    s.bezierCurveTo(
-      -5,
-      -front - 1.31,
-      4,
-      -front - 1.2,
-      right - 4,
-      -front + 0.22,
-    );
+    // Recess the centre between projecting lobes, keeping the circulation lane clear.
+    const arc = (x1, z1, x2, z2, x3, z3) =>
+      s.bezierCurveTo(x1, -z1 + inset, x2, -z2 + inset, x3, -z3 + inset);
+    if (i === 0) {
+      arc(-5, 5.85, -4, 4.31, 2.2, 5.18);
+      arc(8, 6.2, 13, 9.76, 17.68, 7.66);
+    } else if (i === 1) {
+      arc(-7, 5.3, -6, 9.35, 0.32, 9.35);
+      arc(6.58, 9.35, 6.12, 4.35, 13.31, 4.75);
+    } else if (i === 2) {
+      arc(-10, 5.3, -8, 7.1, -4.1, 6.94);
+      arc(1, 6.76, 3.69, 4.23, 7.81, 5.12);
+      arc(10, 5.57, 13, 8.46, 17.19, 6.84);
+    } else {
+      arc(-6, 9.83, -2, 6.7, 3.08, 5.4);
+      arc(8, 4.15, 10, 4.52, 12.3, 3.65);
+    }
     s.bezierCurveTo(right - 0.6, -front + 0.65, right, -2, right, 0.3);
     s.bezierCurveTo(right, 4.3, right - 1, 5.5, right - 5, 5.5);
     s.lineTo(-13, 5.5);
     s.bezierCurveTo(left + 1, 5.5, left, 4.1, left, -1.4);
     return s;
   }
+  // Curved roof with a varying section, continuous copper edge and a timber soffit.
+  function canopy() {
+    const segments = compactGPU ? 54 : 110;
+    const at = (u, v, h) => {
+      const x = -17.85 + 34.02 * u;
+      const crest =
+        2.48 * Math.exp(-(((x + 6.5) / 6.1) ** 2)) +
+        0.86 * Math.exp(-(((x - 12) / 3.6) ** 2));
+      const span = Math.sqrt(Math.max(0.001, 1 - Math.pow(2 * u - 1, 10)));
+      return new V(
+        x,
+        -0.47 + crest * (0.28 + 0.72 * v) + h,
+        (v * 2 - 1) * span * (5.42 + 1.2 * crest) + v * 0.61,
+      );
+    };
+    function band(v1, h1, v2, h2, m) {
+      const positions = [],
+        uv = [],
+        index = [];
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        for (const [v, h] of [
+          [v1, h1],
+          [v2, h2],
+        ]) {
+          positions.push(...at(u, v, h).toArray());
+          uv.push(34 * u, v * 10 + h);
+        }
+        const k = i * 2;
+        if (i) index.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+      g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      g.setIndex(index);
+      g.computeVertexNormals();
+      const material = m.clone();
+      material.side = T.DoubleSide;
+      obj(g, material, 0, 0, 0, roof);
+    }
+    band(0, 0, 1, 0, soffit);
+    band(0, 0.45, 1, 0.45, marble);
+    band(1, 0, 1, 0.45, marble);
+    band(0, 0, 0, 0.45, bronze);
+    for (let v of [0.95, 0.82])
+      sweep(
+        roof,
+        Array.from({ length: segments + 1 }, (_, i) =>
+          at(i / segments, v, -0.046),
+        ),
+        v === 0.95 ? 0.051 : 0.019,
+        v === 0.95 ? red : warm,
+      );
+    for (let i = 1; i < segments; i += compactGPU ? 2 : 1) {
+      const a = at(i / segments, 0.1, -0.035),
+        b = at(i / segments, 0.947, -0.035);
+      const strut = box(
+        (a.x + b.x) / 2,
+        (a.y + b.y) / 2,
+        (a.z + b.z) / 2,
+        0.058,
+        0.087,
+        a.distanceTo(b),
+        oak,
+        roof,
+      );
+      strut.rotation.x = -Math.atan2(b.y - a.y, b.z - a.z);
+    }
+    for (const x of [-15, -5, 5, 15]) {
+      const a = at((x + 17.85) / 34.02, 0.56, 0);
+      drum(x, (a.y - 0.6) / 2, 0.72, 0.078, a.y + 0.61, brass, roof);
+    }
+  }
+  canopy();
+  // The outer ribs twist around the pool and carry the projecting sun terrace.
+  for (let j = 0; j < 9; j++) {
+    const t = j / 8;
+    const path = [
+      new V(18.4 - 0.7 * t, 0, -2.2 + 5.4 * t),
+      new V(19.7 - 1.6 * t, 3.4, -1 + 6 * t),
+      new V(18.5 - 1.3 * t, 6.8, -2 + 7.4 * t),
+      new V(16.2 - 4 * t, 9.6, 0.8 + 5.7 * t),
+    ];
+    sweep(stairs, path, 0.125, j % 4 === 0 ? brass : oak);
+    if (j === 8)
+      sweep(
+        stairs,
+        path.map((p) => p.clone().add(new V(0, 0, 0.13))),
+        0.026,
+        warm,
+      );
+  }
+  for (const [parent, x, z] of [
+    [top, 16.65, 4.48],
+    [ops, -3.4, 6.55],
+    [social, 15, 6.33],
+  ]) {
+    slab(parent, contour(x, z, 3.12, 1.04, 0.49), 0, 0.46, marble);
+    slab(parent, contour(x, z, 2.93, 0.92, 0.44), 0.46, 0.04, wall);
+    for (let k = -2; k <= 2; k++)
+      furnish(
+        parent,
+        "fern_02",
+        x + k * 0.54,
+        z,
+        1.38 - 0.27 * Math.abs(k),
+        k * 2,
+        0.33,
+      );
+  }
   const poolShape = contour(12.5, 1.15, 10.1, 6.9, 2.7);
   for (let [i, p] of floors.entries()) {
+    if (i === 3) continue;
     let edge = outline(i),
       inner = outline(i, 0.13);
-    const lip = slab(p, edge, -0.355, 0.246, marble, 0.045);
-    if (i === 3) {
-      let pos = lip.geometry.attributes.position;
-      for (let n = 0; n < pos.count; n++) {
-        const lift = 0.57 * Math.exp(-(((pos.getX(n) + 11) / 6) ** 2));
-        if (pos.getY(n) > 0.126) pos.setY(n, pos.getY(n) + lift);
-      }
-      lip.geometry.computeVertexNormals();
-    }
+    slab(p, edge, -0.355, 0.246, marble, 0.045);
     slab(p, inner, -0.445, 0.1, bronze);
     slab(p, outline(i, 0.19), -0.492, 0.039, soffit);
     let points = outline(i, 0.065)
@@ -191,9 +320,38 @@ function buildVilla(lib) {
       .slice(0, -1)
       .map((a) => new V(a.x, -0.415, -a.y));
     sweep(p, points, 0.029, red, true);
+    if (i > 0) {
+      const rail = points.filter((v) => v.z > 4.1 && v.x > -13);
+      const vertices = [],
+        indices = [];
+      rail.forEach(({ x, z }, k) => {
+        vertices.push(x, 0.045, z, x, 0.94, z);
+        if (k)
+          indices.push(
+            k * 2 - 2,
+            k * 2 - 1,
+            k * 2,
+            k * 2,
+            k * 2 - 1,
+            k * 2 + 1,
+          );
+        if (k % 3 === 0 || k === rail.length - 1)
+          drum(x, 0.47, z, 0.023, 0.94, bronze, p);
+      });
+      const pane = new T.BufferGeometry();
+      pane.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+      pane.setIndex(indices);
+      pane.computeVertexNormals();
+      obj(pane, glass, 0, 0, 0, p);
+      sweep(
+        p,
+        rail.map(({ x, z }) => new V(x, 0.94, z)),
+        0.034,
+        brass,
+      );
+    }
     let surfaceShape = outline(i, 0.07);
     slab(p, surfaceShape, -0.08, 0.059, i === 3 ? steel : deck, 0.014);
-    if (i === 3) continue;
     const ceiling = slab(p, outline(i, 0.32), 4.488, 0.065, soffit, 0.006);
     ceiling.name = "ceiling";
     mirror(p, outline(i, 0.1), 0.005);
@@ -985,7 +1143,7 @@ function buildVilla(lib) {
   ops.add(core);
   halo(ops, 0, 2.39, -1.01, 7, 6, 0xff1527, 0.37);
   // The cliff tapers towards the water under the cantilever.
-  const crag = new T.IcosahedronGeometry(1, 5),
+  const crag = new T.IcosahedronGeometry(1, compactGPU ? 1 : 5),
     attr = crag.attributes.position;
   for (let n = 0; n < attr.count; n++) {
     const v = new V().fromBufferAttribute(attr, n);
@@ -997,7 +1155,7 @@ function buildVilla(lib) {
     attr.setXYZ(n, v.x, v.y, v.z);
   }
   crag.computeVertexNormals();
-  for (let i = 0; i < 84; i++) {
+  for (let i = 0; i < (compactGPU ? 34 : 84); i++) {
     const x = rand() * 28 - 17;
     const m = obj(
       crag,
@@ -1010,7 +1168,7 @@ function buildVilla(lib) {
     m.scale.set(1.64 + rand() * 3, 4.75 + rand() * 1.04, 2.08 + rand() * 2.11);
     m.rotation.y = i;
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < (compactGPU ? 5 : 12); i++) {
     const x = -16 + rand() * 26;
     const b = furnish(
       island,
@@ -1030,7 +1188,7 @@ function buildVilla(lib) {
       Y = 6 + j * 2.1;
     const rock = obj(crag, basalt, X, Y - 9, Z, island);
     rock.scale.set(3.54, 10, 5.6);
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < (compactGPU ? 2 : 7); i++) {
       const plants = furnish(
         island,
         "fern_02",

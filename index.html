@@ -130,7 +130,16 @@
     </dialog>
     <script src="three.min.js"></script>
     <script src="addons.js"></script>
-    <script src="materials.js"></script>
+    <script>
+      window.compactGPU = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width,screen.height)<1024);
+      window.assetsReady=new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.onload=resolve;
+        script.onerror=()=>reject(new Error("Recursos 3D indisponíveis"));
+        script.src=compactGPU?"mobile.js":"materials.js";
+        document.head.append(script);
+      });
+    </script>
     <script src="render.js"></script>
     <script src="interiors.js"></script>
     <script src="android.js"></script>

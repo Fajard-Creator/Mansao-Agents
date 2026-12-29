@@ -1,4 +1,5 @@
 async function mansion(T) {
+  await window.assetsReady;
   const canvas = $("world"),
     world = new T.Scene(),
     cam = new T.PerspectiveCamera(36, 1, 0.08, 350),
@@ -28,8 +29,8 @@ async function mansion(T) {
     return o;
   }
   const cube = new T.BoxGeometry(),
-    tube = new T.CylinderGeometry(1, 1, 1, 32),
-    ball = new T.SphereGeometry(1, 20, 16);
+    tube = new T.CylinderGeometry(1, 1, 1, compactGPU ? 10 : 32),
+    ball = new T.SphereGeometry(1, compactGPU ? 10 : 20, compactGPU ? 7 : 16);
   function obj(g, c, x, y, z, parent = world, opacity = 1) {
     let mat = c.isMaterial
       ? c
@@ -95,22 +96,19 @@ async function mansion(T) {
     m.scale.set(w, h, 1);
     p.add(m);
   }
+  const shadowPlane = new T.PlaneGeometry(),
+    shadowMaterial = new T.MeshBasicMaterial({
+      map: haze,
+      color: 0,
+      transparent: true,
+      opacity: 0.86,
+      depthWrite: false,
+    });
+  shadowMaterial.userData.batch = compactGPU;
   function shadow(p, x, z, w, d) {
-    let m = obj(
-      new T.PlaneGeometry(w, d),
-      new T.MeshBasicMaterial({
-        map: haze,
-        color: 0,
-        transparent: true,
-        opacity: 0.86,
-        depthWrite: false,
-      }),
-      x,
-      0.047,
-      z,
-      p,
-    );
+    let m = obj(shadowPlane, shadowMaterial, x, 0.047, z, p);
     m.rotation.x = -pi / 2;
+    m.scale.set(w, d, 1);
   }
 
   const clock = { value: 0 };
@@ -137,12 +135,12 @@ async function mansion(T) {
   lighting(T, [...floors, stairs, island], night);
   const crew = buildCrew(lib, architecture);
   portraits(T, renderer, world, crew);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !compactGPU;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   world.add(sun.target);
   sun.target.position.set(0, 6, 0);
   sun.position.set(10, 16, 19);
-  sun.castShadow = true;
+  sun.castShadow = !compactGPU;
   sun.shadow.mapSize.set(4096, 2048);
   Object.assign(sun.shadow.camera, {
     left: -21,
@@ -357,8 +355,8 @@ async function mansion(T) {
     render();
   };
   let target = new V(0, 7, 0),
-    angle = 0,
-    pitch = 0.062,
+    angle = 0.254,
+    pitch = 0.186,
     zoom = 1,
     focus = null,
     floor = null;
@@ -367,8 +365,8 @@ async function mansion(T) {
     $("detail").classList.remove("show");
     floor = f;
     focus = j;
-    angle = 0;
-    pitch = f === null ? 0.062 : 0.129;
+    angle = f === null ? 0.254 : 0;
+    pitch = f === null ? 0.186 : 0.129;
     zoom = 1;
     $("rooms").value = j === null ? "" : f + ":" + j;
     $("home").classList.toggle("active", f === null);
@@ -577,10 +575,17 @@ async function mansion(T) {
     )
       choose(Math.floor(point.y / 5), Math.round(point.x / 10) + 1);
   };
+  let quality = 1,
+    frames = 0,
+    windowStart = 0,
+    fastWindows = 0;
   function resize() {
     cam.aspect = innerWidth / innerHeight;
     cam.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+    const limit = compactGPU
+      ? Math.min(1.5, Math.sqrt(800000 / (innerWidth * innerHeight)))
+      : 1.65;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, limit) * quality);
     renderer.setSize(innerWidth, innerHeight, false);
     fx.resize();
   }
@@ -589,6 +594,30 @@ async function mansion(T) {
   let previous = 0,
     lastAgent = null;
   function frame(ms) {
+    if (compactGPU) {
+      if (!windowStart || ms - previous > 500) {
+        windowStart = ms;
+        frames = 0;
+      }
+      frames++;
+      if (ms - windowStart >= 1800) {
+        const fps = (1000 * frames) / (ms - windowStart);
+        fastWindows = fps > 57 ? fastWindows + 1 : 0;
+        const next =
+          fps < 48
+            ? Math.max(0.6, quality - 0.2)
+            : fastWindows >= 4
+              ? Math.min(1, quality + 0.2)
+              : quality;
+        if (Math.abs(next - quality) > 0.01) {
+          quality = next;
+          resize();
+          fastWindows = 0;
+        }
+        windowStart = ms;
+        frames = 0;
+      }
+    }
     const dt = Math.min(0.06, (ms - previous) / 1000),
       t = ms / 1000,
       k = previous ? 1 - Math.exp(-dt * 5) : 1;
@@ -613,8 +642,8 @@ async function mansion(T) {
     let follow = crew.find((v) => v.a.id === selected);
     if (selected !== lastAgent) {
       zoom = 1;
-      angle = 0;
-      pitch = selected || floor !== null ? 0.16 : 0.062;
+      angle = selected || floor !== null ? 0 : 0.254;
+      pitch = selected || floor !== null ? 0.16 : 0.186;
       lastAgent = selected;
     }
     const shot = touring ? direct(clock.value - demoStart) : null;
@@ -643,7 +672,7 @@ async function mansion(T) {
         ? follow.root.position.clone().add(new V(0, 1, 0))
         : new V(
             focus === null ? 0 : 10 * (focus - 1),
-            floor === null ? 7.1 : 5 * floor + 1.8,
+            floor === null ? 7.92 : 5 * floor + 1.8,
             focus === null ? 0 : -0.65,
           );
     const radius = shot
@@ -653,7 +682,11 @@ async function mansion(T) {
           ? Math.max(4.76, 3 / cam.aspect)
           : focus !== null
             ? Math.max(11.6, 18.5 / cam.aspect)
-            : Math.max(f === null ? 34 : 20, (wide ? 73 : 72) / cam.aspect));
+            : Math.max(
+                f === null ? (innerHeight < 500 ? 50 : 42) : 20,
+                (wide ? 79 : compactGPU && cam.aspect < 1 ? 67 : 73) /
+                  cam.aspect,
+              ));
     const yaw = shot ? shot.yaw : angle,
       elevation = shot ? shot.elevation : pitch;
     target.lerp(aim, shot ? 1 : k);

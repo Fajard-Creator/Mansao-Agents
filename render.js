@@ -6,7 +6,10 @@ async function studio(T, renderer, world, cam, clock, night) {
   const assets = window.ultronAssets,
     maps = {},
     models = {};
-  const env = await new RGBELoader().loadAsync(assets["lounge.hdr"]);
+  const env = compactGPU
+    ? await textures.loadAsync(assets["coast.png"])
+    : await new RGBELoader().loadAsync(assets["lounge.hdr"]);
+  if (compactGPU) env.colorSpace = T.SRGBColorSpace;
   const pmrem = new T.PMREMGenerator(renderer);
   world.environment = pmrem.fromEquirectangular(env).texture;
   env.dispose();
@@ -32,11 +35,12 @@ async function studio(T, renderer, world, cam, clock, night) {
         const map = await textures.loadAsync(data);
         if (!id.includes("nor_gl")) map.colorSpace = T.SRGBColorSpace;
         map.wrapS = map.wrapT = T.RepeatWrapping;
-        map.anisotropy = 8;
+        map.anisotropy = compactGPU ? 2 : 8;
         maps[id.split(".")[0]] = map;
       }
     }),
   );
+  window.ultronAssets = { land: assets.land };
   const vertexShader = `varying vec2 vUv;
  void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}`;
 
@@ -99,6 +103,27 @@ async function studio(T, renderer, world, cam, clock, night) {
   const mirrors = [];
   let reflecting = false;
   function mirror(parent, shape, y, water = false) {
+    if (compactGPU) {
+      if (!water) return;
+      const pool = new T.Mesh(
+        new T.ShapeGeometry(shape, 12),
+        new T.ShaderMaterial({
+          uniforms: { clock, night, sky: { value: maps.coast } },
+          vertexShader: `varying vec2 st;void main(){st=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+          fragmentShader: `varying vec2 st;uniform float clock,night;uniform sampler2D sky;
+        void main(){
+          float ripple=sin(st.y*23.+sin(st.x*4.+clock)*2.+clock)+.5*sin(dot(st,vec2(7.,38.))-clock*1.37);
+          vec2 uv=vec2(.42+(st.x-7.)*.051,.53+st.y*.06+.027*ripple);
+          vec3 water=vec3(.018,.39,.52)*(.88+.17*ripple);
+          gl_FragColor=vec4(water+texture2D(sky,uv).rgb*(.63-.45*night),1.);
+        }`,
+        }),
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.y = y;
+      parent.add(pool);
+      return pool;
+    }
     const shader = {
       uniforms: {
         ...Reflector.ReflectorShader.uniforms,
@@ -167,13 +192,17 @@ async function studio(T, renderer, world, cam, clock, night) {
     mirrors.push(m);
     return m;
   }
-  const half = { type: T.HalfFloatType };
+  const half = {
+    type: renderer.extensions.has("EXT_color_buffer_float")
+      ? T.HalfFloatType
+      : T.UnsignedByteType,
+  };
   const frame = new T.WebGLRenderTarget(2, 2, {
     ...half,
     depthTexture: new T.DepthTexture(2, 2),
-    samples: renderer.capabilities.isWebGL2 ? 2 : 0,
+    samples: !compactGPU && renderer.capabilities.isWebGL2 ? 2 : 0,
   });
-  const levels = [2, 4, 8, 16, 32].map(
+  const levels = (compactGPU ? [2, 4] : [2, 4, 8, 16, 32]).map(
     () => new T.WebGLRenderTarget(2, 2, { ...half, depthBuffer: false }),
   );
   const pass = new T.Scene(),
@@ -201,6 +230,7 @@ async function studio(T, renderer, world, cam, clock, night) {
  }`,
   });
   const finish = new T.ShaderMaterial({
+    defines: compactGPU ? { COMPACT: 1 } : {},
     vertexShader,
     depthTest: false,
     uniforms: {
@@ -216,7 +246,11 @@ async function studio(T, renderer, world, cam, clock, night) {
  float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
  void main(){
  vec3 col=texture2D(src,vUv).rgb;
- float z=depth(vUv);float grain=hash(gl_FragCoord.xy);
+ float grain=hash(gl_FragCoord.xy);
+ #ifdef COMPACT
+ col+=.18*texture2D(b0,vUv).rgb+.23*texture2D(b1,vUv).rgb;
+ #else
+ float z=depth(vUv);
  if(z<150.){
  float occlusion=0.;
  vec2 dir=vec2(cos(grain*3.14),sin(grain*3.14));
@@ -231,6 +265,7 @@ async function studio(T, renderer, world, cam, clock, night) {
  col*=exp(-.158*occlusion);
  }
  col+=.125*texture2D(b0,vUv).rgb+.14*texture2D(b1,vUv).rgb+.115*texture2D(b2,vUv).rgb+.112*texture2D(b3,vUv).rgb+.086*texture2D(b4,vUv).rgb;
+ #endif
  col*=1.-.42*dot(vUv-.5,vUv-.5);
  col*=1.14;
  col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
@@ -320,7 +355,7 @@ function lighting(T, parts, night) {
       if (!m.isMesh || m.isReflector) return;
       shade(m.material);
       if (
-        m.material.transparent ||
+        (m.material.transparent && !m.material.userData.batch) ||
         m.isInstancedMesh ||
         m.geometry.attributes.position.count > 90000
       )
