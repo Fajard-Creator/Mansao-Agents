@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "c3po-2026-12-29-ascensao-graficos",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Ascensão — pacote gráfico publicado",
+      "result": "Avaliação gráfica com equipe e juiz; pacote publicado no saint-seiya-idle (commit 81afd60): contato macio, grade por domínio, sol/sombra, teto 60fps no celular e HUD.",
+      "start": "2026-12-29T22:18:33Z",
+      "end": "2026-12-29T22:32:12Z",
+      "link": "https://github.com/Fajard-Creator/saint-seiya-idle/commit/81afd6088681d425027af1885163ae9dc1e0f6f5"
+    },
+    {
       "id": "jarvis-presence-1798565658423",
       "role": "jarvis",
       "project": "mansao",
