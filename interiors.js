@@ -209,6 +209,90 @@ function buildVilla(lib) {
     }
     for (let j = 0; j < 3; j++) {
       let x = (j - 1) * 10.24;
+      if (i === 1 && j === 2) {
+        // A winter garden and a ribbed limestone screen frame the view from Clareza.
+        for (let k = 0; k <= 12; k++) {
+          let X = 5.12 + k * 0.853;
+          box(X, 2.23, -4.86, 0.045, 4.46, 0.094, brass, p);
+          if (k < 12) box(X + 0.425, 2.23, -4.86, 0.844, 4.46, 0.023, glass, p);
+        }
+        for (let side of [-1, 1]) {
+          const centre = x + side * 3.6;
+          soft(p, centre, 0.27, -3.75, 2.45, 0.53, 1.16, 0.16, marble);
+          for (let n = 0; n < 4; n++)
+            furnish(
+              p,
+              "potted_plant_04",
+              centre + side * (n - 1.5) * 0.51,
+              -3.76,
+              1.43 + Math.sin(n * 2) * 0.62,
+              n + side,
+              0.4,
+            );
+        }
+        for (let k = -11; k <= 11; k++)
+          box(x + k * 0.178, 2.23, -4.36, 0.141, 4.44, 0.25, marble, p);
+        soft(p, x, 3.22, -4.11, 3.97, 0.65, 0.153, 0.06, steel);
+        label(p, x, 3.23, -4, "Clareza");
+        for (let s of [-1, 1]) {
+          const light = ring(p, x + 2 * s, 3.69, -1.32, 1.49, aqua, 0.021);
+          light.scale.y = 0.45;
+          for (let d of [-1, 1])
+            drum(x + 2 * s + d * 1.48, 4.068, -1.32, 0.009, 0.75, steel, p);
+        }
+        continue;
+      }
+      if (i === 1 && j === 0) {
+        // Blackened steel, vertical rack bays and an amber light frame for the game lab.
+        box(x, 2.23, -4.87, 10.24, 4.48, 0.2, black, p);
+        for (let side of [-1, 1]) {
+          for (let k = 0; k < 2; k++) {
+            const X = x + side * (3.54 + k * 0.88);
+            soft(p, X, 2.21, -4.24, 0.825, 4.33, 0.83, 0.054, steel);
+            for (let row = 0; row < 18; row++) {
+              const y = 0.29 + 0.224 * row;
+              box(X, y, -3.794, 0.721, 0.189, 0.055, black, p);
+              for (let d = 0; d < 4; d++)
+                box(
+                  X - 0.247 + d * 0.065,
+                  y,
+                  -3.762,
+                  0.032,
+                  0.022,
+                  0.012,
+                  (row + d * k) % 3 ? warm : bronze,
+                  p,
+                );
+              box(X + 0.153, y, -3.755, 0.294, 0.066, 0.019, steel, p);
+            }
+          }
+          sweep(
+            p,
+            [
+              new V(x + 2.92 * side, 0.06, -4),
+              new V(x + 2.92 * side, 2.98, -4),
+              new V(x + 2.11 * side, 3.96, -4),
+              new V(x, 3.98, -4),
+            ],
+            0.021,
+            warm,
+          );
+          for (let k = 0; k < 4; k++) {
+            box(
+              x + 2.22 * side,
+              4.401,
+              -3.9 + k * 1.5,
+              3.74,
+              0.04,
+              0.058,
+              warm,
+              p,
+            ).rotation.y = side * 0.17;
+          }
+        }
+        label(p, x, 3.38, -4.46, "KLEOS");
+        continue;
+      }
       if (i === 0 && j === 2) {
         for (let k = 0; k < 7; k++) {
           box(5.08 + k * 1.71, 2.24, -4.87, 0.061, 4.49, 0.095, steel, p);
@@ -242,7 +326,13 @@ function buildVilla(lib) {
             p,
           );
         box(x + s * 2.92, 2.25, -4.415, 0.025, 4.47, 0.05, warm, p);
-        if (i !== 2 || j === 1) shelf(p, x + s * 4.27, j + i);
+        if (i === 0 && j === 1) {
+          box(x + s * 4.28, 2.22, -4.48, 1.49, 4.46, 0.21, oak, p);
+          drum(x + 4.07 * s, 0.94, -3.48, 0.024, 1.84, brass, p);
+          drum(x + 4.07 * s, 0.072, -3.48, 0.335, 0.12, steel, p);
+          drum(x + 4.07 * s, 1.81, -3.48, 0.421, 0.46, warm, p);
+          halo(p, x + 4.07 * s, 1.86, -2.99, 2.2, 2.2, 0xffbd83, 0.33);
+        } else if (i !== 2 || j === 1) shelf(p, x + s * 4.27, j + i);
         else box(x + s * 4.31, 2.2, -4.58, 1.11, 4.39, 0.1, bronze, p);
       }
       box(x, 4.31, -4.19, 9.85, 0.055, 0.1, warm, p);
@@ -752,17 +842,58 @@ function buildVilla(lib) {
   ]) {
     shadow(p, x, -1.81, 11, 4);
     const c = j === 0 ? warm : j === 1 ? red : aqua;
-    soft(p, x, 0.921, -1.8, 8.4, 0.167, 1.347, 0.073, walnut);
-    soft(p, x, 0.846, -1.131, 8.38, 0.022, 0.037, 0.009, c);
+    if (j === 1) {
+      slab(p, contour(x, -2.4, 8.66, 2.55, 1.2), 0.871, 0.11, walnut);
+      slab(p, contour(x, -2.4, 8.64, 2.55, 1.2), 0.825, 0.032, brass);
+      for (let s of [-1, 1])
+        drum(x + 2.33 * s, 0.427, -2.37, 0.62, 0.84, bronze, p, 1.22);
+      bouquet(p, 0, 1.02, -2.54);
+    } else {
+      for (let side of [-1, 1]) {
+        const X = x + side * 2;
+        soft(
+          p,
+          X,
+          0.921,
+          -1.8,
+          3.938,
+          0.167,
+          1.347,
+          0.072,
+          j === 2 ? marble : steel,
+        );
+        soft(p, X, 0.846, -1.131, 3.905, 0.022, 0.037, 0.009, c);
+        if (j === 2) soft(p, X, 0.42, -1.89, 1.34, 0.83, 0.79, 0.15, marble);
+      }
+    }
     for (let k = 0; k < 4; k++) {
       let X = x - 3 + 2 * k;
-      box(X, 0.399, -2.03, 0.132, 0.81, 0.67, bronze, p);
+      if (j === 0) soft(p, X, 0.412, -2.03, 0.562, 0.819, 0.831, 0.045, steel);
       box(X, 1.23, -1.792, 0.081, 0.48, 0.081, brass, p);
       box(X, 1.012, -1.78, 0.51, 0.022, 0.27, steel, p);
-      display(p, X, 1.63, -1.68, 1.571, 0.774, j, k);
+      display(
+        p,
+        X,
+        j === 1 ? 1.42 : 1.63,
+        -1.68,
+        j === 1 ? 1.08 : 1.571,
+        j === 1 ? 0.53 : 0.774,
+        j,
+        k,
+      );
       box(X, 1.023, -1.297, 0.714, 0.047, 0.252, steel, p);
       for (let n = 0; n < 4; n++)
-        box(X, 1.05, -1.377 + n * 0.056, 0.64, 0.012, 0.018, bronze, p);
+        for (let col = -6; col <= 6; col++)
+          box(
+            X + col * 0.049,
+            1.05,
+            -1.377 + n * 0.056,
+            0.043,
+            0.013,
+            0.041,
+            j === 2 ? ivory : bronze,
+            p,
+          );
       halo(
         p,
         X,
@@ -774,9 +905,10 @@ function buildVilla(lib) {
         0.18,
       );
     }
-    if (p === ops)
+    if (p === ops && j === 0)
       for (let s of [-1, 1])
         display(p, x + 1.46 * s, 2.28, -4.238, 2.5, 1.18, j, s + 6);
+    if (j === 2) display(p, x + 0.24, 2.37, -4.02, 3.64, 1.011, 2, 6);
   }
   for (let s of [-1, 1]) {
     furnish(top, "modern_arm_chair_01", s * 3.86, 0.95, 1.16, -s * 1.25);
@@ -890,6 +1022,27 @@ function buildVilla(lib) {
       -1.55 - rand() * 2.81,
     );
     b.rotation.x = 0.43;
+  }
+  // Clusters on three ledges give the side glazing real parallax.
+  for (let j = 0; j < 3; j++) {
+    const X = -23.5 - j * 3.2,
+      Z = -4 - j * 4,
+      Y = 6 + j * 2.1;
+    const rock = obj(crag, basalt, X, Y - 9, Z, island);
+    rock.scale.set(3.54, 10, 5.6);
+    for (let i = 0; i < 7; i++) {
+      const plants = furnish(
+        island,
+        "fern_02",
+        X + rand() * 3 - 1.2,
+        Z + rand() * 5 - 2.5,
+        1.85 + rand(),
+        i,
+        Y - 0.81 + rand(),
+      );
+      plants.rotation.z = rand() * 0.5 - 0.25;
+    }
+    furnish(island, "potted_plant_02", X, Z, 5.32, 1 + j, Y - 1.09);
   }
   return {
     rooms,

@@ -26,21 +26,23 @@ GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar 
 
 A página usa WebGL 2 e uma cópia local do Three.js 0.160.0, com licença em `THREE-LICENSE.txt`. Use um navegador com aceleração gráfica e suporte a renderização HDR. A cena abre sem internet. A sincronização pública depende de conexão.
 
-- **Tour 3D** mostra uma sequência de 12 tomadas com o roteiro simulado, sem exibir a central nem os detalhes das tarefas. Para voltar aos controles, pressione Esc ou clique em **Sair do tour**.
+- **Tour 3D** mostra uma sequência de 18 tomadas com o roteiro simulado, sem exibir a central nem os detalhes das tarefas. Para voltar aos controles, pressione Esc ou clique em **Sair do tour**.
 
-- Em **Demonstração**, os quatro robôs saem do lounge, sobem para KLEOS e Clareza, visitam a sala executiva e retornam. A simulação leva cerca de 85 segundos em condições normais. Ao sair, as posições anteriores são restauradas e as rotas voltam a seguir os estados dos agentes.
+- Em **Demonstração**, os quatro robôs saem do lounge, sobem para KLEOS e Clareza, visitam a sala executiva e retornam. A simulação leva cerca de 114 segundos em condições normais. Ao sair, as posições anteriores são restauradas e as rotas voltam a seguir os estados dos agentes.
 - Clique em um agente para acompanhá-lo e em **Mansão** para retornar. Arraste a cena para girar. Use a roda do mouse ou o gesto de pinça para aproximar.
 - Selecione um piso ou use **Visitar sala** para enquadrar um dos nove ambientes. Reserva A e Reserva B estão livres. A associação de novos projetos exige alterações no código e na configuração da ponte.
 - O botão de iluminação alterna entre entardecer e noite. O alto-falante ativa som ambiente sintetizado.
-- **Central** contém comandos, fila local e atividade dos repositórios. Antes de compartilhar a tela, entre em demonstração para ocultar as tarefas. A sincronização continua em segundo plano.
+- **Central** contém comandos, fila local e atividade dos repositórios. Antes de compartilhar a tela, entre em demonstração para ocultar as tarefas. A seleção do agente e o conteúdo do detalhe são limpos nas duas formas de saída. A sincronização continua em segundo plano.
 
 ## Desenvolvimento
 
-`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O oceano distante é um fundo panorâmico com brilho animado. A água da piscina reflete a cena em tempo real. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
+`villa.js` controla as rotas e a câmera. `control.js` gerencia status e comandos. `interiors.js` monta o edifício, o mobiliário e o globo. `android.js` define os personagens, os retratos e a animação. `render.js` cuida da iluminação, dos reflexos e da composição final. O cenário costeiro combina projeção angular da paisagem, ondas procedurais e vegetação em profundidade. A piscina reflete o edifício e o exterior em tempo real. O script anterior `tools/villa.py` é legado e não atualiza esta versão.
 
-Com o servidor local na porta 8787, Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, percorre os três andares e verifica a distância entre os personagens, os controles de apresentação, o áudio e a central. Não envia tarefas.
+Para uma verificação sem rede, execute `node tools/traffic.cjs` e `node tools/bridge.cjs`. O primeiro simula o trânsito com partidas desencontradas a 30, 60, 90 e 120 fps. O segundo simula a passagem de 25 minutos, a conclusão de um processo e a chegada de uma atualização externa. A ponte renova o horário do trabalho local ativo a cada consulta. O limite de 20 minutos continua valendo para arquivos de sessões externas.
 
-Para exportar o tour localmente, execute `node tools/film.cjs` na raiz com Chrome, WebCodecs, `playwright-core` e `mp4-muxer@5.2.2`. O script grava uma versão sem áudio de 85 segundos em 2560 × 1440 a 30 fps e três imagens em `artifacts/`. A pasta é ignorada pelo Git. Uma nova exportação substitui os arquivos anteriores.
+Com o servidor local na porta 8787 (ou a porta configurada em `ULTRON_PORT`), Chrome instalado e `playwright-core` disponível para Node, execute `node tools/smoke.cjs`. O teste usa respostas simuladas do GitHub, percorre os três andares e verifica a distância entre os personagens, os controles de apresentação, o áudio e a central. Não envia tarefas.
+
+Para exportar o tour localmente, execute `node tools/film.cjs` na raiz com Chrome, WebCodecs, `playwright-core` e `mp4-muxer@5.2.2`. O script grava uma versão sem áudio de 114 segundos em 2560 × 1440 a 30 fps e quatro imagens em `artifacts/`. A pasta é ignorada pelo Git. O arquivo `ULTRON-Tour-v2-1440p.mp4` fica separado do vídeo original. Outra exportação da mesma versão substitui o vídeo v2.
 
 ## Recursos gráficos
 

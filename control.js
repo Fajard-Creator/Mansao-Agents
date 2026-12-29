@@ -327,12 +327,9 @@ async function syncBridge() {
     const data = await r.json();
     if (data.protocol !== "ultron-v1") throw Error();
     bridge = true;
-    for (const a of AGENTS) {
-      const status = data.agents?.[a.id];
-      if (validStatus(status) && status.state !== "idle")
-        remote[a.id] = checked(status);
-      else if (!external.has(a.id)) delete remote[a.id];
-      if (status?.state !== "idle") external.delete(a.id);
+    for (const { id } of AGENTS) {
+      local[id] = data.agents?.[id];
+      reconcile(id);
     }
     $("mode").textContent = "Ponte local conectada";
     $("hint").textContent =
@@ -341,8 +338,8 @@ async function syncBridge() {
     return true;
   } catch {
     if (bridge) {
-      remote = {};
       bridge = false;
+      AGENTS.forEach(({ id }) => reconcile(id));
       render();
     }
     $("mode").textContent = "Central de comando · fila local";
@@ -351,12 +348,26 @@ async function syncBridge() {
     return false;
   }
 }
-const external = new Set();
+const external = {},
+  local = {};
+function reconcile(id) {
+  const here = bridge && local[id],
+    there = external[id];
+  const live = validStatus(here) && ["working", "queued"].includes(here.state);
+  const localTime = Date.parse(here?.updatedAt) || 0;
+  const latest =
+    validStatus(here) &&
+    here.state !== "idle" &&
+    (live || !there || localTime >= (Date.parse(there.updatedAt) || 0))
+      ? here
+      : there;
+  if (latest) remote[id] = checked(latest);
+  else delete remote[id];
+}
 async function syncRemote() {
   await syncBridge();
   await Promise.all(
     AGENTS.map(async (a) => {
-      if (bridge && remote[a.id] && !external.has(a.id)) return;
       try {
         const r = await fetch(
           "https://raw.githubusercontent.com/Fajard-Creator/Mansao-Agents/main/status/" +
@@ -369,22 +380,11 @@ async function syncRemote() {
         const d = await r.json();
         if (!validStatus(d) || (!projectBy(d.project) && d.state === "working"))
           throw Error();
-        if (
-          d.state === "working" &&
-          (!Number.isFinite(Date.parse(d.updatedAt)) ||
-            Date.now() - Date.parse(d.updatedAt) > 20 * 60e3)
-        )
-          d.state = "blocked";
-        if (!bridge || !remote[a.id] || external.has(a.id)) {
-          remote[a.id] = d;
-          external.add(a.id);
-        }
+        external[a.id] = d;
       } catch {
-        if (external.has(a.id)) {
-          delete remote[a.id];
-          external.delete(a.id);
-        }
+        delete external[a.id];
       }
+      reconcile(a.id);
     }),
   );
   render();

@@ -41,12 +41,12 @@ fs.mkdirSync(output, { recursive: true });
         ),
       });
     });
-    await p.goto("http://127.0.0.1:8787/");
+    await p.goto(`http://127.0.0.1:${process.env.ULTRON_PORT || 8787}/`);
     await p.addScriptTag({ path: require.resolve("mp4-muxer") });
     await p.waitForFunction(() => !!window.tick, null, { timeout: 60000 });
     await p.exposeFunction("saveFrame", (n, data) =>
       fs.writeFileSync(
-        path.join(output, "ultron-" + n + ".jpg"),
+        path.join(output, "ultron-v2-" + n + ".jpg"),
         Buffer.from(data.split(",")[1], "base64"),
       ),
     );
@@ -86,7 +86,7 @@ fs.mkdirSync(output, { recursive: true });
         const fade = c.createLinearGradient(0, height * 0.74, 0, height);
         fade.addColorStop(0, "transparent");
         fade.addColorStop(1, "rgba(4,5,9,.79)");
-        for (let i = 0; i < 85 * fps; i++) {
+        for (let i = 0; i < 114 * fps; i++) {
           if (fail) throw fail;
           let ms = (i * 1000) / fps;
           if (i > 0) window.tick(1 + ((i - 0.5) * 1000) / fps);
@@ -103,8 +103,8 @@ fs.mkdirSync(output, { recursive: true });
           c.font = "500 62px Segoe UI";
           c.fillText(document.querySelector("#chapter").textContent, 108, 1344);
           c.fillStyle = "#ff4449";
-          c.fillRect(0, height - 5, (i / (85 * fps)) * width, 5);
-          if ([63, 805, 1734].includes(i))
+          c.fillRect(0, height - 5, (i / (114 * fps)) * width, 5);
+          if ([63, 838, 997, 2177].includes(i))
             await window.saveFrame(i, canvas.toDataURL("image/jpeg", 0.96));
           const frame = new VideoFrame(canvas, {
             timestamp: Math.round(ms * 1000),
@@ -123,7 +123,7 @@ fs.mkdirSync(output, { recursive: true });
       },
       { width, height, fps },
     );
-    const name = path.join(output, "ULTRON-Tour-1440p.mp4");
+    const name = path.join(output, "ULTRON-Tour-v2-1440p.mp4");
     const size = await p.evaluate(() => filmBytes.length);
     const file = fs.openSync(name, "w");
     try {

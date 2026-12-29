@@ -409,9 +409,8 @@ function buildCrew(lib, design) {
 }
 function gait(v, t, dt, step, dest) {
   const { i, body, spine, head, limbs, root, path } = v;
-  const stair =
-    Math.abs(root.position.y - Math.round(root.position.y / 5) * 5) > 0.01;
-  v.phase += step * (stair ? 5.1 : 4.46);
+  const stair = v.tread;
+  v.phase = stair ? stair.phase * Math.PI : v.phase + step * 4.46;
   v.moving += ((step > 0 ? 1 : 0) - v.moving) * (1 - Math.exp(-dt * 12));
   v.work +=
     ((dest !== "idle" && !path.length ? 1 : 0) - v.work) *
@@ -420,8 +419,9 @@ function gait(v, t, dt, step, dest) {
     work = v.work,
     phase = v.phase;
   const sway = Math.sin(t * 1.41 + i);
-  body.position.y =
-    0.982 - w * (0.026 + 0.054 * Math.sin(phase) ** 2) - (stair ? 0.067 : 0);
+  body.position.y = stair
+    ? 0.844 + 0.014 * Math.cos(phase * 2)
+    : 0.982 - w * (0.026 + 0.054 * Math.sin(phase) ** 2);
   body.position.x = 0.023 * w * Math.cos(phase) + 0.009 * sway * (1 - w);
   spine.rotation.y = -0.143 * w * Math.sin(phase) + 0.066 * sway * (1 - w);
   spine.rotation.x = 0.061 * w + 0.08 * work + 0.018 * Math.sin(2.32 * t + i);
@@ -432,22 +432,62 @@ function gait(v, t, dt, step, dest) {
   for (let { s, hip, knee, foot, arm, elbow, hand } of limbs) {
     const swing = s * Math.sin(phase) * w,
       lift = Math.max(0, s * Math.cos(phase)) * w;
-    const forward = swing * (stair ? 0.218 : 0.335) + s * 0.036 * (1 - w);
-    const drop = body.position.y - 0.097 - lift * (stair ? 0.205 : 0.119);
+    let forward = swing * 0.335 + s * 0.036 * (1 - w);
+    let height = lift * 0.119;
+    if (stair) {
+      // Each foot is planted for one tread and clears the next riser during swing.
+      const { phase: q, dir, flight, stairPoint } = stair;
+      const base =
+        2 * Math.floor((q + 0.5 - (s > 0 ? 0 : 1)) / 2) + (s > 0 ? 0 : 1);
+      const swingTime = Math.max(0, q - base - 0.5);
+      const f = swingTime * swingTime * (3 - 2 * swingTime);
+      const anchor = (n) => {
+        const a = Math.max(0, Math.min(26, n + 0.5)) / 26;
+        return stairPoint(flight, dir === 1 ? a : 1 - a);
+      };
+      const contact = anchor(base).lerp(anchor(base + 2), f);
+      forward =
+        (contact.x - root.position.x) * Math.sin(root.rotation.y) +
+        (contact.z - root.position.z) * Math.cos(root.rotation.y);
+      height =
+        contact.y - root.position.y + 0.145 * Math.sin(Math.PI * swingTime);
+    }
+    const drop = body.position.y - 0.099 - height;
     const bend = 2 * Math.acos(Math.min(1, Math.hypot(forward, drop) / 0.898));
     hip.rotation.x = -Math.atan2(forward, drop) - bend / 2;
     hip.rotation.z = 0.044 * s;
     knee.rotation.x = bend;
-    foot.rotation.x = -hip.rotation.x - bend + 0.23 * lift;
-    arm.rotation.z = s * (0.107 + 0.035 * sway - 0.075 * work);
-    arm.rotation.x = 0.423 * swing + 0.091 - 0.604 * work;
+    foot.rotation.x = -hip.rotation.x - bend + (stair ? 0 : 0.23 * lift);
+    foot.rotation.z = -hip.rotation.z;
+    // Solve upper and lower arm rotation from the wrist target above the keys.
+    const tap = 0.5 + 0.5 * Math.sin(10 * t + s * 2 + i);
+    const reach =
+      0.447 -
+      0.147 +
+      0.021 * Math.sin(3 * t + s) -
+      Math.sin(spine.rotation.x) * 0.396;
+    const down = body.position.y + 0.095 + 0.396 - (1.079 + 0.032 * tap);
+    const flex = Math.acos(
+      Math.max(
+        -1,
+        Math.min(
+          1,
+          (reach ** 2 + down ** 2 - 0.312 ** 2 - 0.279 ** 2) /
+            (2 * 0.312 * 0.279),
+        ),
+      ),
+    );
+    const shoulder =
+      -Math.atan2(reach, down) +
+      Math.atan2(0.279 * Math.sin(flex), 0.312 + 0.279 * Math.cos(flex)) -
+      spine.rotation.x;
+    arm.rotation.z = s * ((0.107 + 0.035 * sway) * (1 - work) - 0.136 * work);
+    arm.rotation.x = (0.423 * swing + 0.091) * (1 - work) + shoulder * work;
     elbow.rotation.x =
-      -0.237 -
-      0.36 * w -
-      0.973 * work +
-      0.032 * sway +
-      work * 0.093 * Math.sin(9 * t + s);
-    hand.rotation.x = 0.26 * work + 0.09 * sway;
+      (-0.237 - 0.36 * w + 0.032 * sway) * (1 - work) - flex * work;
+    hand.rotation.x =
+      (1 - work) * 0.09 * sway +
+      work * (-Math.PI / 2 - shoulder + flex - spine.rotation.x + 0.087);
     hand.rotation.z = -s * work * 1.37;
   }
 }

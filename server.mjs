@@ -19,7 +19,11 @@ if(req.method==='GET' && ['/three.min.js','/addons.js','/materials.js','/render.
  return send(res,200,fs.readFileSync(path.join(root,req.url.slice(1))),type+'; charset=utf-8')
 }
 if(req.method==='GET'&&(req.url==='/'||req.url==='/index.html'))return send(res,200,fs.readFileSync(path.join(root,'index.html')),'text/html; charset=utf-8');
-if(req.method==='GET'&&req.url==='/api/status')return send(res,200,{protocol:'ultron-v1',agents:states});
+if(req.method==='GET'&&req.url==='/api/status'){
+// Only live local jobs can hold 'working'. Exit and spawn errors clear it in finish().
+const agentsNow=Object.fromEntries(Object.entries(states).map(([id,s])=>[id,s.state==='working'?{...s,updatedAt:new Date().toISOString()}:s]));
+return send(res,200,{protocol:'ultron-v1',agents:agentsNow});
+}
 if(req.method==='POST'&&req.url==='/api/tasks'){
 if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin))return send(res,403,{error:'Origem não autorizada'});
 if(!req.headers['content-type']?.startsWith('application/json'))return send(res,415,{error:'JSON obrigatório'});

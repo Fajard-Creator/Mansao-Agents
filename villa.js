@@ -165,67 +165,143 @@ async function mansion(T) {
     m.receiveShadow = true;
     m.castShadow = true;
   });
-  // Routes connect clear aisles and individual work positions. Finish the current route before turning back.
+  // Each route reserves space over time, including the approaches to both landings.
   function route(v, dest) {
-    const { path, i, root, idle } = v;
-    const lane = 3.06 + i * 0.3,
-      x = root.position.x,
-      up = dest !== "idle",
-      y = root.position.y;
+    const { i, root, idle } = v;
+    const lane = 3.23 + i * 0.22,
+      origin = root.position.clone();
     const goal =
-      dest === "executive"
-        ? new V(i * 2 - 3, 10, -0.59)
-        : up
-          ? new V((dest === "kleos" ? -10 : 10) + i * 2 - 3, 5, -0.59)
-          : idle;
-    path.push(new V(x, y, lane));
-    const direction = Math.sign(goal.y - y);
-    for (let level = y / 5; level !== goal.y / 5; level += direction) {
-      const flight = direction > 0 ? level : level - 1;
-      const start = stairPoint(flight, direction > 0 ? 0 : 1),
-        end = stairPoint(flight, direction > 0 ? 1 : 0);
-      if (level === y / 5) path.push(new V(start.x, y, lane), start);
-      for (let j = 1; j <= 52; j++)
-        path.push(stairPoint(flight, direction > 0 ? j / 52 : 1 - j / 52));
-      if (end.y === goal.y) path.push(new V(end.x, goal.y, lane));
+      dest === "idle"
+        ? idle
+        : new V(
+            { executive: 0, kleos: -10, clareza: 10 }[dest] + i * 2 - 3,
+            dest === "executive" ? 10 : 5,
+            -0.845,
+          );
+    let a = origin,
+      time = 0;
+    const path = [];
+    function to(b, stair = null) {
+      const distance = a.distanceTo(b);
+      if (distance < 0.0001) return;
+      const duration = stair?.duration || distance / 2.24;
+      path.push({
+        a,
+        b,
+        start: time,
+        end: time + duration,
+        velocity: b.clone().sub(a).divideScalar(duration),
+        stair,
+      });
+      time += duration;
+      a = b;
     }
-    path.push(new V(goal.x, goal.y, lane), goal);
+    to(new V(a.x, a.y, lane));
+    const dir = Math.sign(goal.y - origin.y);
+    for (let level = origin.y / 5; level !== goal.y / 5; level += dir) {
+      const flight = dir > 0 ? level : level - 1;
+      const start = stairPoint(flight, dir > 0 ? 0 : 1);
+      if (level === origin.y / 5) {
+        to(new V(start.x, start.y, lane));
+        to(start);
+      }
+      for (let j = 0; j < 52; j++) {
+        to(stairPoint(flight, dir > 0 ? (j + 1) / 52 : 1 - (j + 1) / 52), {
+          flight,
+          dir,
+          j,
+          duration: 0.115,
+        });
+      }
+      if (a.y === goal.y) to(new V(a.x, a.y, lane));
+    }
+    to(new V(goal.x, goal.y, lane));
+    to(goal);
+    // Minimum distance of two linearly moving points during each overlapping time interval.
+    const delta = new V(),
+      speed = new V();
+    function conflicts(other, delay) {
+      let j = 0,
+        k = 0;
+      const offset = other.elapsed + delay;
+      while (j < path.length && k < other.path.length) {
+        const p = path[j],
+          q = other.path[k];
+        const begin = Math.max(p.start, q.start - offset),
+          end = Math.min(p.end, q.end - offset);
+        if (begin <= end) {
+          delta
+            .copy(p.a)
+            .sub(q.a)
+            .addScaledVector(p.velocity, begin - p.start)
+            .addScaledVector(q.velocity, q.start - offset - begin);
+          speed.copy(p.velocity).sub(q.velocity);
+          const closest = T.MathUtils.clamp(
+            -delta.dot(speed) / (speed.lengthSq() || 1),
+            0,
+            end - begin,
+          );
+          if (delta.addScaledVector(speed, closest).lengthSq() < 0.98 ** 2)
+            return true;
+        }
+        if (p.end < q.end - offset) j++;
+        else k++;
+      }
+      return false;
+    }
+    let delay = 0;
+    const active = crew.filter((o) => o !== v && o.path.length);
+    while (active.some((o) => conflicts(o, delay))) delay += 0.25;
+    v.elapsed = -delay;
+    v.path = path;
     v.dest = dest;
   }
   const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+  function destination(v) {
+    const s = agentStatus(v.a);
+    return s.state === "demo" && s.project === "executive"
+      ? "executive"
+      : ["working", "demo"].includes(s.state) && projectBy(s.project)
+        ? s.project
+        : "idle";
+  }
   function animate(v, t, dt) {
-    const { root, body, head, limbs, i, path } = v,
-      s = agentStatus(v.a);
-    let dest =
-      s.state === "demo" && s.project === "executive"
-        ? "executive"
-        : ["working", "demo"].includes(s.state) && projectBy(s.project)
-          ? s.project
-          : "idle";
-    if (!path.length && v.dest !== dest) route(v, dest);
-    let turn = dest === "idle" ? 0.24 * Math.sin(t * 0.8 + i) : pi,
-      step = 0;
-    if (path.length) {
-      let dir = path[0].clone().sub(root.position),
-        len = dir.length();
-      turn = Math.atan2(dir.x, dir.z);
-      step = Math.min(len, dt * 2.45);
-      const next = root.position.clone().addScaledVector(dir.normalize(), step);
-      if (
-        crew.some(
-          (other) =>
-            other !== v &&
-            other.root.position.distanceTo(next) < 0.79 &&
-            other.root.position.distanceTo(next) <
-              other.root.position.distanceTo(root.position) &&
-            (other.path.length === 0 || other.i < i),
-        )
-      )
-        step = 0;
-      else root.position.copy(next);
-      if (step >= len) path.shift();
+    const { root, i } = v;
+    if (i === 0) {
+      // Reserve a whole batch before advancing the clock. Group upward and downward traffic.
+      const trips = crew
+        .map((o) => ({ o, goal: destination(o) }))
+        .filter(({ o, goal }) => !o.path.length && o.dest !== goal);
+      trips.sort(
+        (a, b) => Number(a.goal === "idle") - Number(b.goal === "idle"),
+      );
+      for (const { o, goal } of trips) route(o, goal);
     }
-    root.rotation.y += wrap(turn - root.rotation.y) * (1 - Math.exp(-dt * 10));
+    const dest = v.dest;
+    let turn = v.path.length
+      ? root.rotation.y
+      : dest === "idle"
+        ? 0.24 * Math.sin(t * 0.8 + i)
+        : pi;
+    let step = 0;
+    v.tread = null;
+    if (v.path.length && (v.elapsed += dt) >= 0) {
+      const before = root.position.clone();
+      while (v.path.length && v.elapsed >= v.path[0].end)
+        root.position.copy(v.path.shift().b);
+      const p = v.path[0];
+      if (p) {
+        const u = (v.elapsed - p.start) / (p.end - p.start);
+        root.position.lerpVectors(p.a, p.b, u);
+        turn = Math.atan2(p.velocity.x, p.velocity.z);
+        if (p.stair) {
+          const { j, dir, flight } = p.stair;
+          v.tread = { phase: (j + u) / 2 - 0.5, dir, flight, stairPoint };
+        }
+      }
+      step = before.distanceTo(root.position);
+    }
+    root.rotation.y += wrap(turn - root.rotation.y) * (1 - Math.exp(-dt * 12));
     gait(v, t, dt, step, dest);
   }
   let demoStart = 0,
@@ -235,6 +311,11 @@ async function mansion(T) {
       saved = crew.map((v) => ({
         position: v.root.position.clone(),
         path: v.path,
+        elapsed: v.elapsed,
+        yaw: v.root.rotation.y,
+        phase: v.phase,
+        moving: v.moving,
+        work: v.work,
         dest: v.dest,
       }));
       for (const v of crew) {
@@ -248,10 +329,17 @@ async function mansion(T) {
         v.root.position.copy(old.position);
         v.path = old.path;
         v.dest = old.dest;
+        v.elapsed = old.elapsed;
+        v.root.rotation.y = old.yaw;
+        v.phase = old.phase;
+        v.moving = old.moving;
+        v.work = old.work;
       });
   }
   let touring = false;
   $("demo").onclick = () => {
+    choose();
+    $("detail").replaceChildren();
     switchCast();
     demo = demo
       ? null
@@ -260,7 +348,6 @@ async function mansion(T) {
     if (!demo && touring) {
       touring = false;
       document.body.classList.remove("touring");
-      choose();
     }
     $("tour").disabled = !!demo;
     $("demo").classList.toggle("active", !!demo);
@@ -312,46 +399,64 @@ async function mansion(T) {
   });
   // Continuous camera moves within each shot, with deliberate cuts between rooms.
   // [start, caption, level, target XYZ, distance, start and end yaw, elevation]
+  const duration = 114;
   const shots = [
-    [0, "Mansão de agentes", null, 0, 7.12, 0, 39, -0.166, 0.04, 0.061],
+    [0, "Mansão de agentes", null, 0, 7.12, 0, 41, -0.124, 0.056, 0.061],
     [
-      5.7,
+      6,
       "Acesso às operações",
       null,
       -13.45,
       3.44,
       5.78,
       13,
-      0.33,
-      -0.05,
+      0.28,
+      -0.08,
       0.071,
     ],
-    [12, "KLEOS", 1, -10, 6.56, -1, 9, 0.415, 0.08, 0.139],
-    [18, "Clareza", 1, 10, 6.51, -1, 9.54, -0.38, 0.11, 0.154],
-    [25, "Centro de comando", 1, 0, 7.16, -0.45, 8.66, -0.33, 0.19, 0.08],
-    [32, "Operações", null, -5, 7.56, 1.12, 28, 0.16, -0.17, 0.062],
-    [39, "Sala executiva", 2, 0, 11.79, -0.7, 10.6, -0.32, 0.13, 0.116],
+    [14, "Centro de comando", 1, 0, 7.16, -0.45, 9, -0.32, 0.2, 0.08],
+    [21, "Laboratório KLEOS", 1, -10, 6.63, -1, 10, 0.26, -0.08, 0.14],
+    [26, "Engenharia", 1, -12.91, 6.34, -1, 3.14, 0.92, 0.56, 0.19],
+    [31, "Clareza", 1, 10, 6.55, -1, 10, -0.31, 0.09, 0.148],
+    [35, "Análise", 1, 12.91, 6.38, -1, 3.08, -0.86, -0.56, 0.2],
+    [39, "Operações", null, -3.8, 7.34, 0.84, 32, 0.17, -0.14, 0.079],
+    [47, "Ala privativa", null, -13, 10.77, 5.55, 14.58, -0.16, 0.21, 0.046],
     [
-      48,
+      54,
       "Espaço para novos projetos",
       2,
       10.17,
       11.91,
       -1,
       11.82,
-      -0.25,
-      0.26,
+      -0.24,
+      0.24,
       0.082,
     ],
-    [54, "Terraço", 0, 11.56, 1.26, 1.34, 11.54, -0.45, -0.13, 0.202],
-    [61, "Circulação", null, -13, 5.12, 5.72, 18.4, -0.14, 0.315, 0.02],
-    [69, "Lounge", 0, 0, 1.29, 0, 11.84, 0.29, -0.06, 0.124],
-    [77, "ULTRON", null, 0, 7.1, 0, 40, 0.137, -0.064, 0.065],
+    [60, "Reuniões", 0, -10.19, 1.5, -1.21, 10.79, 0.28, -0.28, 0.157],
+    [66, "Terraço", 0, 11.56, 1.26, 1.34, 11.54, -0.405, -0.13, 0.202],
+    [71, "Sala executiva", 2, 0, 11.61, -0.91, 10.65, -0.24, 0.22, 0.156],
+    [78, "Circulação", null, -13, 8.57, 5.72, 15.78, -0.14, 0.22, 0.02],
+    [90, "Escadaria", null, -13.4, 3.4, 5.72, 13.8, 0.22, -0.24, 0.09],
+    [96, "Lounge", 0, 0, 1.36, -0.49, 12.42, 0.27, -0.02, 0.121],
+    [
+      101,
+      "Costa ao entardecer",
+      0,
+      13.43,
+      1.65,
+      1.84,
+      10.85,
+      -0.71,
+      -0.36,
+      0.179,
+    ],
+    [107, "ULTRON", null, 0, 7.1, 0, 40, 0.137, -0.064, 0.065],
   ];
   function direct(elapsed) {
     const index = shots.findLastIndex((shot) => shot[0] <= elapsed);
     const [start, title, level, x, y, z, r, from, to, elevation] = shots[index];
-    const u = (elapsed - start) / ((shots[index + 1]?.[0] || 85) - start);
+    const u = (elapsed - start) / ((shots[index + 1]?.[0] || duration) - start);
     const progress = u * u * (3 - 2 * u);
     const radius =
       r *
@@ -359,7 +464,7 @@ async function mansion(T) {
       Math.max(1, 1.57 / cam.aspect);
     const yaw = from + (to - from) * progress;
     if ($("chapter").textContent !== title) $("chapter").textContent = title;
-    $("timeline").style.transform = "scaleX(" + elapsed / 85 + ")";
+    $("timeline").style.transform = "scaleX(" + elapsed / duration + ")";
     return { aim: new V(x, y, z), radius, yaw, elevation, level };
   }
   document
@@ -495,11 +600,11 @@ async function mansion(T) {
     globe.rotation.y = t * 0.32;
     if (demo) {
       const elapsed = clock.value - demoStart;
-      if (elapsed > 85) $("demo").click();
-      else if (elapsed > 55 && demo.atlas !== null) {
+      if (elapsed >= duration) $("demo").click();
+      else if (elapsed > 78 && demo.atlas !== null) {
         for (let v of crew) demo[v.a.id] = null;
         render();
-      } else if (elapsed > 27 && elapsed <= 55 && demo.atlas !== "executive") {
+      } else if (elapsed > 39 && elapsed <= 78 && demo.atlas !== "executive") {
         for (let v of crew) demo[v.a.id] = "executive";
         render();
       }

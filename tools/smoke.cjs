@@ -20,17 +20,32 @@ const assert = require("node:assert/strict");
           : [],
       }),
     );
-    await p.route("http://127.0.0.1:8787/villa.js", async (route) => {
+    const base = "http://127.0.0.1:" + (process.env.ULTRON_PORT || 8787);
+    await p.route(base + "/api/status", (r) =>
+      r.fulfill({
+        json: {
+          protocol: "ultron-v1",
+          agents: {
+            atlas: {
+              state: "completed",
+              updatedAt: new Date().toISOString(),
+              task: "PRIVATE-MARKER",
+            },
+          },
+        },
+      }),
+    );
+    await p.route(base + "/villa.js", async (route) => {
       let res = await route.fetch();
       await route.fulfill({
         response: res,
         body: (await res.text()).replace(
           "let demoStart",
-          "window.sim={crew,animate,renderer,world};let demoStart",
+          "window.sim={crew,animate,renderer,world,clock};let demoStart",
         ),
       });
     });
-    await p.goto("http://127.0.0.1:8787");
+    await p.goto(base);
     await p.waitForFunction(
       () => window.sim && document.body.classList.contains("ready"),
       null,
@@ -60,6 +75,18 @@ const assert = require("node:assert/strict");
       }),
     );
     assert.equal(await p.locator("#rooms option").count(), 10);
+    for (const automatic of [true, false]) {
+      await p.locator("#demo").click();
+      await p.locator(".agent-row").first().click();
+      assert(
+        !(await p.locator("#detail").innerText()).includes("PRIVATE-MARKER"),
+      );
+      if (automatic) await p.evaluate(() => (sim.clock.value += 116));
+      else await p.locator("#demo").click();
+      await p.waitForFunction(() => !document.querySelector("#open").disabled);
+      assert(await p.locator("#detail").isHidden());
+      assert.equal(await p.locator("#detail").textContent(), "");
+    }
     await p.locator("#tour").click();
     await p.waitForSelector("body.touring");
     assert(await p.locator("#open").isHidden());
@@ -83,7 +110,7 @@ const assert = require("node:assert/strict");
                     iris: "clareza",
                   };
           let min = 10;
-          for (let n = 0; n < 1800; n++) {
+          for (let n = 0; n < 2400; n++) {
             crew.forEach((v) => animate(v, n / 60, 1 / 60));
             for (let v of crew)
               for (let other of crew)

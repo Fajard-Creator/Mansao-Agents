@@ -39,7 +39,7 @@ async function studio(T, renderer, world, cam, clock, night) {
   );
   const vertexShader = `varying vec2 vUv;
  void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}`;
-  const drift = new T.Vector2();
+
   const backdrop = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
@@ -47,20 +47,44 @@ async function studio(T, renderer, world, cam, clock, night) {
         coast: { value: maps.coast },
         night,
         clock,
-        drift: { value: drift },
-        aspect: { value: 1 },
       },
       depthWrite: false,
-      vertexShader,
+      vertexShader: `varying vec3 viewRay;
+      void main(){
+        vec2 xy=(position.xy+vec2(projectionMatrix[2].x,projectionMatrix[2].y))/vec2(projectionMatrix[0].x,projectionMatrix[1].y);
+        viewRay=vec3(xy,-1.)*mat3(viewMatrix);
+        gl_Position=vec4(position.xy,1.,1.);
+      }`,
       fragmentShader: `
- uniform sampler2D coast;uniform float night,clock,aspect;uniform vec2 drift;varying vec2 vUv;
+ uniform sampler2D coast;uniform float night,clock;varying vec3 viewRay;
  float hash(vec2 p){return fract(sin(dot(p,vec2(173.,49.1)))*48795.5);}
  void main(){
- vec2 uv=(vUv-.5)*vec2(min(1.,aspect/1.775),min(1.,1.775/aspect))*.95+.5+drift;
- vec3 c=texture2D(coast,uv).rgb;
- float water=smoothstep(.31,.46,uv.x)*(1.-smoothstep(.48,.54,uv.y));
- float glint=sin(uv.y*734.+clock*2.7+sin(uv.x*186.+uv.y*350.+clock)*3.);
- c+=water*max(0.,glint)*c*.23;
+ vec3 ray=normalize(viewRay);
+ float yaw=atan(ray.x,-ray.z);
+ float elevation=asin(clamp(ray.y,-1.,1.));
+ vec2 uv=vec2(.5+.925*yaw,.541+1.49*elevation);
+ vec2 sampleUV=uv;
+ if(uv.x<.006)sampleUV.x=.006+.26*(1.-abs(mod((uv.x-.006)*1.35,2.)-1.));
+ if(uv.x>.985)sampleUV.x=.985-.024*(1.-abs(mod((uv.x-.985)*4.,2.)-1.));
+ if(uv.y<.02)sampleUV.y=.02+.31*(1.-abs(mod((uv.y-.02)*1.8,2.)-1.));
+ vec3 sky=texture2D(coast,clamp(sampleUV,vec2(.003),vec2(.997))).rgb;
+ vec3 openSky=texture2D(coast,vec2(.65+.13*sin(yaw*3.),clamp(uv.y,.003,.997))).rgb;
+ sky=mix(sky,openSky,smoothstep(.986,1.15,uv.x));
+ vec3 c=mix(sky,vec3(.049,.071,.16),smoothstep(.97,1.36,uv.y));
+ float coastWeight=1.-smoothstep(.322,.479,uv.x);
+ float horizon=1.-smoothstep(-.018,.004,ray.y);
+ if(ray.y<-.0001){
+  vec2 sea=cameraPosition.xz+ray.xz*((-10.-cameraPosition.y)/ray.y);
+  float a=sin(.47*sea.x+sea.y*.66+clock*.94);
+  float b=sin(.065*sea.x+sea.y*1.77+1.82*a-clock*.72);
+  vec3 ocean=texture2D(coast,vec2(.584+fract(sea.x*.0021+.0013*a)*.21,clamp(uv.y+.004*b,.007,.529))).rgb;
+  float edge=smoothstep(.02,.2,-ray.y);
+  vec3 seaColor=mix(ocean,vec3(.012,.073,.104)*(.71+.12*a+.19*b),edge*.71);
+  seaColor+=vec3(.53,.21,.054)*exp(-57.*abs(yaw-.453))*(.27+.69*max(b,0.));
+  float weight=max(smoothstep(.37,.55,abs(uv.x-.5)),1.-smoothstep(.02,.21,uv.y));
+  c=mix(c,seaColor,horizon*weight*(1.-coastWeight));
+  c+=horizon*max(0.,b)*c*.155*(1.-coastWeight);
+ }
  float lum=dot(c,vec3(.299,.587,.114));
  vec2 stars=uv*450.;
  vec3 moonlight=vec3(.053,.16,.39)*pow(lum,1.24)+vec3(.003,.005,.016);
@@ -132,11 +156,9 @@ async function studio(T, renderer, world, cam, clock, night) {
       reflecting = true;
       const visible = mirrors.map((obj) => obj.visible);
       mirrors.forEach((obj) => (obj.visible = false));
-      backdrop.visible = false;
       try {
         renderMirror.call(m, r, scene, camera);
       } finally {
-        backdrop.visible = true;
         mirrors.forEach((obj, i) => (obj.visible = visible[i]));
         reflecting = false;
       }
@@ -223,9 +245,7 @@ async function studio(T, renderer, world, cam, clock, night) {
       l.setSize(Math.ceil(s.x / (2 << i)), Math.ceil(s.y / (2 << i))),
     );
   }
-  function draw(angle, pitch) {
-    drift.set(0.022 * Math.sin(angle), -0.023 * Math.sin(pitch));
-    backdrop.material.uniforms.aspect.value = cam.aspect;
+  function draw() {
     renderer.setRenderTarget(frame);
     renderer.render(world, cam);
     quad.material = blur;
