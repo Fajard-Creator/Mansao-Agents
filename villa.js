@@ -698,7 +698,11 @@ async function mansion(T) {
             );
     // One story at a time: the arsenal replaces the house, and the upper floor opens
     // when the camera looks at something below it.
-    const under = aim.y < -2.2;
+    const rider = !shot && follow ? follow.root.position.y : null,
+      under = rider === null ? aim.y < -2.2 : rider < -2.6,
+      cut = rider !== null && under !== cellar.visible;
+    // The camera never rides through the slab: it waits on the floor being shown.
+    if (rider !== null) aim.y = under ? Math.min(aim.y, -2.2) : Math.max(aim.y, 1.17);
     deep.value = under ? 1 : 0;
     cellar.visible = cellarLive.visible = under;
     ground.visible = ops.visible = island.visible = fittings.visible = globe.visible = !under;
@@ -706,7 +710,7 @@ async function mansion(T) {
     const open = shot
       ? shot.open
       : follow
-        ? aim.y < 4 && aim.z < -5.5
+        ? rider < 4.3 && aim.z < -5.5
         : focus !== null
           ? center[4]
           : view === "plan" && story === "ground";
@@ -714,7 +718,7 @@ async function mansion(T) {
     for (const v of people) {
       const y = v.root.position.y;
       v.root.visible =
-        (v.boss || (!!v.a && !v.fresh)) && (under ? y < -1.2 : y > -4 && (upper.visible || y < 4));
+        (v.boss || (!!v.a && !v.fresh)) && (under ? y < -1.2 : y > -4 && (upper.visible || y < 4.4));
     }
     // Reflections pay off up close. From afar they are skipped.
     for (const m of fx.mirrors) m.visible = radius < 42;
@@ -723,7 +727,7 @@ async function mansion(T) {
     const offset = innerWidth > 1120 && !touring ? -0.044 : 0;
     const yaw = shot ? shot.yaw : angle,
       elevation = shot ? shot.elevation : pitch;
-    target.lerp(aim, shot ? 1 : k);
+    target.lerp(aim, shot || cut ? 1 : k);
     let pos = new V(
       Math.sin(yaw) * Math.cos(elevation),
       Math.sin(elevation),
@@ -731,7 +735,7 @@ async function mansion(T) {
     )
       .multiplyScalar(radius)
       .add(target);
-    cam.position.lerp(pos, shot || elevation > 1.55 ? 1 : k);
+    cam.position.lerp(pos, shot || cut || elevation > 1.55 ? 1 : k);
     cam.lookAt(target);
     cam.setViewOffset(
       innerWidth,
