@@ -1,12 +1,13 @@
 {
-  "state": "idle",
-  "project": null,
-  "activity": "review",
-  "task": "Revisão do KLEOS concluída",
+  "state": "working",
+  "project": "kleos",
+  "activity": "test",
+  "task": "Verificar deslocamento da equipe para as mesas do KLEOS",
   "team": [
     "arte",
     "combate",
     "desempenho"
   ],
-  "updatedAt": "2026-12-29T10:13:43.769Z"
+  "startedAt": "2026-12-29T10:15:06.489Z",
+  "updatedAt": "2026-12-29T10:15:06.490Z"
 }
