@@ -22,6 +22,14 @@ Escolha projeto e agente, escreva ou dite uma tarefa para ULTRON. Ele identifica
 ## Sessões externas (ChatGPT/Codex/Claude)
 GitHub não conhece o estado de pensamento de uma sessão externa. Para mostrar um agente em atividade, a própria sessão ou integração precisa escrever seu status no repositório da mansão seguindo AGENTS.md. A página consulta os arquivos a cada 15 segundos, assim como o status da ponte local quando disponível. O GitHub Pages funciona sem credenciais. A ponte de execução local aceita apenas Kleos e Clareza configurados pelo operador.
 
+## Ultron, o agente do comando
+
+O robô da sala Comando é um agente de verdade, com `status/ultron.json` próprio. Livre, ele espera de pé ao lado da mesa. Quando o estado passa a `working`, caminha até a cadeira, senta e digita no console até a tarefa terminar. Clique no retrato **Ultron** para acompanhar de perto e ler a tarefa atual. Clicar no robô abre a Central.
+
+Sentado, ele abre dois painéis holográficos. O da esquerda mostra o projeto, a tarefa e as etapas, com a barra de progresso. O da direita muda conforme o trabalho: código sendo digitado, análise, testes, arte ou envio ao GitHub. Ultron digita no teclado ou mexe no painel com a mão, conforme a atividade. Os dados vêm de dois campos opcionais do status, `activity` (`code`, `review`, `test`, `art` ou `publish`) e `steps` (até cinco itens `{"t":"texto","done":true}`).
+
+O estado chega pelo GitHub, então o movimento pode aparecer com alguns minutos de atraso.
+
 ## Panorama do GitHub
 
 Abra **Central → Panorama**. Cada projeto mostra o último commit, uma pendência recente se houver e os estados informados pelos agentes. A seção de atividade inclui links para até cinco registros recentes. Para solicitar uma leitura imediata, use **Atualizar**.
@@ -30,7 +38,7 @@ A página consulta os quatro commits mais recentes da branch monitorada e as dez
 
 Forge acompanha KLEOS e Iris acompanha Clareza Teste. Ao abrir a página, a descoberta consulta os 100 repositórios públicos mais recentemente atualizados de Fajard-Creator. Nomes com Nucleus usam Atlas e nomes com IA ou AI como palavra separada usam Nyx. Outros repositórios públicos aparecem em **Vincular projeto público**, com escolha de monitor salva neste navegador. Projetos adicionais compartilham as estações do laboratório ou do estúdio.
 
-Um evento novo leva o monitor à estação por 45 segundos. A carga inicial só dispara movimento para eventos dos últimos dois minutos. Para direcionar uma atualização, comece o título da issue ou do PR, ou a mensagem de commit, com `[ULTRON / Nyx]`, substituindo Nyx por Atlas, Forge ou Iris conforme necessário. Clique no retrato para conferir a fonte. O monitor não recebe autoria pelo evento. Uma execução confirmada tem prioridade. A página nunca executa conteúdo obtido do GitHub.
+Um evento novo leva o monitor à estação por 45 segundos. A carga inicial só dispara movimento para eventos dos últimos dois minutos. Para direcionar uma atualização, comece o título da issue ou do PR, ou a mensagem de commit, com `[ULTRON / Nyx]`, substituindo Nyx por Ultron, Atlas, Forge ou Iris conforme necessário. Clique no retrato para conferir a fonte. O monitor não recebe autoria pelo evento. Uma execução confirmada tem prioridade. A página nunca executa conteúdo obtido do GitHub.
 
 ## Apresentação 3D
 

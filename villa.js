@@ -135,7 +135,7 @@ async function mansion(T) {
     architecture;
   lighting(T, [...floors, roof, island], night);
   const crew = buildCrew(lib, architecture);
-  portraits(T, renderer, world, crew);
+  portraits(T, renderer, world, [architecture.commander, ...crew]);
   renderer.shadowMap.enabled = !compactGPU;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   world.add(sun.target);
@@ -341,7 +341,13 @@ async function mansion(T) {
     switchCast();
     demo = demo
       ? null
-      : { atlas: "kleos", nyx: "clareza", forge: "kleos", iris: "clareza" };
+      : {
+          ultron: "mansao",
+          atlas: "kleos",
+          nyx: "clareza",
+          forge: "kleos",
+          iris: "clareza",
+        };
     demoStart = clock.value;
     if (!demo && touring) {
       touring = false;
@@ -642,7 +648,6 @@ async function mansion(T) {
     night.value += ((dark ? 1 : 0) - night.value) * k;
     sun.intensity = 1.73 - night.value * 1.28;
     sky.intensity = 0.78 - night.value * 0.47;
-    architecture.commander.head.rotation.y = Math.sin(t * 0.65) * 0.38;
     globe.rotation.y = t * 0.32;
     if (demo) {
       const elapsed = clock.value - demoStart;
@@ -656,16 +661,30 @@ async function mansion(T) {
       }
     }
     crew.forEach((v) => animate(v, t, dt));
-    let follow = crew.find((v) => v.a.id === selected);
+    const ultron = architecture.commander,
+      duty = agentStatus(ultron.a);
+    command(
+      ultron,
+      t,
+      dt,
+      duty.state === "working" ||
+        duty.state === "observing" ||
+        (duty.state === "demo" && !!duty.project),
+      duty,
+    );
+    let follow = [ultron, ...crew].find((v) => v.a.id === selected);
     if (!selected && lastAgent && !touring) choose(floor, focus, view);
     if (selected !== lastAgent) {
       zoom = 1;
       if (selected) {
-        angle = 0.46;
+        angle = selected === "ultron" ? 0.2 : 0.46;
         pitch = 0.4;
       }
       lastAgent = selected;
     }
+    // Seated, ULTRON shares the frame with both panels and stays clear of the card.
+    const seated = follow === ultron && ultron.sit > 0.5,
+      upright = cam.aspect < 0.8;
     const shot = touring ? direct(clock.value - demoStart) : null;
     roof.visible =
       !follow && pitch < 0.37 && focus === null && zoom > 0.65 && !shot;
@@ -675,12 +694,25 @@ async function mansion(T) {
     const aim = shot
       ? shot.aim
       : follow
-        ? follow.root.position.clone().add(new V(0, 1.17, 0))
+        ? follow.root.position
+            .clone()
+            .add(
+              seated
+                ? new V(
+                    upright ? 0 : 0.75 * Math.cos(angle),
+                    upright ? 1.95 : 1.3,
+                    -0.4 - (upright ? 0 : 0.75 * Math.sin(angle)),
+                  )
+                : new V(0, 1.17, 0),
+            )
         : new V(center[0], focus === null ? 0 : 1.22, center[1]).add(pan);
     const radius = shot
       ? shot.radius
       : follow
-        ? Math.max(2.9, zoom * Math.max(5, 3.3 / cam.aspect))
+        ? Math.max(
+            2.9,
+            zoom * Math.max(seated ? 5.6 : 5, (seated ? 5.4 : 3.3) / cam.aspect),
+          )
         : focus !== null
           ? Math.max(4, zoom * Math.max(13, 17 / cam.aspect))
           : zoom *

@@ -86,13 +86,14 @@ function buildCrew(lib, design) {
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
       head = group(spine, 0, 0.581, 0);
+    // Index 0 is ULTRON: obsidian plates, copper joints and an ember glow.
     const shell = mat(
-      [0xd6d6ce, 0x524770, 0xb45d2c, 0xbcd5c3][i],
+      [0x23242c, 0x524770, 0xb45d2c, 0xbcd5c3][i],
       0.265,
-      [0.48, 0.68, 0.64, 0.32][i],
+      [0.62, 0.68, 0.64, 0.32][i],
     );
-    const trim = [steel, alloy, black, steel][i],
-      accent = neon([0xe21b38, 0xc882ff, 0xff7114, 0x55ff9a][i], 3.9);
+    const trim = [mat(0xb8744a, 0.27, 0.86), alloy, black, steel][i],
+      accent = neon([0xff4a1c, 0xc882ff, 0xff7114, 0x55ff9a][i], 3.9);
     const width = [1, 0.91, 1.08, 0.94][i];
     spine.scale.x = width;
     shadow(root, 0, 0, 1.17, 0.794);
@@ -240,7 +241,12 @@ function buildCrew(lib, design) {
       [0.082, 0.148, 0.145],
       [0.121, 0.155, 0.097],
     ];
-    if (i === 1) {
+    if (i === 0) {
+      // Two calm, level eyes instead of a visor bar.
+      for (let s of [-1, 1])
+        soft(head, s * 0.058, 0.151, 0.151, 0.05, 0.017, 0.012, 0.005, accent)
+          .rotation.y = s * 0.3;
+    } else if (i === 1) {
       for (let s of [-1, 1])
         sweep(
           head,
@@ -394,14 +400,78 @@ function buildCrew(lib, design) {
       ).rotation.x = -0.43;
       return { s, hip, knee, foot, arm, elbow, hand };
     });
+    let crown = null;
+    if (i === 0) {
+      // Laurel crown: two open branches of copper leaves that hover over the head.
+      crown = group(head, 0, 0.288, -0.012);
+      for (let s of [-1, 1])
+        for (let k = 0; k < 7; k++) {
+          const angle = s * (0.42 + k * 0.36);
+          const leaf = oval(
+            crown,
+            0.163 * Math.sin(angle),
+            0.011 * (k % 2),
+            0.163 * Math.cos(angle),
+            0.012,
+            0.021,
+            0.037,
+            k % 3 === 1 ? accent : trim,
+          );
+          leaf.rotation.set(0.35, angle + s * 1.2, 0);
+        }
+      // Crimson mantle over one shoulder.
+      const cloth = mat(0x8e1626, 0.82, 0.02);
+      plate(spine, cloth, [
+        [0.4, 0.262, 0.158, -0.012],
+        [0.446, 0.243, 0.15, -0.012],
+        [0.487, 0.17, 0.131, -0.006],
+        [0.505, 0.121, 0.115],
+      ]);
+      soft(spine, 0, 0.3, -0.218, 0.37, 0.33, 0.022, 0.009, cloth);
+    }
     weld(body);
-    return { root, head };
+    return { root, body, spine, head, limbs, crown };
   }
   const commander = robot({ name: "ULTRON" }, 0);
-  commander.root.position.set(0, 0, 2.02);
   commander.root.scale.setScalar(1.23);
-  design.commander = commander;
-  return AGENTS.map((a, i) => {
+  design.commander = Object.assign(commander, {
+    a: agentBy("ultron"),
+    i: 0,
+    phase: 0,
+    path: [],
+    moving: 0,
+    work: 0,
+    sit: 0,
+    seat: new V(0, 0, 1.93),
+    side: new V(0.78, 0, 1.93),
+    idle: new V(1.32, 0, 2.36),
+  });
+  commander.root.position.copy(commander.idle);
+  // ULTRON's own place at the command table.
+  drum(0, 0.03, 1.98, 0.31, 0.045, steel);
+  drum(0, 0.26, 1.98, 0.045, 0.44, alloy);
+  soft(lib.world, 0, 0.5, 1.96, 0.56, 0.085, 0.52, 0.035, black);
+  soft(lib.world, 0, 0.549, 1.96, 0.5, 0.022, 0.46, 0.01, mat(0x8e1626, 0.7));
+  soft(lib.world, 0, 0.72, 2.27, 0.07, 0.4, 0.035, 0.012, alloy);
+  soft(lib.world, 0, 1.0, 2.29, 0.5, 0.44, 0.05, 0.022, black);
+  soft(lib.world, 0, 0.885, 1.42, 1.16, 0.034, 0.4, 0.015, steel);
+  soft(lib.world, 0, 0.88, 1.622, 1.1, 0.012, 0.008, 0.003, neon(0xff4a1c, 2.4));
+  soft(lib.world, 0, 0.914, 1.45, 0.72, 0.022, 0.21, 0.009, black);
+  for (let n = 0; n < 4; n++)
+    for (let col = -6; col <= 6; col++)
+      soft(
+        lib.world,
+        col * 0.051,
+        0.93,
+        1.375 + n * 0.05,
+        0.043,
+        0.012,
+        0.041,
+        0.004,
+        n === 1 && col % 4 === 0 ? neon(0xff4a1c, 1.6) : steel,
+      );
+  commander.desk = workDesk(lib);
+  return AGENTS.filter((a) => a.id !== "ultron").map((a, i) => {
     const root = group(),
       body = group(root, 0, 0.986, 0),
       spine = group(body, 0, 0.095, 0),
@@ -613,6 +683,327 @@ function gait(v, t, dt, step, dest) {
       (1 - work) * 0.09 * sway +
       work * (-Math.PI / 2 - shoulder + flex - spine.rotation.x + 0.087);
     hand.rotation.z = -s * work * 1.37;
+  }
+}
+
+// Two holographic panels at ULTRON's place. The left one shows the task and its
+// steps, the right one a live view for the kind of work in progress.
+function workDesk({ T, world, group }) {
+  const panel = (x, w, h, yaw) => {
+    const c = document.createElement("canvas");
+    c.width = 640;
+    c.height = Math.round((640 * h) / w);
+    const map = new T.CanvasTexture(c);
+    map.colorSpace = T.SRGBColorSpace;
+    const holder = group(world, x, 1.62, 1.12);
+    holder.rotation.y = yaw;
+    const mesh = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({
+        map,
+        color: new T.Color(1.55, 1.55, 1.55),
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: T.DoubleSide,
+      }),
+    );
+    mesh.renderOrder = 5;
+    holder.add(mesh);
+    holder.visible = false;
+    return { holder, mesh, map, ctx: c.getContext("2d"), W: c.width, H: c.height };
+  };
+  return { task: panel(-1.02, 1.3, 0.86, 0.42), live: panel(1.02, 1.3, 0.86, -0.42), next: 0 };
+}
+function drawDesk(desk, duty, t) {
+  const kind = activityOf(duty),
+    ember = "#ff6a3c",
+    pale = "#ffe3d2";
+  const frame = ({ ctx: c, W, H }, title) => {
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = "#1a0709e8";
+    c.fillRect(0, 0, W, H);
+    c.strokeStyle = ember;
+    c.lineWidth = 5;
+    c.strokeRect(3, 3, W - 6, H - 6);
+    c.fillStyle = ember;
+    c.font = "bold 27px Segoe UI, sans-serif";
+    c.fillText(title, 28, 48);
+    c.fillRect(28, 64, W - 56, 2);
+  };
+  const lines = (c, text, x, y, width, gap, max) => {
+    let row = "",
+      count = 0;
+    for (const word of text.split(/\s+/)) {
+      if (row && c.measureText(row + " " + word).width > width) {
+        if (++count === max) {
+          c.fillText(row + "…", x, y);
+          return y + gap;
+        }
+        c.fillText(row, x, y);
+        y += gap;
+        row = word;
+      } else row = row ? row + " " + word : word;
+    }
+    c.fillText(row, x, y);
+    return y + gap;
+  };
+  {
+    const p = desk.task,
+      c = p.ctx,
+      steps = stepsOf(duty);
+    frame(p, "ULTRON · " + pName(duty.project).toUpperCase());
+    c.fillStyle = pale;
+    c.font = "600 31px Segoe UI, sans-serif";
+    let y = lines(c, (duty.task || "Tarefa em andamento").slice(0, 160), 28, 108, p.W - 56, 38, 3) + 8;
+    const current = steps.findIndex((s) => !s.done);
+    c.font = "24px Segoe UI, sans-serif";
+    steps.forEach((s, i) => {
+      if (y > p.H - 48) return;
+      c.fillStyle = s.done || i === current ? ember : "#a98b80";
+      c.strokeStyle = c.fillStyle;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(40, y - 8, 9, 0, 7);
+      if (s.done) c.fill();
+      else c.stroke();
+      if (i === current) {
+        c.beginPath();
+        c.arc(40, y - 8, 14, t * 4, t * 4 + 4);
+        c.stroke();
+      }
+      c.fillStyle = s.done || i === current ? pale : "#a98b80";
+      c.fillText(s.t, 66, y);
+      y += 35;
+    });
+    if (steps.length) {
+      const part = steps.filter((s) => s.done).length / steps.length;
+      c.fillStyle = "#ffffff26";
+      c.fillRect(28, p.H - 26, p.W - 56, 7);
+      c.fillStyle = ember;
+      c.fillRect(28, p.H - 26, (p.W - 56) * part, 7);
+    }
+  }
+  const p = desk.live,
+    { ctx: c, W, H } = p;
+  frame(p, ACTIVITIES[kind].toUpperCase());
+  const noise = (n) => Math.abs(Math.sin(n * 91.7) * 437.5) % 1;
+  if (kind === "code") {
+    // Lines of code scroll while the last one is being typed.
+    const top = Math.floor(t * 0.9),
+      typed = (t * 0.9) % 1;
+    for (let r = 0; r < 9; r++) {
+      const n = top + r,
+        last = r === 8;
+      let x = 78 + 30 * Math.floor(noise(n) * 4);
+      c.fillStyle = "#8d6a5f";
+      c.font = "19px Consolas, monospace";
+      c.fillText(String(n + 1), 28, 107 + r * 35);
+      let room = (last ? typed : 1) * 420;
+      for (let k = 0; k < 4 && room > 0; k++) {
+        const w = Math.min(room, 36 + noise(n * 7 + k) * 105);
+        c.fillStyle = [pale, ember, "#ffb27a", "#c9877a"][Math.floor(noise(n + k * 3) * 4)];
+        c.fillRect(x, 93 + r * 35, w, 13);
+        x += w + 12;
+        room -= w + 12;
+      }
+      if (last && Math.sin(t * 9) > 0) {
+        c.fillStyle = pale;
+        c.fillRect(x, 88 + r * 35, 10, 23);
+      }
+    }
+  } else if (kind === "review") {
+    // Cards of evidence inspected one at a time by a moving lens.
+    const at = Math.floor(t / 1.6) % 6;
+    for (let k = 0; k < 6; k++) {
+      const x = 30 + (k % 3) * 196,
+        y = 88 + Math.floor(k / 3) * 156;
+      c.fillStyle = k === at ? "#ff6a3c44" : "#ffffff12";
+      c.fillRect(x, y, 182, 142);
+      for (let b = 0; b < 6; b++) {
+        c.fillStyle = k === at ? ember : "#b57a68";
+        const h = 14 + noise(k * 11 + b) * 78;
+        c.fillRect(x + 16 + b * 26, y + 122 - h, 17, h);
+      }
+    }
+    c.strokeStyle = pale;
+    c.lineWidth = 6;
+    c.beginPath();
+    const X = 121 + (at % 3) * 196 + 24 * Math.sin(t * 3),
+      Y = 155 + Math.floor(at / 3) * 156 + 14 * Math.cos(t * 3);
+    c.arc(X, Y, 40, 0, 7);
+    c.moveTo(X + 29, Y + 29);
+    c.lineTo(X + 58, Y + 58);
+    c.stroke();
+  } else if (kind === "test") {
+    // Checks light up in sequence and start again.
+    const lit = Math.floor(t * 5) % 60;
+    for (let k = 0; k < 48; k++) {
+      const x = 46 + (k % 8) * 72,
+        y = 102 + Math.floor(k / 8) * 49;
+      c.fillStyle = k < lit ? ember : "#ffffff1c";
+      c.fillRect(x, y, 46, 32);
+      if (k === lit) {
+        c.strokeStyle = pale;
+        c.lineWidth = 4;
+        c.strokeRect(x - 3, y - 3, 52, 38);
+      }
+    }
+  } else if (kind === "art") {
+    // A laurel wreath drawn leaf by leaf.
+    const grown = (t * 5) % 34;
+    c.fillStyle = ember;
+    for (let k = 0; k < Math.min(26, grown); k++) {
+      const side = k % 2 ? 1 : -1,
+        a = Math.floor(k / 2) * 0.21 + 0.2;
+      c.save();
+      c.translate(W / 2 + side * 122 * Math.sin(a), 242 + 122 * Math.cos(a));
+      c.rotate(-side * a);
+      c.beginPath();
+      c.ellipse(0, 0, 27, 10, side * 0.7, 0, 7);
+      c.fill();
+      c.restore();
+    }
+  } else {
+    // Commits travel along the branch.
+    c.strokeStyle = "#b57a68";
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(50, 285);
+    c.lineTo(W - 50, 285);
+    c.moveTo(130, 285);
+    c.bezierCurveTo(210, 285, 190, 165, 270, 165);
+    c.lineTo(400, 165);
+    c.bezierCurveTo(480, 165, 460, 285, 540, 285);
+    c.stroke();
+    c.fillStyle = ember;
+    for (const [x, y] of [[80, 285], [280, 165], [390, 165], [555, 285]]) {
+      c.beginPath();
+      c.arc(x, y, 15, 0, 7);
+      c.fill();
+    }
+    const u = (t * 0.5) % 1;
+    c.fillStyle = pale;
+    c.beginPath();
+    c.arc(60 + u * 520, u < 0.2 || u > 0.92 ? 285 : 165, 10, 0, 7);
+    c.fill();
+  }
+  desk.task.map.needsUpdate = desk.live.map.needsUpdate = true;
+}
+
+// ULTRON works seated at the command table. "goal" is true while a task is running.
+function command(v, t, dt, goal, duty) {
+  const { desk } = v;
+  // The panels open once ULTRON is seated and close before the chair is left.
+  const open = Math.max(0, v.sit * 4 - 3);
+  for (const p of [desk.task, desk.live]) {
+    p.holder.visible = open > 0.01;
+    p.holder.scale.set(1, Math.max(0.02, open), 1);
+    p.holder.position.y = 1.62 + 0.012 * Math.sin(t * 1.1 + p.holder.position.x);
+    p.mesh.material.opacity = 0.94 * open;
+  }
+  if (goal) v.duty = duty;
+  if (open > 0.01 && t > desk.next) {
+    desk.next = t + (compactGPU ? 0.25 : 0.1);
+    drawDesk(desk, v.duty, t);
+  }
+  const { root, body, spine, head, limbs, crown, seat, side, idle } = v;
+  const ease = (x) => x * x * (3 - 2 * x);
+  const before = root.position.clone();
+  if (v.sit === 0) {
+    // On foot: go beside the chair, or back to the waiting spot.
+    const to = goal ? side : idle;
+    const left = root.position.distanceTo(to);
+    if (left > 0.001)
+      root.position.lerp(to, Math.min(1, (dt * 1.25) / left));
+    else if (goal) v.sit = 0.0001;
+  } else {
+    v.sit = Math.max(0, Math.min(1, v.sit + (goal ? dt : -dt) / 1.5));
+    root.position.lerpVectors(side, seat, ease(v.sit));
+  }
+  const step = v.sit ? 0 : before.distanceTo(root.position);
+  const heading = root.position.clone().sub(before);
+  const turn =
+    step > 0.0001
+      ? Math.atan2(heading.x, heading.z)
+      : goal || v.sit
+        ? Math.PI
+        : 0.24 * Math.sin(t * 0.5);
+  const gap = Math.atan2(
+    Math.sin(turn - root.rotation.y),
+    Math.cos(turn - root.rotation.y),
+  );
+  root.rotation.y += gap * (1 - Math.exp(-dt * 9));
+  gait(v, t, dt, step / root.scale.x, "idle");
+  crown.rotation.y = 0.12 * Math.sin(t * 0.7);
+  crown.position.y = 0.288 + 0.008 * Math.sin(t * 1.6);
+  const s = ease(v.sit);
+  if (!s) return;
+  const mix = (a, b) => a + (b - a) * s;
+  body.position.x *= 1 - s;
+  body.position.y = mix(body.position.y, 0.552);
+  spine.rotation.x = mix(spine.rotation.x, 0.1 + 0.014 * Math.sin(1.7 * t));
+  spine.rotation.y *= 1 - 0.8 * s;
+  head.rotation.x = mix(head.rotation.x, 0.09 + 0.03 * Math.sin(0.9 * t));
+  // Typing suits code. Other work is mostly done by hand on the live panel.
+  const kind = activityOf(v.duty),
+    beat = (t % 7) / 7,
+    span = kind === "code" ? 0.24 : 0.68;
+  const swipe =
+    beat < span ? Math.min(1, 6 * beat, 6 * (span - beat)) * s : 0;
+  const glance = Math.sin(0.43 * t);
+  head.rotation.y = mix(
+    head.rotation.y,
+    (swipe ? 0 : 0.3 * glance) - 0.5 * ease(swipe),
+  );
+  head.rotation.x -= 0.16 * ease(swipe);
+  for (const limb of limbs) {
+    const { s: k, hip, knee, foot, arm, elbow, hand } = limb;
+    // Same two-bone leg solution as the walk, with the foot ahead of the hip.
+    const forward = mix(0.036 * k, 0.43),
+      drop = body.position.y - 0.099;
+    const bend = 2 * Math.acos(Math.min(1, Math.hypot(forward, drop) / 0.898));
+    hip.rotation.x = -Math.atan2(forward, drop) - bend / 2;
+    knee.rotation.x = bend;
+    foot.rotation.x = -hip.rotation.x - bend;
+    // Wrists hover above the keyboard and alternate while typing.
+    const tap = 0.5 + 0.5 * Math.sin(9 * t + k * 2);
+    const reach =
+      0.335 + 0.018 * Math.sin(2.3 * t + k) - Math.sin(spine.rotation.x) * 0.396;
+    const down = 0.552 + 0.095 + 0.396 - (0.822 + 0.024 * tap);
+    const flex = Math.acos(
+      Math.max(
+        -1,
+        Math.min(
+          1,
+          (reach ** 2 + down ** 2 - 0.312 ** 2 - 0.279 ** 2) /
+            (2 * 0.312 * 0.279),
+        ),
+      ),
+    );
+    const shoulder =
+      -Math.atan2(reach, down) +
+      Math.atan2(0.279 * Math.sin(flex), 0.312 + 0.279 * Math.cos(flex)) -
+      spine.rotation.x;
+    arm.rotation.x = mix(arm.rotation.x, shoulder);
+    arm.rotation.z = mix(arm.rotation.z, -0.1 * k);
+    elbow.rotation.x = mix(elbow.rotation.x, -flex);
+    hand.rotation.x = mix(
+      hand.rotation.x,
+      -Math.PI / 2 - shoulder + flex - spine.rotation.x + 0.1,
+    );
+    hand.rotation.z = mix(hand.rotation.z, -k * 1.37);
+    // The model faces the table, so its left arm is the one beside the live panel.
+    if (k === -1 && swipe) {
+      const e = ease(swipe),
+        to = (part, axis, value) =>
+          (part.rotation[axis] += (value - part.rotation[axis]) * e);
+      to(arm, "x", -1.24 + 0.09 * Math.sin(3.1 * t));
+      to(arm, "z", -0.46 + 0.2 * Math.sin(2.2 * t));
+      to(elbow, "x", -0.5 + 0.14 * Math.sin(3.1 * t));
+      to(hand, "x", -0.2);
+      to(hand, "z", 0);
+    }
   }
 }
 

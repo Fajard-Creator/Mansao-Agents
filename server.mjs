@@ -4,7 +4,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.ULTRON_PORT||8787);
-const agents=new Set(['atlas','nyx','forge','iris']),projects=new Set(['kleos','clareza']);
+const agents=new Set(['ultron','atlas','nyx','forge','iris']),projects=new Set(['kleos','clareza']);
 let config={};try{config=JSON.parse(fs.readFileSync(process.env.ULTRON_CONFIG||path.join(root,'ultron.local.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
 const states=Object.fromEntries([...agents].map(a=>[a,{state:'idle'}]));const activeProjects=new Set(),queue=[];
 const send=(res,status,data,type='application/json; charset=utf-8')=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(type.startsWith('application/json')?JSON.stringify(data):data)};

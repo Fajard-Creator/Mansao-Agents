@@ -1,6 +1,7 @@
 # Protocolo de atividade ULTRON
 Este GitHub é público. Nunca publique chaves, dados pessoais, prompts confidenciais ou informações financeiras. Não altere os outros repositórios sem autorização do usuário.
-Agentes: atlas e forge (GPT/Codex); nyx e iris (Claude). IDs de projeto: kleos e clareza.
+Agentes: atlas e forge (GPT/Codex); nyx e iris (Claude); ultron (Claude, sessão que conversa diretamente com o dono). IDs de projeto: kleos e clareza. O ultron também pode usar `mansao`, para trabalho nesta casa.
+O ultron marca `working` ao começar um pedido do dono e `idle` ao terminar. Só a sessão que o dono chama de Ultron usa esse arquivo. `tools/ultron-status.sh` escreve o estado.
 Quando o usuário solicitar trabalho em um projeto vinculado, o agente que executar pode atualizar **somente seu próprio** arquivo `status/<id>.json`, com a hora UTC real e a tarefa resumida sem informações sensíveis:
 ```json
 {"state":"working","project":"kleos","task":"Revisar desempenho","updatedAt":"2026-01-01T00:00:00Z"}

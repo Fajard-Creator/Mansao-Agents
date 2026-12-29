@@ -18,6 +18,13 @@ const PROJECTS = [
 ];
 const AGENTS = [
   {
+    id: "ultron",
+    name: "Ultron",
+    provider: "Claude",
+    role: "Comando",
+    color: "#ff6a45",
+  },
+  {
     id: "atlas",
     name: "Atlas",
     provider: "GPT / Codex",
@@ -68,6 +75,22 @@ try {
   if (!Array.isArray(tasks)) tasks = [];
 } catch {}
 const projectBy = (id) => PROJECTS.find((p) => p.id === id);
+// ULTRON may also work on the mansion itself, which is not a monitored project.
+const knownProject = (id) => id === "mansao" || !!projectBy(id);
+// What ULTRON is doing right now. The status file is public input, so clean every field.
+const ACTIVITIES = {
+  code: "Escrevendo código",
+  review: "Analisando",
+  test: "Testando",
+  art: "Criando arte",
+  publish: "Enviando ao GitHub",
+};
+const activityOf = (s) => (Object.hasOwn(ACTIVITIES, s?.activity) ? s.activity : "code");
+const stepsOf = (s) =>
+  (Array.isArray(s?.steps) ? s.steps : [])
+    .filter((x) => x && typeof x.t === "string")
+    .slice(0, 5)
+    .map((x) => ({ t: x.t.slice(0, 60), done: x.done === true }));
 const agentBy = (id) => AGENTS.find((a) => a.id === id);
 const agentStatus = (a) =>
   demo
@@ -88,7 +111,11 @@ const statusText = (s) =>
     demo: "Simulação",
   })[s.state] || "Disponível";
 const pName = (id) =>
-  id === "executive" ? "Sala executiva" : projectBy(id)?.name || "Lounge";
+  id === "executive"
+    ? "Sala executiva"
+    : id === "mansao"
+      ? "Mansão"
+      : projectBy(id)?.name || "Lounge";
 const msg = (t, me = false) => {
   const box = $("messages");
   box.append(el("div", t, "msg" + (me ? " me" : "")));
@@ -263,9 +290,20 @@ function showAgent(a) {
     d = $("detail");
   d.replaceChildren(
     el("b", a.name + " · " + statusText(s)),
-    el("div", a.provider + " · " + pName(s.project), "small"),
+    el(
+      "div",
+      a.provider +
+        " · " +
+        (a.id === "ultron" && !s.project ? "Comando" : pName(s.project)),
+      "small",
+    ),
   );
   if (s.task) d.append(el("div", s.task, "small"));
+  if (a.id === "ultron" && s.state === "working") {
+    d.append(el("b", ACTIVITIES[activityOf(s)]));
+    for (const step of stepsOf(s))
+      d.append(el("div", (step.done ? "✓ " : "○ ") + step.t, "small"));
+  }
   if (!demo) {
     const last = historyByAgent.get(a.id);
     if (!last && !s.task)
@@ -301,6 +339,7 @@ PROJECTS.forEach((p) => $("project").append(new Option(p.name, p.id)));
 AGENTS.forEach((a) =>
   $("agent").append(new Option(a.name + " · " + a.provider, a.id)),
 );
+$("agent").value = "atlas";
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const task = $("command").value.trim();
@@ -442,7 +481,10 @@ async function syncRemote() {
         );
         if (!r.ok) throw Error();
         const d = await r.json();
-        if (!validStatus(d) || (!projectBy(d.project) && d.state === "working"))
+        if (
+          !validStatus(d) ||
+          (!knownProject(d.project) && d.state === "working")
+        )
           throw Error();
         external[a.id] = d;
       } catch {
@@ -509,7 +551,7 @@ function receive(p, entries) {
   snapshots.set(p.id, entries);
   for (const item of entries.slice().reverse()) {
     const match = item.message.match(
-      /^\[ULTRON\s*\/\s*(atlas|nyx|forge|iris)\]/i,
+      /^\[ULTRON\s*\/\s*(ultron|atlas|nyx|forge|iris)\]/i,
     );
     const id = match?.[1].toLowerCase() || observers[p.id];
     const old = historyByAgent.get(id);
@@ -676,7 +718,7 @@ setInterval(syncRemote, 15000);
 function checked(status) {
   if (
     status.state === "working" &&
-    (!projectBy(status.project) ||
+    (!knownProject(status.project) ||
       !Number.isFinite(Date.parse(status.updatedAt)) ||
       Date.now() - Date.parse(status.updatedAt) > 1200000)
   )
