@@ -1,155 +1,164 @@
 {
- "entries": [
-  {
-   "id": "dados-2026-12-29-0",
-   "role": "dados",
-   "project": "mansao",
-   "title": "IAs e apps gratuitos avaliados",
-   "result": "Achou pessoas realistas da Microsoft com licença livre (MIT) e provou que o Blender roda no servidor. Descartou IAs que proíbem publicar de graça.",
-   "start": "2026-12-29T09:10:00Z",
-   "end": "2026-12-29T09:13:40Z",
-   "score": 9,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "codigo-2026-12-29-1",
-   "role": "codigo",
-   "project": "mansao",
-   "title": "Pacote de código aberto montado",
-   "result": "Reuniu luz, reflexo, água, câmera e desvio de pessoas num arquivo só. Passou nos testes simples; falta ligar na casa.",
-   "start": "2026-12-29T09:10:00Z",
-   "end": "2026-12-29T09:21:30Z",
-   "score": 9,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "pesquisa-2026-12-29-2",
-   "role": "pesquisa",
-   "project": "mansao",
-   "title": "Catálogo com 103 móveis e objetos",
-   "result": "Sofás, camas, carro, iate, notebook grafite, 18 materiais e dois céus, com medidas reais e licença conferida. Esteira e palmeiras precisam melhorar.",
-   "start": "2026-12-29T09:10:00Z",
-   "end": "2026-12-29T09:23:20Z",
-   "score": 8,
-   "verdict": "aprovado com ajustes"
-  },
-  {
-   "id": "jarvis-2026-12-29-3",
-   "role": "jarvis",
-   "project": "mansao",
-   "title": "JARVIS chega à Mansão",
-   "result": "Holograma azul e equipe própria, mesas divididas por projeto e câmera que segue quem chega e não solta no arraste. Os testes da casa ficaram para trás e foram ajustados depois.",
-   "start": "2026-12-29T10:04:00Z",
-   "end": "2026-12-29T10:24:09Z",
-   "score": 8,
-   "verdict": "aprovado com ajustes"
-  },
-  {
-   "id": "interface-2026-12-29-4",
-   "role": "interface",
-   "project": "mansao",
-   "title": "Aba Histórico",
-   "result": "Lista simples por dia, com o que cada agente fez, onde o projeto avançou e a nota do Ultron. Filtra por agente e por projeto, e abre por voz.",
-   "start": "2026-12-29T13:12:20Z",
-   "end": "2026-12-29T13:16:30Z",
-   "score": 9,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "personagens-2026-12-29-5",
-   "role": "personagens",
-   "project": "mansao",
-   "title": "Doze pessoas realistas",
-   "result": "Corpos, rostos e roupas de verdade, com cores inspiradas em heróis e um doutor verde de 2,16 m. São 98 movimentos: andam, sentam, digitam, treinam e cozinham.",
-   "start": "2026-12-29T13:12:20Z",
-   "end": "2026-12-29T13:29:50Z",
-   "score": 9.5,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "arte-2026-12-29-6",
-   "role": "arte",
-   "project": "mansao",
-   "title": "Penhasco, mar e iate",
-   "result": "Falésia com pedras escaneadas, mar com espuma e reflexo, céu de entardecer e noite, estrada, píer, lancha e um iate de 34 m. Pronto para receber a casa.",
-   "start": "2026-12-29T13:12:20Z",
-   "end": "2026-12-29T13:34:50Z",
-   "score": 9.5,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "arquitetura-1331",
-   "role": "arquitetura",
-   "project": "mansao",
-   "title": "Crítica do partido",
-   "result": "Achou a fachada do mar com cara de cilindro e um bar sem guarda-corpo. Propôs terraços que giram, lanterna de vidro no topo e pé-direito duplo na sala.",
-   "start": "2026-12-29T13:23:30Z",
-   "end": "2026-12-29T13:31:20Z",
-   "score": 9.5,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "arquitetura-1333",
-   "role": "arquitetura",
-   "project": "mansao",
-   "title": "Crítica dos interiores",
-   "result": "Achou 18 dos 29 monitores pegando sol, cozinha sem geladeira e nenhum tapete. Entregou a posição certa de cada móvel.",
-   "start": "2026-12-29T13:23:30Z",
-   "end": "2026-12-29T13:33:30Z",
-   "score": 9.5,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "engenharia-1334",
-   "role": "engenharia",
-   "project": "mansao",
-   "title": "Crítica da estrutura",
-   "result": "Refez as contas: piso do Comando fino demais, falta a laje de cobertura e parte da garagem sem teto. Os 24 pilares fecham.",
-   "start": "2026-12-29T13:23:30Z",
-   "end": "2026-12-29T13:34:10Z",
-   "score": 9,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "engenharia-1335",
-   "role": "engenharia",
-   "project": "mansao",
-   "title": "Crítica da circulação",
-   "result": "Achou que o Ultron não cabia no caminho do próprio trono e que a comida cruzava a lavanderia. Propôs uma plataforma que o traz do Arsenal até o Comando.",
-   "start": "2026-12-29T13:23:30Z",
-   "end": "2026-12-29T13:36:30Z",
-   "score": 9.5,
-   "verdict": "aprovado"
-  },
-  {
-   "id": "c3po-2026-12-29-11",
-   "role": "c3po",
-   "project": "mansao",
-   "title": "C3PO chega à Mansão",
-   "result": "Holograma dourado do Muse, no mesmo estilo do JARVIS azul, com selo de presença, status próprio e papel de arquiteto crítico da casa. Primeiro relatório de crítica entregue ao dono.",
-   "start": "2026-12-29T13:54:00Z",
-   "end": "2026-12-29T14:14:13Z",
-   "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/a031e9af10eed5f2404f84e7447300cb5d106e28"
-  },
-  {
-   "id": "c3po-2026-12-29-corpo-droide",
-   "role": "c3po",
-   "project": "mansao",
-   "title": "Corpo do C3PO redesenhado como droide dourado",
-   "result": "Droide de protocolo dourado sólido inspirado no C-3PO: capacete, olhos fotoreceptores, boca gradeada, fios no abdômen e membros segmentados. Hierarquia registrada: Ultron presidente, JARVIS e C3PO vice-presidentes.",
-   "start": "2026-12-29T14:16:06Z",
-   "end": "2026-12-29T14:19:14Z",
-   "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/b9d8bef01416b176cbadacf794936cd4a943226f"
-  },
-  {
-   "id": "c3po-2026-12-29-sem-aviso",
-   "role": "c3po",
-   "project": "mansao",
-   "title": "Sem aviso do C3PO no meio da tela",
-   "result": "O selo de presença do C3PO só aparece enquanto ele trabalha, a caminho ou na mesa. Em repouso, nenhum aviso de atualização fica no meio da tela.",
-   "start": "2026-12-29T14:22:19Z",
-   "end": "2026-12-29T14:23:51Z",
-   "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/e7f1e41140efa6ff726503a55924242e1a6ce3e4"
-  }
- ]
+  "entries": [
+    {
+      "id": "dados-2026-12-29-0",
+      "role": "dados",
+      "project": "mansao",
+      "title": "IAs e apps gratuitos avaliados",
+      "result": "Achou pessoas realistas da Microsoft com licença livre (MIT) e provou que o Blender roda no servidor. Descartou IAs que proíbem publicar de graça.",
+      "start": "2026-12-29T09:10:00Z",
+      "end": "2026-12-29T09:13:40Z",
+      "score": 9,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "codigo-2026-12-29-1",
+      "role": "codigo",
+      "project": "mansao",
+      "title": "Pacote de código aberto montado",
+      "result": "Reuniu luz, reflexo, água, câmera e desvio de pessoas num arquivo só. Passou nos testes simples; falta ligar na casa.",
+      "start": "2026-12-29T09:10:00Z",
+      "end": "2026-12-29T09:21:30Z",
+      "score": 9,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "pesquisa-2026-12-29-2",
+      "role": "pesquisa",
+      "project": "mansao",
+      "title": "Catálogo com 103 móveis e objetos",
+      "result": "Sofás, camas, carro, iate, notebook grafite, 18 materiais e dois céus, com medidas reais e licença conferida. Esteira e palmeiras precisam melhorar.",
+      "start": "2026-12-29T09:10:00Z",
+      "end": "2026-12-29T09:23:20Z",
+      "score": 8,
+      "verdict": "aprovado com ajustes"
+    },
+    {
+      "id": "jarvis-2026-12-29-3",
+      "role": "jarvis",
+      "project": "mansao",
+      "title": "JARVIS chega à Mansão",
+      "result": "Holograma azul e equipe própria, mesas divididas por projeto e câmera que segue quem chega e não solta no arraste. Os testes da casa ficaram para trás e foram ajustados depois.",
+      "start": "2026-12-29T10:04:00Z",
+      "end": "2026-12-29T10:24:09Z",
+      "score": 8,
+      "verdict": "aprovado com ajustes"
+    },
+    {
+      "id": "interface-2026-12-29-4",
+      "role": "interface",
+      "project": "mansao",
+      "title": "Aba Histórico",
+      "result": "Lista simples por dia, com o que cada agente fez, onde o projeto avançou e a nota do Ultron. Filtra por agente e por projeto, e abre por voz.",
+      "start": "2026-12-29T13:12:20Z",
+      "end": "2026-12-29T13:16:30Z",
+      "score": 9,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "personagens-2026-12-29-5",
+      "role": "personagens",
+      "project": "mansao",
+      "title": "Doze pessoas realistas",
+      "result": "Corpos, rostos e roupas de verdade, com cores inspiradas em heróis e um doutor verde de 2,16 m. São 98 movimentos: andam, sentam, digitam, treinam e cozinham.",
+      "start": "2026-12-29T13:12:20Z",
+      "end": "2026-12-29T13:29:50Z",
+      "score": 9.5,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "arte-2026-12-29-6",
+      "role": "arte",
+      "project": "mansao",
+      "title": "Penhasco, mar e iate",
+      "result": "Falésia com pedras escaneadas, mar com espuma e reflexo, céu de entardecer e noite, estrada, píer, lancha e um iate de 34 m. Pronto para receber a casa.",
+      "start": "2026-12-29T13:12:20Z",
+      "end": "2026-12-29T13:34:50Z",
+      "score": 9.5,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "arquitetura-1331",
+      "role": "arquitetura",
+      "project": "mansao",
+      "title": "Crítica do partido",
+      "result": "Achou a fachada do mar com cara de cilindro e um bar sem guarda-corpo. Propôs terraços que giram, lanterna de vidro no topo e pé-direito duplo na sala.",
+      "start": "2026-12-29T13:23:30Z",
+      "end": "2026-12-29T13:31:20Z",
+      "score": 9.5,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "arquitetura-1333",
+      "role": "arquitetura",
+      "project": "mansao",
+      "title": "Crítica dos interiores",
+      "result": "Achou 18 dos 29 monitores pegando sol, cozinha sem geladeira e nenhum tapete. Entregou a posição certa de cada móvel.",
+      "start": "2026-12-29T13:23:30Z",
+      "end": "2026-12-29T13:33:30Z",
+      "score": 9.5,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "engenharia-1334",
+      "role": "engenharia",
+      "project": "mansao",
+      "title": "Crítica da estrutura",
+      "result": "Refez as contas: piso do Comando fino demais, falta a laje de cobertura e parte da garagem sem teto. Os 24 pilares fecham.",
+      "start": "2026-12-29T13:23:30Z",
+      "end": "2026-12-29T13:34:10Z",
+      "score": 9,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "engenharia-1335",
+      "role": "engenharia",
+      "project": "mansao",
+      "title": "Crítica da circulação",
+      "result": "Achou que o Ultron não cabia no caminho do próprio trono e que a comida cruzava a lavanderia. Propôs uma plataforma que o traz do Arsenal até o Comando.",
+      "start": "2026-12-29T13:23:30Z",
+      "end": "2026-12-29T13:36:30Z",
+      "score": 9.5,
+      "verdict": "aprovado"
+    },
+    {
+      "id": "c3po-2026-12-29-11",
+      "role": "c3po",
+      "project": "mansao",
+      "title": "C3PO chega à Mansão",
+      "result": "Holograma dourado do Muse, no mesmo estilo do JARVIS azul, com selo de presença, status próprio e papel de arquiteto crítico da casa. Primeiro relatório de crítica entregue ao dono.",
+      "start": "2026-12-29T13:54:00Z",
+      "end": "2026-12-29T14:14:13Z",
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/a031e9af10eed5f2404f84e7447300cb5d106e28"
+    },
+    {
+      "id": "c3po-2026-12-29-corpo-droide",
+      "role": "c3po",
+      "project": "mansao",
+      "title": "Corpo do C3PO redesenhado como droide dourado",
+      "result": "Droide de protocolo dourado sólido inspirado no C-3PO: capacete, olhos fotoreceptores, boca gradeada, fios no abdômen e membros segmentados. Hierarquia registrada: Ultron presidente, JARVIS e C3PO vice-presidentes.",
+      "start": "2026-12-29T14:16:06Z",
+      "end": "2026-12-29T14:19:14Z",
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/b9d8bef01416b176cbadacf794936cd4a943226f"
+    },
+    {
+      "id": "c3po-2026-12-29-sem-aviso",
+      "role": "c3po",
+      "project": "mansao",
+      "title": "Sem aviso do C3PO no meio da tela",
+      "result": "O selo de presença do C3PO só aparece enquanto ele trabalha, a caminho ou na mesa. Em repouso, nenhum aviso de atualização fica no meio da tela.",
+      "start": "2026-12-29T14:22:19Z",
+      "end": "2026-12-29T14:23:51Z",
+      "link": "https://github.com/Fajard-Creator/Mansao-Agents/commit/e7f1e41140efa6ff726503a55924242e1a6ce3e4"
+    },
+    {
+      "id": "c3po-2026-12-29-relatorio-2",
+      "role": "c3po",
+      "project": "mansao",
+      "title": "Relatório de arquitetura crítica nº 2",
+      "result": "Avaliou os upgrades publicados do Ultron e a casa atual; a planta da nova base ainda não está no repo, então pediu a publicação para criticar o desenho. Os 10 achados anteriores persistem.",
+      "start": "2026-12-29T14:29:13Z",
+      "end": "2026-12-29T14:31:23Z"
+    }
+  ]
 }
