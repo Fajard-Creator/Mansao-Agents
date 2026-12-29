@@ -40,6 +40,12 @@ const GPT_CREW = [
   ["desempenho", "Desempenho", "#61d2c9"],
   ["elementos", "Elementos", "#73c5ec"],
 ].map(([key,name,color],i)=>({id:"gpt-"+key, key, name, role:"Equipe JARVIS", provider:"GPT", slot:TEAM_LIMIT+1+i, color}));
+const financialCrew = [
+ ["agenda","Agenda","Programações, vencimentos e confirmação de pagamentos"],
+ ["chat","Chat e documentos","Mensagens, voz e leitura de comprovantes"],
+ ["simulacoes","Simulações","Comparação de cenários e cálculos compartilhados"]
+];
+const gameCrew = GPT_CREW.map(a=>[a.key,a.name,""]);
 const TEAM_COLORS = [
   "#d8cec0", "#a13b52", "#5f7f96", "#b98048", "#7a6a9c", "#4d8a78", "#c4694a", "#8b93a6", "#9a8c3f", "#c98ba0", JARVIS.color, ...GPT_CREW.map(a=>a.color), C3PO.color,
 ];
@@ -77,10 +83,13 @@ function setTeam(list) {
   }
   const chief = remote.jarvis;
   for (const a of GPT_CREW) {
+    const slot = GPT_CREW.indexOf(a);
+    const [key,name,task] = ((chief?.project==="clareza" || chief?.roster?.includes("agenda")) && financialCrew[slot]) || gameCrew[slot];
+    Object.assign(a,{key,name,role:task||"Equipe JARVIS"});
     const present = chief?.team?.includes(a.key);
     if (!present && !chief?.roster?.includes(a.key) && !AGENTS.includes(a)) continue;
     remote[a.id] = present && chief.state === "working"
-      ? { state:"working", project:chief.project }
+      ? { state:"working", project:chief.project, task:task||chief.task, updatedAt:chief.updatedAt, activity:chief.activity }
       : { state:"idle", project:null };
     members.push(a);
   }
@@ -175,7 +184,7 @@ function render() {
     b.dataset.state = s.state;
     b.setAttribute("aria-label", a.name + " · " + statusText(s));
     const info = el("div", undefined, "grow");
-    info.append(el("b", a.name), el("div", a.provider + " · " + a.role, "sub"));
+    info.append(el("b", a.name), el("div", a.provider + " · " + (s.task || a.role), "sub"));
     const st = el(
       "span",
       statusText(s),
