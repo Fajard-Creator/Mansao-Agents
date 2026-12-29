@@ -1,1 +1,1 @@
-{"state":"idle","project":null,"task":"","updatedAt":null}
+{"state":"working","project":"mansao","task":"Publicar o personagem Ultron na Mansão","updatedAt":"2026-12-29T03:44:50Z","activity":"publish","steps":[{"t":"Criar o personagem","done":true},{"t":"Painéis de trabalho","done":true},{"t":"Enviar para a principal","done":true},{"t":"Conferir o site","done":false}]}
