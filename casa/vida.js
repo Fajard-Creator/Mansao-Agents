@@ -112,6 +112,11 @@ const Vida = (() => {
         const s = list.find((s) => s.room === room && s.kind === "trabalho" && s.sits && !s.owner && !taken(s.id, v));
         if (s) return s.id;
       }
+      // Overflow stays in the room, standing at a work spot, before a desk across the house.
+      for (const room of ROOMS[project] || ROOMS.outros) {
+        const s = list.find((s) => s.room === room && s.kind === "trabalho" && !s.owner && !taken(s.id, v));
+        if (s) return s.id;
+      }
       return list.find((s) => s.kind === "trabalho" && s.sits && !s.owner && !taken(s.id, v))?.id || null;
     }
     const worksAt = (id, project) => (ROOMS[project] || ROOMS.outros).some((r) => id?.startsWith(r + ":"));

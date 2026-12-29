@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "c3po-2026-12-29-equipe-ascensao-na-sala",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Equipe convocada trabalhando na sala do KLEOS",
+      "result": "A pedido do dono, Arte, Interface, Engenharia, Elenco, Planta, Revisão, Revisão 2, Engenharia 2, Dados, JARVIS e C3PO aparecem trabalhando na sala do KLEOS durante a avaliação completa do modo Ascensão (10 mesas; um lugar em pé na própria sala).",
+      "start": "2026-12-29T22:51:09Z",
+      "end": "2026-12-29T22:51:09Z"
+    },
+    {
       "id": "c3po-2026-12-29-ascensao-graficos",
       "role": "c3po",
       "project": "kleos",

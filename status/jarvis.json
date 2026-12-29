@@ -1,18 +1,10 @@
 {
   "state": "working",
   "project": "kleos",
-  "activity": "design",
-  "task": "Sete gigantes • Arte cria Fogo, Gelo e Luz • Elementos define Água e Natureza • Combate orienta Terra e Sombra",
-  "team": [
-    "arte",
-    "elementos",
-    "combate"
-  ],
-  "roster": [
-    "arte",
-    "elementos",
-    "combate"
-  ],
-  "startedAt": "2026-12-29T17:39:26.752Z",
-  "updatedAt": "2026-12-29T17:39:26.752Z"
+  "activity": "review",
+  "task": "Avaliação completa do modo Ascensão do KLEOS com a equipe convocada",
+  "team": [],
+  "roster": [],
+  "startedAt": "2026-12-29T22:51:09Z",
+  "updatedAt": "2026-12-29T22:51:09Z"
 }
