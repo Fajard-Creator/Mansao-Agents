@@ -16,10 +16,10 @@
     },
     {
       "slot": 2,
-      "role": "combate",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T08:43:51Z"
+      "role": "engenharia",
+      "state": "working",
+      "project": "mansao",
+      "updatedAt": "2026-12-29T09:27:57Z"
     },
     {
       "slot": 3,
@@ -62,6 +62,13 @@
       "state": "idle",
       "project": null,
       "updatedAt": "2026-12-29T09:10:19Z"
+    },
+    {
+      "slot": 9,
+      "role": "arte",
+      "state": "working",
+      "project": "mansao",
+      "updatedAt": "2026-12-29T09:27:57Z"
     }
   ]
 }
