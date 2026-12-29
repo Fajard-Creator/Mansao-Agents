@@ -26,3 +26,6 @@ Além de arquiteto crítico, o C3PO tem a **função de renda** da casa, definid
 
 ## Histórico
 Ao concluir uma entrega, acrescente um registro em `status/historico.json`: `id`, `role` (`ultron`, `jarvis`, `c3po` ou uma função da equipe), `project`, `title`, `result` (até 240 caracteres), `start` e `end` em UTC reais e, se houver, `link` https. É público: só o resultado, sem dados pessoais nem o texto do pedido. `score` e `verdict` são a avaliação do Ultron; deixe sem eles até ele avaliar.
+
+## Armadura do Ultron
+A pedido do dono em 2026-12-29, clicar numa armadura exposta na vitrine do Arsenal abre as opções **Ver** (focar a câmera naquela vitrine) e **Trocar** (swap de verdade: a armadura escolhida sai do vidro e vai para o Ultron; a que ele estava usando entra naquela vitrine, no lugar dela). Não redesenhar as armaduras: são os designs já expostos no Arsenal mais a prata polida inicial. O estado de qual armadura está em cada uma das 12 vitrines e qual o Ultron veste fica no navegador do dono (localStorage `ultron-armour-v1`). Preserve esse comportamento ao mexer no Arsenal, no corpo do Ultron ou no clique da cena.

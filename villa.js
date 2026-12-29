@@ -284,10 +284,14 @@ async function mansion(T) {
     zoom = 1,
     focus = null,
     floor = null,
-    view = "home";
+    view = "home",
+    // Ver on an armour vitrine: the camera looks at that glass until the
+    // owner picks another view.
+    armourView = null;
   let story = "ground";
   function choose(f = null, j = null, mode = "home") {
     selected = null;
+    armourView = null;
     $("detail").classList.remove("show");
     // Pressing the plan again goes through the three levels.
     if (mode === "plan")
@@ -533,6 +537,38 @@ async function mansion(T) {
     previous = 0;
     frameRequest = requestAnimationFrame(frame);
   });
+  // Clicking an armour in its vitrine offers Ver / Trocar (owner's
+  // request): Ver focuses the camera on that glass; Trocar swaps it with
+  // the armour ULTRON is wearing, which takes its place in the vitrine.
+  function showArmour(slot) {
+    const armour = architecture.armour,
+      d = $("detail"),
+      name = armour.names[armour.inSlot(slot)],
+      worn = armour.names[armour.worn()];
+    selected = null;
+    const view = el("button", "Ver"),
+      swap = el("button", "Trocar"),
+      close = el("button", "Fechar");
+    view.onclick = () => {
+      const c = architecture.capsules[slot];
+      armourView = { x: c.x, z: c.z };
+      angle = c.yaw;
+      pitch = 0.35;
+      zoom = 1;
+    };
+    swap.onclick = () => {
+      if (armour.swap(slot)) showArmour(slot);
+    };
+    close.onclick = () => d.classList.remove("show");
+    d.replaceChildren(
+      el("b", "Armadura · " + name),
+      el("div", "Na vitrine do Arsenal. ULTRON veste: " + worn, "small"),
+      view,
+      swap,
+      close,
+    );
+    d.classList.add("show");
+  }
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId);
     if (e.button === 2) {
@@ -552,6 +588,13 @@ async function mansion(T) {
     if (ray.intersectObject(architecture.commander.root, true).length) {
       $("open").click();
       return;
+    }
+    if (cellar.visible && architecture.armour) {
+      const hit = ray.intersectObjects(architecture.armour.hitMeshes, false)[0];
+      if (hit) {
+        showArmour(hit.object.userData.armourSlot);
+        return;
+      }
     }
     const hit = crew.find((v) => v.a && v.root.visible && ray.intersectObject(v.root, true).length);
     if (hit) {
@@ -795,7 +838,9 @@ async function mansion(T) {
     pan.z = T.MathUtils.clamp(pan.z, -20 - center[1], 18 - center[1]);
     const aim = shot
       ? shot.aim
-      : follow
+      : armourView && !follow
+        ? new V(armourView.x, centers[3][0][2] + 1.55, armourView.z)
+        : follow
         ? follow.root.position
             .clone()
             .add(
@@ -811,7 +856,9 @@ async function mansion(T) {
         : new V(center[0], center[2] + (focus === null ? 0 : 1.22), center[1]).add(pan);
     const radius = shot
       ? shot.radius
-      : follow
+      : armourView && !follow
+        ? Math.max(4.5, zoom * Math.max(5.5, 4.5 / cam.aspect))
+        : follow
         ? Math.max(
             2.9,
             zoom * Math.max(seated ? 5.6 : 5, (seated ? 5.4 : 3.3) / cam.aspect),

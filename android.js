@@ -524,7 +524,46 @@ function buildCrew(lib, design) {
     weld(body);
     return { root, body, spine, head, limbs };
   }
-  const commander = robot({ name: "ULTRON" }, 0);
+  // The owner's armour swap (asked 2026-12-29): clicking a vitrine in the
+  // arsenal offers Ver / Trocar. Trocar is a real swap: the armour in that
+  // glass goes onto ULTRON and the one he was wearing takes its place in
+  // the vitrine. No redesign: these are the looks already on display,
+  // plus the polished one he starts in. The choice is remembered.
+  const ARMOURS = [
+    { name: "Prata polida", shell: 0xb4bac4, trim: 0x474b54 },
+    { name: "Bronze envelhecido", shell: 0x7c6a58, trim: 0x2f2a28 },
+    { name: "Branca e vermelha", shell: 0xd9dce2, trim: 0x8b1626 },
+    { name: "Preta grafite", shell: 0x25262c, trim: 0x6a6d76 },
+    { name: "Vermelha escura", shell: 0x7d1522, trim: 0x23242a },
+    { name: "Dourada e vinho", shell: 0x9c7b3c, trim: 0x5a1019 },
+    { name: "Azul aço", shell: 0x3c4658, trim: 0x9aa2b0 },
+  ];
+  const armourState = (() => {
+    const fresh = () => ({
+      worn: 0,
+      slots: design.capsules.map((_, k) => (k % (ARMOURS.length - 1)) + 1),
+    });
+    try {
+      const saved = JSON.parse(localStorage.getItem("ultron-armour-v1") || "null"),
+        counts = ARMOURS.map(() => 0);
+      if (
+        !saved ||
+        !Number.isInteger(saved.worn) ||
+        !Array.isArray(saved.slots) ||
+        saved.slots.length !== design.capsules.length ||
+        ![saved.worn, ...saved.slots].every(
+          (n) => Number.isInteger(n) && n >= 0 && n < ARMOURS.length,
+        )
+      )
+        return fresh();
+      for (const n of [saved.worn, ...saved.slots]) counts[n]++;
+      // One of the starting armour, two of every earlier one, wherever they are.
+      return counts.every((n, k) => n === (k ? 2 : 1)) ? saved : fresh();
+    } catch {
+      return fresh();
+    }
+  })();
+  const commander = robot({ name: "ULTRON" }, 0, ARMOURS[armourState.worn]);
   commander.root.scale.setScalar(1.23);
   design.commander = Object.assign(commander, {
     a: agentBy("ultron"),
@@ -538,19 +577,11 @@ function buildCrew(lib, design) {
     sit: 0,
     dest: "anel",
   });
-  // Earlier armours fill the arsenal. Each look is baked once and repeated.
+  // Every armour is baked once for the vitrines (two copies at most on
+  // display) and the instances are re-placed whenever a swap happens.
   {
-    const past = [
-      { shell: 0x7c6a58, trim: 0x2f2a28 },
-      { shell: 0xd9dce2, trim: 0x8b1626 },
-      { shell: 0x25262c, trim: 0x6a6d76 },
-      { shell: 0x7d1522, trim: 0x23242a },
-      { shell: 0x9c7b3c, trim: 0x5a1019 },
-      { shell: 0x3c4658, trim: 0x9aa2b0 },
-    ];
-    past.forEach((look, n) => {
-      const parts = new Map(),
-        bays = design.capsules.filter((_, k) => k % past.length === n);
+    const displays = ARMOURS.map((look) => {
+      const parts = new Map();
       const v = robot({ name: "" }, 0, { ...look, glow: 1.5 });
       for (const { s, arm, elbow } of v.limbs) {
         arm.rotation.z = s * 0.13;
@@ -565,20 +596,101 @@ function buildCrew(lib, design) {
         parts.get(m.material).push(g);
       });
       v.root.removeFromParent();
-      const pose = new T.Object3D();
-      pose.scale.setScalar(1.12);
-      for (const [material, geos] of parts) {
-        const m = new T.InstancedMesh(VillaKit.mergeGeometries(geos), material, bays.length);
-        bays.forEach(({ x, z, yaw }, k) => {
-          pose.position.set(x, 0.22, z);
-          pose.rotation.y = yaw;
-          pose.updateMatrix();
-          m.setMatrixAt(k, pose.matrix);
-        });
+      return [...parts].map(([material, geos]) => {
+        const m = new T.InstancedMesh(VillaKit.mergeGeometries(geos), material, 2);
         m.frustumCulled = false;
         design.cellarLive.add(m);
-      }
+        return m;
+      });
     });
+    const pose = new T.Object3D();
+    pose.scale.setScalar(1.12);
+    const placeArmours = () => {
+      const counts = ARMOURS.map(() => 0);
+      armourState.slots.forEach((armour, slot) => {
+        const { x, z, yaw } = design.capsules[slot],
+          k = counts[armour]++;
+        pose.position.set(x, 0.22, z);
+        pose.rotation.y = yaw;
+        pose.updateMatrix();
+        for (const m of displays[armour]) m.setMatrixAt(k, pose.matrix);
+      });
+      displays.forEach((meshes, armour) => {
+        for (const m of meshes) {
+          m.count = counts[armour];
+          m.instanceMatrix.needsUpdate = true;
+        }
+      });
+    };
+    placeArmours();
+    // Invisible cylinders over each vitrine, so clicking the glass (not
+    // just the armour inside it) opens the Ver / Trocar options.
+    const hitMaterial = new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      colorWrite: false,
+    });
+    const hitMeshes = design.capsules.map(({ x, z }, slot) => {
+      const m = drum(x, 1.55, z, 0.74, 2.9, hitMaterial, design.cellarLive);
+      m.userData.armourSlot = slot;
+      return m;
+    });
+    const copyPose = (from, to) => {
+      to.position.copy(from.position);
+      to.rotation.copy(from.rotation);
+      to.scale.copy(from.scale);
+    };
+    design.armour = {
+      names: ARMOURS.map((a) => a.name),
+      hitMeshes,
+      worn: () => armourState.worn,
+      inSlot: (slot) => armourState.slots[slot],
+      swap(slot) {
+        if (!Number.isInteger(slot) || slot < 0 || slot >= armourState.slots.length)
+          return false;
+        [armourState.worn, armourState.slots[slot]] = [
+          armourState.slots[slot],
+          armourState.worn,
+        ];
+        // Same articulated body, new armour: rebuild and keep the pose,
+        // so walking, sitting and working carry on without a jump.
+        const old = {
+            root: commander.root,
+            body: commander.body,
+            spine: commander.spine,
+            head: commander.head,
+            limbs: commander.limbs,
+          },
+          fresh = robot({ name: "ULTRON" }, 0, ARMOURS[armourState.worn]);
+        fresh.root.scale.setScalar(1.23);
+        copyPose(old.root, fresh.root);
+        fresh.root.visible = old.root.visible;
+        copyPose(old.body, fresh.body);
+        copyPose(old.spine, fresh.spine);
+        copyPose(old.head, fresh.head);
+        old.limbs.forEach((limb, k) => {
+          for (const joint of ["hip", "knee", "foot", "arm", "elbow", "hand"])
+            copyPose(limb[joint], fresh.limbs[k][joint]);
+        });
+        fresh.root.traverse((m) => {
+          if (
+            m.isMesh &&
+            m.material.isMeshStandardMaterial &&
+            !m.material.transparent
+          )
+            m.receiveShadow = m.castShadow = true;
+        });
+        old.root.parent?.add(fresh.root);
+        old.root.removeFromParent();
+        Object.assign(commander, fresh);
+        placeArmours();
+        try {
+          localStorage.setItem("ultron-armour-v1", JSON.stringify(armourState));
+        } catch {}
+        return true;
+      },
+    };
   }
   // ULTRON's own place at the command table.
   const place = group(design.fittings, 0, 0, ULTRON_SEAT - 1.93);
