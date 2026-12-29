@@ -31,9 +31,9 @@
     {
       "slot": 4,
       "role": "arquitetura",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-29T18:12:38Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-29T18:39:41Z"
     },
     {
       "slot": 5,
