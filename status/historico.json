@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "c3po-2026-12-30-correcao-150",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Ajuda na correção da Crítica 1.50 (branch c3po/correcao-150)",
+      "result": "A pedido do dono. Achado nº1 já estava ligado no HEAD f421abe (index ?v=1.55 carrega coreografia/golpes3d/especiais3d na ordem certa; confirmado em teste: kit por herói ativo, 22 heróis, 0 erros). Corrigi o que faltava: guardas typeof em todas as chamadas g3Acerta e demais entradas dos módulos (falha parcial não quebra mais; testado bloqueando cada módulo). Juiz aprovou e entraram também: telegraph cone com aro/opacidade legíveis, colisão de inimigo comum com colunas/muros (sátiro na parede) e joystick fantasma atenuado em AUTO. Commit 8ce6c66 em c3po/correcao-150, sem tocar main nem a branch do Ultron. Para os donos: etiquetas do lobby (salão/menu), texto sobre o portão (Interface), piso (Cenarista), capas (Escultor). Cone acertando atrás é decisão do Alessandro (balanceamento).",
+      "start": "2026-12-30T11:23:33Z",
+      "end": "2026-12-30T12:05:00Z",
+      "link": "https://github.com/Fajard-Creator/saint-seiya-idle/commit/8ce6c66e20ce2376ec4f6be5419b3390a8b23855"
+    },
+    {
       "id": "c3po-2026-12-30-critica-150",
       "role": "c3po",
       "project": "kleos",
