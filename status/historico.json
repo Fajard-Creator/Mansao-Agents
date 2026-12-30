@@ -3,6 +3,15 @@
     {
       "role": "jarvis",
       "project": "kleos",
+      "id": "jarvis-integracao-1798627695198",
+      "title": "Integração de arte · KLEOS 1.55",
+      "start": "2026-12-30T10:37:56.836Z",
+      "end": "2026-12-30T10:48:15.198Z",
+      "result": "Integrei e testei os fundos, as vistas de heróis e armas e os trajes em jarvis/arte-150, revisão 52c3ec8."
+    },
+    {
+      "role": "jarvis",
+      "project": "kleos",
       "id": "jarvis-arte-150-1798624528014",
       "title": "KLEOS 1.50 · Arte dos heróis e cenários",
       "start": "2026-12-30T09:41:50.400Z",
