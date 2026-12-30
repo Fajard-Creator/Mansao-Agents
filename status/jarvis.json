@@ -1,10 +1,10 @@
 {
-  "state": "idle",
-  "project": null,
-  "activity": "publish",
-  "task": "",
+  "state": "working",
+  "project": "kleos",
+  "activity": "code",
+  "task": "Integração das artes de KLEOS 1.50",
   "team": [],
   "roster": [],
-  "startedAt": "2026-12-30T09:41:50.400Z",
-  "updatedAt": "2026-12-30T09:55:33.034Z"
+  "startedAt": "2026-12-30T10:37:56.836Z",
+  "updatedAt": "2026-12-30T10:37:56.836Z"
 }
