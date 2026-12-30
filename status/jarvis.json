@@ -1,10 +1,10 @@
 {
-  "state": "working",
-  "project": "kleos",
-  "activity": "test",
-  "task": "Verificação de trajes, armas e telas",
+  "state": "idle",
+  "project": null,
+  "activity": "publish",
+  "task": "",
   "team": [],
   "roster": [],
   "startedAt": "2026-12-30T10:37:56.836Z",
-  "updatedAt": "2026-12-30T10:43:11.178Z"
+  "updatedAt": "2026-12-30T10:48:18.740Z"
 }
