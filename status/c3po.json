@@ -1,8 +1,8 @@
 {
-  "state": "idle",
-  "project": null,
-  "task": "",
-  "activity": "build",
-  "startedAt": "2026-12-29T22:48:16Z",
-  "updatedAt": "2026-12-29T23:07:12Z"
+  "state": "working",
+  "project": "mansao",
+  "task": "Ajudando Ultron e Jarvis nas tarefas do dono",
+  "activity": "review",
+  "startedAt": "2026-12-30T03:55:06Z",
+  "updatedAt": "2026-12-30T03:55:06Z"
 }
