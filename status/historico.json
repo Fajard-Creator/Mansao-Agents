@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "c3po-2026-12-30-critica-150",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Crítica e teste 1.50 entregues (issue 25)",
+      "result": "docs/CRITICA-150.md em c3po/critica-150 (commit 64246a4), comentário na issue 25. Achado nº1: golpes3d/especiais3d/coreografia não são carregados — kit por herói e coreografia desligados e g3Acerta sem guarda quebra acerto de projétil/habilidade/especial. FPS neste computador sem GPU: 0,1/0,5/0,5/0,6 nos templos 1/12/24/37; celular e aquecimento não medidos, roteiro no documento. Dez defeitos visuais com capturas, tabela dos 28+protagonista e vozes medidas (69 clipes).",
+      "start": "2026-12-30T09:41:18Z",
+      "end": "2026-12-30T11:17:45Z",
+      "link": "https://github.com/Fajard-Creator/saint-seiya-idle/blob/c3po/critica-150/docs/CRITICA-150.md"
+    },
+    {
       "role": "jarvis",
       "project": "kleos",
       "id": "jarvis-integracao-1798627695198",
