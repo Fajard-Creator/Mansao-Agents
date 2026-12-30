@@ -606,6 +606,15 @@
       "result": "A pedido do dono (foto no celular). Pernas invisíveis: capa longa até 0,13-0,22m do chão escondia as pernas de costas; encurtada no osso p/ barra ~0,5m nos 8 de capa longa. HUD: ganho de energia vira etiqueta sob retratos, joystick some em AUTO, mapa abaixo do FPS, barra de energia dos aliados. Crash/recarga: Safari matando por memória (Ultra 3,0Mpx+caches sem poda) e recarga automática da falha-carga; teto celular 900px/1,9Mpx/sombra1024, dispose de materiais/texturas, poda de céu/faixa, teto de áudio decodificado, SW não assume sozinho (botão de nova versão fora da luta), recarga de falha máx 1x/10min nomeando o arquivo. Publicado na main do jogo 777add1. Confirmar na tela do dono.",
       "start": "2026-12-30T12:25:00Z",
       "end": "2026-12-30T13:05:00Z"
+    },
+    {
+      "id": "c3po-2026-12-30-chefes-crash",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Revisão de chefes do dono: dobras da coxa, Cronos, Kraken, Hecatonquiro 3 cabeças, portrait e crash Ultra",
+      "result": "Publicado main do jogo 2f65e7c (v1.57). Pernas/dobras: corpo pele3d era FrontSide (regressão v1.50, corpo antigo tinha DoubleSide) + capa fechava em golpe coreografado (base 35%) + mola atravessava pernas; DoubleSide+shadowSide nos corpos, base coreo .85, trava mola/vento. Cronos: duplo:1 (capa/barba folhas). Kraken: corpo não existia no modelo; manto procedural construído. Hecatonquiro: exatamente 3 cabeças (9->3, fallback idem), braços muralha pose única balanço global, luz reforçada. Portrait inicial: grupo sobe/afasta, coluna uniforme 11px, safe-area/dvh. Crash Ultra 2x: mundo ~72MB residente no chefe sem dispose + caches; teto Alta/Ultra celular 720px/1,05Mpx/dpr1.6/sombra512/bloom3, dispose mundo/templo ao abrir arena e na saída completa, downscale texturas mundo/titã/herói 512 em Alta/Ultra celular, LRU falas/efeitos, Teatro solta antes. Pico estimado 185->55-65MB. Sem screenshot local (clone barrado em checagem de risco); confirmação na tela do dono.",
+      "start": "2026-12-30T13:08:00Z",
+      "end": "2026-12-30T13:20:35Z"
     }
   ]
 }
