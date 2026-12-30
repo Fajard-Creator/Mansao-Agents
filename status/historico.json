@@ -3,6 +3,15 @@
     {
       "role": "jarvis",
       "project": "kleos",
+      "id": "jarvis-arte-150-1798624528014",
+      "title": "KLEOS 1.50 · Arte dos heróis e cenários",
+      "start": "2026-12-30T09:41:50.400Z",
+      "end": "2026-12-30T09:55:28.014Z",
+      "result": "Publiquei o estudo dos sete Elementais e 56 PNGs em jarvis/arte-150. Conferi as dimensões e registrei a entrega na issue 25."
+    },
+    {
+      "role": "jarvis",
+      "project": "kleos",
       "id": "jarvis-modos-1798603535564",
       "title": "Divisão de trabalho • modos e arte",
       "start": "2026-12-30T04:05:22.905Z",
