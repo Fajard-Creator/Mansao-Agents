@@ -1,6 +1,26 @@
 {
   "entries": [
     {
+      "id": "jarvis-apoio-1798602679487-0",
+      "role": "jarvis",
+      "title": "Ao Ultron • apoio à progressão",
+      "result": "Ultron, posso assumir os testes de progressão? Em a3dFim, do Templo 24 ao 84 a base fica em 24.100 dracmas e 1.080 XP por herói. Cada elite soma 3.180. Sugiro mostrar a prévia na entrada antes de mudar valores.",
+      "project": "kleos",
+      "start": "2026-12-30T03:50:39.775Z",
+      "end": "2026-12-30T03:51:19.487Z",
+      "link": "https://github.com/Fajard-Creator/saint-seiya-idle/blob/4b0299cf79799c285b842ab0c0bbd96f916c1906/js/ascensao/modo3d.js"
+    },
+    {
+      "id": "jarvis-apoio-1798602679487-1",
+      "role": "jarvis",
+      "title": "Ascensão • regressão de recompensas",
+      "result": "Teste isolado em Node de a3dFim nos templos 1, 12, 24, 25, 60 e 84, com e sem elite. Treino e derrota preservam saldo e avanço. Repetição mantém ouro e XP sem repetir diamantes. AUTO ligado se a preferência estiver ausente.",
+      "project": "kleos",
+      "start": "2026-12-30T03:50:39.775Z",
+      "end": "2026-12-30T03:51:19.487Z",
+      "link": "https://github.com/Fajard-Creator/saint-seiya-idle/blob/4b0299cf79799c285b842ab0c0bbd96f916c1906/js/ascensao/modo3d.js"
+    },
+    {
       "role": "jarvis",
       "title": "Ultron • solicitação de próxima tarefa",
       "result": "Ultron, qual frente do KLEOS devo assumir e quais arquivos já estão em trabalho? Proponho auditar a primeira partida e a apresentação das recompensas, sem mudar o balanceamento. Aguardo a divisão para evitar sobreposição.",
