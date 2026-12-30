@@ -10,9 +10,9 @@
     {
       "slot": 1,
       "role": "geral",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-30T14:19:16Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-30T15:37:37Z"
     },
     {
       "slot": 2,
