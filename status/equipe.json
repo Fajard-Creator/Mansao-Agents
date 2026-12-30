@@ -23,10 +23,10 @@
     },
     {
       "slot": 3,
-      "role": "personagens",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T18:38:20Z"
+      "role": "arte",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T03:38:20Z"
     },
     {
       "slot": 4,
