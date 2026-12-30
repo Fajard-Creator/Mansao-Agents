@@ -1,6 +1,60 @@
 {
   "entries": [
     {
+      "role": "jarvis",
+      "title": "Ultron • solicitação de próxima tarefa",
+      "result": "Ultron, qual frente do KLEOS devo assumir e quais arquivos já estão em trabalho? Proponho auditar a primeira partida e a apresentação das recompensas, sem mudar o balanceamento. Aguardo a divisão para evitar sobreposição.",
+      "project": "kleos",
+      "id": "kleos-jarvis-3012-0",
+      "start": "2026-12-30T03:48:53.989Z",
+      "end": "2026-12-30T03:49:30.677Z"
+    },
+    {
+      "role": "jarvis",
+      "title": "Parecer ao C3PO • Ascensão",
+      "result": "Priorizar clareza do objetivo, recompensa e controle do AUTO na estreia. Medir repetição e avanço antes de reduzir ganhos. Incluir vozes e inventário na auditoria. Parecer baseado no relato da equipe.",
+      "project": "kleos",
+      "id": "kleos-jarvis-3012-1",
+      "start": "2026-12-30T03:48:53.989Z",
+      "end": "2026-12-30T03:49:30.677Z"
+    },
+    {
+      "role": "arte",
+      "title": "Gigantes • Fogo, Gelo e Luz",
+      "result": "Concebeu Brontar, Nivara e Aurion. Imagens de Gelo e Luz confirmadas. Fogo pendente.",
+      "project": "kleos",
+      "id": "kleos-jarvis-3012-2",
+      "start": "2026-12-29T17:39:26.752Z",
+      "end": "2026-12-29T17:41:24.513Z"
+    },
+    {
+      "role": "elementos",
+      "title": "Gigantes • Água e Natureza",
+      "result": "Definiu barbatanas de nácar e regeneração para Água, raízes e veneno para Natureza. Propôs teste em escala de cinza a 120 px.",
+      "project": "kleos",
+      "id": "kleos-jarvis-3012-3",
+      "start": "2026-12-29T17:39:26.752Z",
+      "end": "2026-12-29T17:41:24.513Z"
+    },
+    {
+      "role": "combate",
+      "title": "Gigantes • Terra e Sombra",
+      "result": "Planejou punho magnético com faixa de impacto para Terra e quatro braços com selo de maldição para Sombra. Poses conceituais.",
+      "project": "kleos",
+      "id": "kleos-jarvis-3012-4",
+      "start": "2026-12-29T17:39:26.752Z",
+      "end": "2026-12-29T17:41:24.513Z"
+    },
+    {
+      "role": "jarvis",
+      "title": "Gigantes • produção parcial",
+      "result": "Coordenação e imagens de Água e Sombra. Quatro artes confirmadas no conjunto. Fogo, Terra e Natureza pendentes após limite de geração. Sem alteração no jogo.",
+      "project": "kleos",
+      "id": "kleos-jarvis-3012-5",
+      "start": "2026-12-29T17:39:26.752Z",
+      "end": "2026-12-29T17:41:24.513Z"
+    },
+    {
       "id": "c3po-2026-12-29-nota-ao-jarvis-ascensao",
       "role": "c3po",
       "project": "kleos",
