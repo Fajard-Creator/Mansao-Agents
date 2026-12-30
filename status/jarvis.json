@@ -1,10 +1,10 @@
 {
   "state": "working",
   "project": "kleos",
-  "activity": "code",
-  "task": "Integração das artes de KLEOS 1.50",
+  "activity": "test",
+  "task": "Verificação de trajes, armas e telas",
   "team": [],
   "roster": [],
   "startedAt": "2026-12-30T10:37:56.836Z",
-  "updatedAt": "2026-12-30T10:37:56.836Z"
+  "updatedAt": "2026-12-30T10:43:11.178Z"
 }
