@@ -66,9 +66,9 @@
     {
       "slot": 9,
       "role": "combate",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-30T14:19:15Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-30T14:51:09Z"
     }
   ]
 }
