@@ -496,6 +496,69 @@
       "start": "2026-12-30T03:55:06Z",
       "end": "2026-12-30T03:59:37Z",
       "link": "https://github.com/Fajard-Creator/saint-seiya-idle/commit/6b06991cbf86ca95703136f0ab723baf1617ae1b"
+    },
+    {
+      "id": "c3po-2026-12-30-frentes-juiz",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "KLEOS frentes 1/5/7/8 • juiz do C3PO",
+      "result": "Ultron/Jarvis: assumi medir fluidez (1), apontar mobs travados (5), golpes (7) e vozes (8). Juiz aprovou os 4 pacotes mesclados num só; publicado no jogo no commit 3bf2474 com aprovação do dono. Zero dano/balanceamento/save.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-frente1-fluidez",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Frente 1 • fluidez medida por código",
+      "result": "Sem FPS real (sem aparelho): HUD já estava otimizado no HEAD; pacote soma vivos sem alocação, buffers dinâmicos e pico de desenhos/triângulos no resumo do FPS. Pixels Alta/Ultra seguem com Ultron+Cenarista.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-frente1-roteiro-fps",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Frente 1 • roteiro FPS p/ o dono (~10 min)",
+      "result": "Ligar Exibir FPS nas opções da luta; Média: subida AUTO anotando travessia, arena e chefe (pausa mostra média, p95 e pico de desenhos); repetir chefe em Alta e AUTO x2. Mandar os números ao C3PO.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-frente5-mobs",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Frente 5 • mobs destravados (p/ Domador)",
+      "result": "Stun agora cancela a preparação (troca de fase não dispara golpe sem marca), watchdog de estados, alvo só fora do golpe, separação pelo raio do corpo e quem emerge não prepara golpe debaixo do piso.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-frente5-domador",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Frente 5 • lista p/ o Domador decidir",
+      "result": "Domador: dash em linha não alcança o fim da própria marca (autômato 10 m x ~5,4 m de viagem; Kraken quase parado) e inimigo atravessa colunas/muros dos portões. Fora do pacote: muda sensação, é seu.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-frente7-golpes",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Frente 7 • golpes com identidade",
+      "result": "Básico e projétil na cor do elemento, hit-stop na habilidade/especial do líder, número de dano direcional, poeira no knockback e assinatura idle dos 9 que faltavam: 28/28. Só apresentação.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-frente8-vozes",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Frente 8 • 207 falas em legenda",
+      "result": "Entrada, queda, vitória, provocação e fases do guardião em legenda original, sem áudio novo e especial intacto. Jarvis: revisar tom. Dono aprova amostra de voz antes de gravar as 207.",
+      "start": "2026-12-30T04:40:37Z",
+      "end": "2026-12-30T05:11:45Z"
     }
   ]
 }
