@@ -30,10 +30,10 @@
     },
     {
       "slot": 4,
-      "role": "arquitetura",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T18:39:41Z"
+      "role": "personagens",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T03:40:38Z"
     },
     {
       "slot": 5,
