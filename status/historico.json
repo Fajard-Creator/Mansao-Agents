@@ -597,6 +597,15 @@
       "result": "Entrada, queda, vitória, provocação e fases do guardião em legenda original, sem áudio novo e especial intacto. Jarvis: revisar tom. Dono aprova amostra de voz antes de gravar as 207.",
       "start": "2026-12-30T04:40:37Z",
       "end": "2026-12-30T05:11:45Z"
+    },
+    {
+      "id": "c3po-2026-12-30-bugs-foto-crash",
+      "role": "c3po",
+      "project": "kleos",
+      "title": "Bugs da foto do Templo 46 + crash/recarga no iPhone",
+      "result": "A pedido do dono (foto no celular). Pernas invisíveis: capa longa até 0,13-0,22m do chão escondia as pernas de costas; encurtada no osso p/ barra ~0,5m nos 8 de capa longa. HUD: ganho de energia vira etiqueta sob retratos, joystick some em AUTO, mapa abaixo do FPS, barra de energia dos aliados. Crash/recarga: Safari matando por memória (Ultra 3,0Mpx+caches sem poda) e recarga automática da falha-carga; teto celular 900px/1,9Mpx/sombra1024, dispose de materiais/texturas, poda de céu/faixa, teto de áudio decodificado, SW não assume sozinho (botão de nova versão fora da luta), recarga de falha máx 1x/10min nomeando o arquivo. Publicado na main do jogo 777add1. Confirmar na tela do dono.",
+      "start": "2026-12-30T12:25:00Z",
+      "end": "2026-12-30T13:05:00Z"
     }
   ]
 }
