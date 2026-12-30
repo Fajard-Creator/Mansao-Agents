@@ -65,10 +65,10 @@
     },
     {
       "slot": 9,
-      "role": "arte",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T18:19:42Z"
+      "role": "combate",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T05:31:12Z"
     }
   ]
 }
