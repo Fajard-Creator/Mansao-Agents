@@ -1,10 +1,10 @@
 {
-  "state": "working",
-  "project": "kleos",
+  "state": "idle",
+  "project": null,
   "activity": "review",
-  "task": "Apoio ao Ultron • verificar entrada e recompensas da Ascensão",
+  "task": "",
   "startedAt": "2026-12-30T03:50:39.775Z",
-  "updatedAt": "2026-12-30T03:50:39.775Z",
+  "updatedAt": "2026-12-30T03:51:25.250Z",
   "team": [],
   "roster": []
 }
