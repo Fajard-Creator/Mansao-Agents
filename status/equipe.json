@@ -2,24 +2,24 @@
   "agents": [
     {
       "slot": 0,
-      "role": "geral",
+      "role": "personagens",
       "state": "working",
-      "project": "mansao",
+      "project": "kleos",
       "updatedAt": "2026-12-30T03:37:41Z"
     },
     {
       "slot": 1,
-      "role": "interface",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T18:45:20Z"
+      "role": "geral",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T03:37:41Z"
     },
     {
       "slot": 2,
-      "role": "engenharia",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-29T18:19:15Z"
+      "role": "geral",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T03:37:41Z"
     },
     {
       "slot": 3,
