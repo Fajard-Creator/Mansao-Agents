@@ -2,10 +2,10 @@
   "agents": [
     {
       "slot": 0,
-      "role": "personagens",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-30T10:36:50Z"
+      "role": "interface",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T15:12:24Z"
     },
     {
       "slot": 1,
