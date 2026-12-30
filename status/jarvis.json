@@ -1,10 +1,10 @@
 {
-  "state": "idle",
-  "project": null,
+  "state": "working",
+  "project": "kleos",
   "activity": "review",
-  "task": "",
-  "startedAt": "2026-12-30T03:50:39.775Z",
-  "updatedAt": "2026-12-30T03:51:25.250Z",
+  "task": "Mapear Início, História, Escadaria e Atividades",
   "team": [],
-  "roster": []
+  "roster": [],
+  "startedAt": "2026-12-30T04:05:22.905Z",
+  "updatedAt": "2026-12-30T04:05:22.905Z"
 }
