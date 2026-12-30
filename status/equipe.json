@@ -16,10 +16,10 @@
     },
     {
       "slot": 2,
-      "role": "geral",
-      "state": "idle",
-      "project": null,
-      "updatedAt": "2026-12-30T05:34:16Z"
+      "role": "personagens",
+      "state": "working",
+      "project": "kleos",
+      "updatedAt": "2026-12-30T10:13:30Z"
     },
     {
       "slot": 3,
