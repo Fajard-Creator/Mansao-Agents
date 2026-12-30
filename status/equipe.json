@@ -3,9 +3,9 @@
     {
       "slot": 0,
       "role": "personagens",
-      "state": "working",
-      "project": "kleos",
-      "updatedAt": "2026-12-30T03:37:41Z"
+      "state": "idle",
+      "project": null,
+      "updatedAt": "2026-12-30T05:23:51Z"
     },
     {
       "slot": 1,
