@@ -1,10 +1,10 @@
 {
-  "state": "working",
-  "project": "kleos",
-  "activity": "art",
-  "task": "Pinturas de Atividades, Oráculo e Mercado",
+  "state": "idle",
+  "project": null,
+  "activity": "publish",
+  "task": "",
   "team": [],
   "roster": [],
   "startedAt": "2026-12-30T09:41:50.400Z",
-  "updatedAt": "2026-12-30T09:52:25.666Z"
+  "updatedAt": "2026-12-30T09:55:33.034Z"
 }
